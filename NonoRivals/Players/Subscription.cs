@@ -1,12 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel;
 
-namespace NonoRivals.BL.Models.Player
+namespace NonoRivals.BL.Models.Players
 {
-    internal class Subscription
+    public class Subscription
     {
+        public Guid Id { get; set; }
+
+        public Guid PlayerId { get; set; }
+        public SubscriptionStatus Status { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public bool AutoRenew { get; set; }
+        public DateTime? HoldUntil { get; set; }
+        public DateTime CreatedOn { get; set; } = DateTime.UtcNow;
     }
 }
