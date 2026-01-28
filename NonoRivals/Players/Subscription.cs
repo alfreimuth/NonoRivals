@@ -1,6 +1,4 @@
-﻿using System.ComponentModel;
-
-namespace NonoRivals.BL.Models.Players
+﻿namespace NonoRivals.BL.Models.Players
 {
     public class Subscription
     {
