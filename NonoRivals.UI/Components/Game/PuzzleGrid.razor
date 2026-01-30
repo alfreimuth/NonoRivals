@@ -1,5 +1,23 @@
 ﻿<h3>PuzzleGrid</h3>
 
-@code {
+<div class="puzzle-grid" style="@GridStyle">
+    @for (int r = 0; r < Rows; r++)
+    {
+        for (int c = 0; c < Columns; c++)
+        {
+            <CellComponent Row="@r" Col="@c" />
+        }
+    }
+</div>
 
+@code {
+    [Parameter] public int Rows { get; set; } = 10;
+    [Parameter] public int Columns { get; set; } = 10;
+
+    // Placeholder sizing for Week 1; Week 2 will make this responsive.
+    [Parameter] public int CellSizePx { get; set; } = 28;
+
+    private string GridStyle =>
+        $"grid-template-columns: repeat({Columns}, {CellSizePx}px);" +
+        $"grid-template-rows: repeat({Rows}, {CellSizePx}px);";
 }

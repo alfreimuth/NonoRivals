@@ -1,4 +1,4 @@
-using NonoRivals.UI.Components;
+using NonoRivals.UI;
 
 var builder = WebApplication.CreateBuilder(args);
 

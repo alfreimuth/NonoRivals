@@ -1,2 +1,13 @@
-﻿body {
+﻿.puzzle-grid {
+    display: grid;
+    gap: 2px;
+    background: var(--grid-bg);
+    padding: var(--space-sm, 8px);
+    border-radius: var(--radius-md, 8px);
+}
+
+.cell {
+    background: var(--cell-empty);
+    border: 1px solid var(--cell-border, rgba(0,0,0,.15));
+    border-radius: var(--radius-sm, 4px);
 }

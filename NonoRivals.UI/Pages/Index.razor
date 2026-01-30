@@ -1,5 +1,29 @@
-﻿<h3>Index</h3>
+﻿@page "/"
+@using NonoRivals.UI.Components.Shared
+@inject NavigationManager Nav
 
-@code {
+<div style="text-align:center; margin-top: 60px; color: var(--ui-text);">
 
-}
+    <h1 style="font-size: var(--font-xl);">
+        NonoRivals
+    </h1>
+
+    <p style="font-size: var(--font-md); opacity: 0.8;">
+        Competitive Nonogram Puzzle Game
+    </p>
+
+    <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: center;">
+        <Button Variant="Button.ButtonVariant.Primary" OnClick="@(()=>Nav.NavigateTo("/login"))">
+            Login
+        </Button>
+
+        <Button Variant="Button.ButtonVariant.Secondary" OnClick="@(()=>Nav.NavigateTo("/signup"))">
+            Sign Up
+        </Button>
+
+        <Button Variant="Button.ButtonVariant.Ghost" OnClick="@(()=>Nav.NavigateTo("/gameboard"))">
+            Demo Board
+        </Button>
+    </div>
+
+</div>
