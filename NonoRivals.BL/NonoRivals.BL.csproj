@@ -10,4 +10,8 @@
     <Folder Include="Managers\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\NonoRivals\NonoRivals.BL.Models.csproj" />
+  </ItemGroup>
+
 </Project>

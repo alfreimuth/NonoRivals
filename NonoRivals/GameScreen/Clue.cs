@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace NonoRivals.BL.Models.GameScreen
+﻿namespace NonoRivals.BL.Models.GameScreen
 {
-    internal class Clue
+    public class Clue
     {
+        public int Index { get; set; }
+        public List<int> Values { get; set; }
     }
 }

@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace NonoRivals.BL.Models.GameScreen
+﻿namespace NonoRivals.BL.Models.GameScreen
 {
-    internal class Grid
+    public class Grid
     {
+        public Cell[,] Cells { get; set; } 
+        public List<Clue> RowClues { get; set; } 
+        public List<Clue> ColumnClues { get; set; }
     }
 }

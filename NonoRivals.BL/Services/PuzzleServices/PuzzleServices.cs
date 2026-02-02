@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace NonoRivals.BL.Services.PuzzleServices
+﻿namespace NonoRivals.BL.Services.PuzzleServices
 {
-    internal class PuzzleServices
+    public class PuzzleServices
     {
+        // Methods to generate and validate puzzles will go here
+
     }
 }
