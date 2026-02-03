@@ -12,5 +12,7 @@ namespace NonoRivals.BL.Services.AntiCheatServices
         public int errorCount(get;set;)
         public datetime startTime(get;set;)
         public datetime endTime (get;set;)
+        public bool didCheat(get;set;)=false
+        // method for endtime
     }
 }
