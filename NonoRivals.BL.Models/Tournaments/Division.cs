@@ -3,7 +3,6 @@
 public class Division
 {
     public Guid Id { get; set; }
-    public Guid TournamentId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string AgeBracket { get; set; } = string.Empty;
     public string ZipBracket { get; set; } = string.Empty;
