@@ -2,6 +2,6 @@
 {
     Active = 1,
     Completed = 2,
-    Dropped = 3,
+    Pending = 3,
     Disqualified = 4
 }
