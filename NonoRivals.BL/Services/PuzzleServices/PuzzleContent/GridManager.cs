@@ -4,6 +4,7 @@
     {
         private readonly CellManager _cellManager = new CellManager();
         private readonly ClueManager _clueManager = new ClueManager();
+        //Need a field to define size of Grid based on what the player clicks (10x10, 15x15, etc.)
 
         public Grid CreateGrid(int length)
         {

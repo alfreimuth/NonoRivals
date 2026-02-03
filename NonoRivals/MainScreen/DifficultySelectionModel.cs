@@ -6,7 +6,14 @@ using System.Threading.Tasks;
 
 namespace NonoRivals.BL.Models.MainScreen
 {
-    internal class DifficultySelectionModel
+    public class DifficultySelectionModel
     {
+        enum Difficulty
+        {
+            Practice,
+            Easy,
+            Medium,
+            Hard
+        }
     }
 }
