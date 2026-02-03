@@ -6,7 +6,11 @@ using System.Threading.Tasks;
 
 namespace NonoRivals.BL.Services.AntiCheatServices
 {
-    internal class AntiCheatServices
+    public class AntiCheatServices
     {
+        public int puzzleId (get; set;)
+        public int errorCount(get;set;)
+        public datetime startTime(get;set;)
+        public datetime endTime (get;set;)
     }
 }
