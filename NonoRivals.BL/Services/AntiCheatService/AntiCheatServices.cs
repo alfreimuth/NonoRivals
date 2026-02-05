@@ -39,15 +39,7 @@ namespace NonoRivals.BL.Services.AntiCheatServices
             {
                 telemetery.didCheat= true;
             }
-            return telemetery;
-                            
-        }
-        
-       public void addError()
-        {
-            telemetery.errorCount++;
-        }
-        
-        
+            return telemetery;                            
+        }         
     }
 }

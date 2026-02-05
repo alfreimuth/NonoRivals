@@ -16,7 +16,7 @@ namespace NonoRivals.BL.Services.AntiCheatServices
             Expert = 4
         }
         public int puzzleId { get; set; }
-        public int errorCount { get; set; }
+       
         public PuzzleDifficulty difficulty { get; set; }
         public DateTime startTime { get; set; }
         public DateTime endTime { get; set; }
