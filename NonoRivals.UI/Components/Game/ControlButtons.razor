@@ -23,7 +23,6 @@
 
     private Task SetMode(PuzzleGrid.InputMode newMode)
     {
-        // Only notify if it actually changed
         if (newMode == Mode) return Task.CompletedTask;
 
         Mode = newMode;
