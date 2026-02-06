@@ -1,5 +1,32 @@
-﻿<h3>ControlButtons</h3>
+﻿@using Microsoft.AspNetCore.Components
+@using NonoRivals.UI.Components.Game
+
+<div class="control-buttons">
+    <button type="button"
+            class="ui-btn ui-btn--secondary"
+            aria-pressed="@(Mode == PuzzleGrid.InputMode.Fill)"
+            @onclick="() => SetMode(PuzzleGrid.InputMode.Fill)">
+        Fill
+    </button>
+
+    <button type="button"
+            class="ui-btn ui-btn--secondary"
+            aria-pressed="@(Mode == PuzzleGrid.InputMode.MarkX)"
+            @onclick="() => SetMode(PuzzleGrid.InputMode.MarkX)">
+        X
+    </button>
+</div>
 
 @code {
+    [Parameter] public PuzzleGrid.InputMode Mode { get; set; } = PuzzleGrid.InputMode.Fill;
+    [Parameter] public EventCallback<PuzzleGrid.InputMode> OnModeChanged { get; set; }
 
+    private Task SetMode(PuzzleGrid.InputMode newMode)
+    {
+        // Only notify if it actually changed
+        if (newMode == Mode) return Task.CompletedTask;
+
+        Mode = newMode;
+        return OnModeChanged.InvokeAsync(newMode);
+    }
 }

@@ -1,9 +1,30 @@
-﻿@using NonoRivals.UI.Components.Game
+﻿@page "/gameboard"
+@rendermode InteractiveServer
+@using NonoRivals.UI.Components.Game
 
-<h3>Game Board</h3>
+<h1>NonoRivals</h1>
 
-@page "/gameboard"
+<ControlButtons Mode="@mode" OnModeChanged="HandleModeChanged" />
 
-<h3>GameBoard (Placeholder)</h3>
+<PuzzleGrid Rows="@size"
+            Columns="@size"
+            Mode="@mode"
+            OnGridInput="HandleGridInput" />
 
-<PuzzleGrid Rows="10" Columns="10" CellSizePx="24" />
+<p>Last input: @last</p>
+
+@code {
+    private int size = 10;
+    private PuzzleGrid.InputMode mode = PuzzleGrid.InputMode.Fill;
+    private string last = "(none)";
+
+    private void HandleModeChanged(PuzzleGrid.InputMode newMode)
+        => mode = newMode;
+
+    // ✅ MUST accept the tuple because OnGridInput sends a tuple
+    private void HandleGridInput((int row, int col, PuzzleGrid.InputMode mode) e)
+    {
+        last = $"{e.mode} at ({e.row},{e.col})";
+        StateHasChanged();
+    }
+}

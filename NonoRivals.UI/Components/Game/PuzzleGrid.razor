@@ -1,11 +1,13 @@
-﻿<h3>PuzzleGrid</h3>
+﻿@using Microsoft.AspNetCore.Components
 
 <div class="puzzle-grid" style="@GridStyle">
     @for (int r = 0; r < Rows; r++)
     {
         for (int c = 0; c < Columns; c++)
         {
-            <CellComponent Row="@r" Col="@c" />
+            <CellComponent Row="@r"
+                           Col="@c"
+                           OnCellClick="HandleCellClick" />
         }
     }
 </div>
@@ -13,11 +15,19 @@
 @code {
     [Parameter] public int Rows { get; set; } = 10;
     [Parameter] public int Columns { get; set; } = 10;
+    [Parameter] public int CellSizePx { get; set; } = 24;
 
-    // Placeholder sizing for Week 1; Week 2 will make this responsive.
-    [Parameter] public int CellSizePx { get; set; } = 28;
+    [Parameter] public InputMode Mode { get; set; } = InputMode.Fill;
+
+    // ✅ MUST be generic to accept a tuple payload
+    [Parameter] public EventCallback<(int row, int col, InputMode mode)> OnGridInput { get; set; }
+
+    public enum InputMode { Fill, MarkX }
 
     private string GridStyle =>
         $"grid-template-columns: repeat({Columns}, {CellSizePx}px);" +
         $"grid-template-rows: repeat({Rows}, {CellSizePx}px);";
+
+    private Task HandleCellClick((int row, int col) pos)
+        => OnGridInput.InvokeAsync((pos.row, pos.col, Mode));
 }

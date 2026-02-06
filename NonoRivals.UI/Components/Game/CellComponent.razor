@@ -1,8 +1,17 @@
-﻿<h3>CellComponent</h3>
+﻿@using Microsoft.AspNetCore.Components
 
-<div class="cell" title="(@Row, @Col)"></div>
+<div class="cell"
+     role="button"
+     tabindex="0"
+     aria-label="Cell @Row,@Col"
+     @onclick="OnClick">
+</div>
 
 @code {
     [Parameter] public int Row { get; set; }
     [Parameter] public int Col { get; set; }
+    [Parameter] public EventCallback<(int row, int col)> OnCellClick { get; set; }
+
+    private Task OnClick()
+        => OnCellClick.InvokeAsync((Row, Col));
 }
