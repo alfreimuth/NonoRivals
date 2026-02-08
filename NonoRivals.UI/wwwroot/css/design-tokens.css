@@ -1,0 +1,90 @@
+﻿:root {
+    /* -----------------------------
+     Typography Scale
+     ----------------------------- */
+    --font-family: "Segoe UI", Arial, sans-serif;
+    --font-xs: 12px; /* clue numbers, small labels */
+    --font-sm: 14px; /* UI text */
+    --font-md: 16px; /* default body text */
+    --font-lg: 22px; /* score, difficulty labels */
+    --font-xl: 32px; /* game title */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+}
+
+
+/* =============================
+   DARK THEME
+   ============================= */
+[data-theme="dark"] {
+    --color-bg: #0A0A0A;
+    --grid-bg: #0A0A0A;
+    --cell-empty: #161616;
+    --cell-filled: #C9C9C9;
+    --clue-bg: #3D3D3D;
+    --clue-text: #EDEDED;
+    --ui-text: #EDEDED;
+    --ui-muted: #A0A0A0;
+}
+
+/* =============================
+   LIGHT THEME (Default)
+   ============================= */
+[data-theme="light"] {
+    --color-bg: #F5F7FB;
+    --grid-bg: #E5EAF2;
+    --cell-empty: #FFFFFF;
+    --cell-filled: #111827;
+    --clue-bg: #EEF2F9;
+    --clue-text: #4B5568;
+    --ui-text: #111827;
+    --ui-muted: #6B7280;
+}
+
+/* =============================
+   CLASSIC THEME (Wood + Felt)
+   ============================= */
+[data-theme="classic"] {
+    --color-bg: #123524;
+    --grid-bg: #0F2B1E;
+    --cell-empty: #D3B8A6;
+    --cell-filled: #F3EAD7;
+    --clue-bg: #332419;
+    --clue-text: #F3EAD7;
+    --ui-text: #F3EAD7;
+    --ui-muted: #D6C7A6;
+}
+
+/* =============================
+   COZY THEME (Pastel)
+   ============================= */
+[data-theme="cozy"] {
+    --color-bg: #FCECD5;
+    --grid-bg: #CBBFD6;
+    --cell-empty: #FFFFFF;
+    --cell-filled: #2B2B33;
+    --clue-bg: #DDD1E8;
+    --clue-text: #5A4B6B;
+    --ui-text: #2B2B33;
+    --ui-muted: #6B6170;
+}
+
+/* =============================
+   NEON THEME (May be Removed/Modified)
+   ============================= */
+[data-theme="neon"] {
+    --color-bg: #05070D;
+    --grid-bg: #12203A;
+    --cell-empty: #0B1220;
+    --cell-filled: #00E5FF;
+    --clue-bg: #111A2E;
+    --clue-text: #7AA2C7;
+    --ui-text: #E6F1FF;
+    --ui-muted: #7AA2C7;
+}

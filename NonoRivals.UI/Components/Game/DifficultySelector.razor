@@ -1,0 +1,21 @@
+﻿<div class="difficulty-selector">
+    <button type="button" class="ui-btn ui-btn--secondary" @onclick="() => SetSize(10)">10×10</button>
+    <button type="button" class="ui-btn ui-btn--secondary" @onclick="() => SetSize(15)">15×15</button>
+    <button type="button" class="ui-btn ui-btn--secondary" @onclick="() => SetSize(20)">20×20</button>
+    <button type="button" class="ui-btn ui-btn--secondary" @onclick="() => SetSize(30)">30×30</button>
+</div>
+
+@code {
+    [Parameter] public int Size { get; set; } = 10;
+    [Parameter] public EventCallback<int> OnSizeChanged { get; set; }
+
+    private async Task SetSize(int newSize)
+    {
+        if (newSize == Size) return;
+
+        Size = newSize;
+
+        if (OnSizeChanged.HasDelegate)
+            await OnSizeChanged.InvokeAsync(newSize);
+    }
+}

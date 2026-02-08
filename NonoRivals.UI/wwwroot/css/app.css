@@ -1,3 +1,16 @@
+@import url("design-tokens.css");
+
+/* themes */
+@import url("themes/light-theme.css");
+
+/* components */
+@import url("components/puzzle-grid.css");
+@import url("components/buttons.css");
+@import url("components/modals.css");
+
+/* pages */
+@import url("pages/game-board.css");
+
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }

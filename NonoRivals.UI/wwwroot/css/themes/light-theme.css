@@ -1,0 +1,8 @@
+﻿:root {
+    --grid-bg: #d0d6de;
+    --cell-empty: #ffffff;
+    --cell-filled: #222222;
+    --cell-border: rgba(0,0,0,.15);
+    --cell-x: #111111;
+    --cell-active: #4a90e2;
+}
