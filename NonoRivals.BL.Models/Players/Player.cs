@@ -4,7 +4,7 @@
     {
         public Guid Id { get; set; }
         public string Username { get; set; } = string.Empty;
-        public string Zip { get; set; } = string.Empty;
+        public int Zip { get; set; }
         public DateOnly BirthDate { get; set; }
         public int Age
         {
