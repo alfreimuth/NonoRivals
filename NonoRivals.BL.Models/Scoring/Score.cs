@@ -10,7 +10,7 @@ namespace NonoRivals.BL.Models.Scoring
     {
         BaseWeight weight = BaseWeight.Easy;
         double Errors; //Amount of Errors
-        double BW = weight; //Base Weight        
+        //double BW = weight; //Base Weight        
     }
     public enum BaseWeight
     {

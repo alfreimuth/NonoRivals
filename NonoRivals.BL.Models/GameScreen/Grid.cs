@@ -1,9 +1,59 @@
-﻿namespace NonoRivals.BL.Models.GameScreen
+﻿using System.Text;
+
+namespace NonoRivals.BL.Models.GameScreen
 {
     public class Grid
     {
         public Cell[,] Cells { get; set; } 
         public List<Clue> RowClues { get; set; } 
         public List<Clue> ColumnClues { get; set; }
+
+        public int Difficulty { get; set; } // Could be calculated based on clues or set externally   
+
+        // For testing
+        public override string ToString()
+        {
+            int size = Cells.GetLength(0);
+            var sb = new StringBuilder();
+
+            int maxColumnClueHeight = ColumnClues.Max(c => c.Values.Count);
+            int maxRowClueWidth = RowClues
+                .Select(rc => string.Join(",", rc.Values).Length)
+                .Max();
+
+            for (int clueRow = 0; clueRow < maxColumnClueHeight; clueRow++)
+            {
+                sb.Append(new string(' ', maxRowClueWidth + 1));
+
+                for (int col = 0; col < size; col++)
+                {
+                    var clues = ColumnClues[col].Values;
+                    int offset = maxColumnClueHeight - clues.Count;
+                    string value = clueRow < offset ? " " : clues[clueRow - offset].ToString();
+                    sb.Append(value.PadLeft(3));
+                }
+
+                sb.AppendLine();
+            }
+
+            for (int r = 0; r < size; r++)
+            {
+                string rowClue = string.Join(",", RowClues[r].Values)
+                    .PadLeft(maxRowClueWidth);
+
+                sb.Append(rowClue);
+                sb.Append(" ");
+
+                for (int c = 0; c < size; c++)
+                {
+                    sb.Append(Cells[r, c].Value == 1 ? " ██" : " . ");
+                }
+
+                sb.AppendLine();
+            }
+
+            return sb.ToString();
+        }
+
     }
 }

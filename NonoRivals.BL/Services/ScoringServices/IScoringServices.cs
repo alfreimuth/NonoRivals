@@ -9,6 +9,6 @@ namespace NonoRivals.BL.Services.ScoringServices
 {
     internal class IScoringServices
     {
-        double PenaltyWeight() { return Math.Exp(-(Errors * Errors) * BW / 109.0); }
+        //double PenaltyWeight() { return Math.Exp(-(Errors * Errors) * BW / 109.0); }
     }
 }
