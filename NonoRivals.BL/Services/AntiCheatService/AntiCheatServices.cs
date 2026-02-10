@@ -29,11 +29,11 @@ namespace NonoRivals.BL.Services.AntiCheatServices
             stopwatch.Stop();
             telemetery.stop();
             TimeSpan minTime = telemetery.difficulty switch
-            {// TODO: adjust sec to real end times
-                PuzzleDifficulty.practice => TimeSpan.FromSeconds(40),
-                PuzzleDifficulty.Medium => TimeSpan.FromMinutes(4),
-                PuzzleDifficulty.Hard => TimeSpan.FromMinutes(10),
-                PuzzleDifficulty.Expert => TimeSpan.FromMinutes(25)
+            {
+                PuzzleDifficulty.practice => TimeSpan.FromSeconds(50),
+                PuzzleDifficulty.Medium => TimeSpan.FromMinutes(15),
+                PuzzleDifficulty.Hard => TimeSpan.FromMinutes(35),
+                PuzzleDifficulty.Expert => TimeSpan.FromMinutes(60)
             };
             if (stopwatch.Elapsed < minTime)
             {
