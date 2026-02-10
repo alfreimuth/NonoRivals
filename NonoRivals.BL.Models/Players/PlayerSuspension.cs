@@ -1,6 +1,11 @@
 ﻿namespace NonoRivals.BL.Models.Player
 {
-    internal class PlayerSuspension
+    public enum SuspensionStatus
     {
+        HoldingForNextTournament,
+
+        
+
+        Suspended
     }
 }
