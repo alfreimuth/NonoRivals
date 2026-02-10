@@ -19,5 +19,6 @@
             }
         }
         public int CurrentTournamentScore { get; set; }
+        public int ThemeId { get; set; }
     }
 }
