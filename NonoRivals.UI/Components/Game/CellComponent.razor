@@ -1,8 +1,53 @@
-﻿<h3>CellComponent</h3>
+﻿@using Microsoft.AspNetCore.Components
 
-<div class="cell" title="(@Row, @Col)"></div>
+<div class="cell @(CssClass)"
+     style="@InlineStyle"
+     role="button"
+     aria-label="Cell @Row,@Col"
+     @onmousedown="HandlePointerDown"
+     @onmouseup="HandlePointerUp">
+    @CellText
+</div>
 
 @code {
     [Parameter] public int Row { get; set; }
     [Parameter] public int Col { get; set; }
+    [Parameter] public PuzzleGrid.CellState State { get; set; } = PuzzleGrid.CellState.Empty;
+    [Parameter] public bool IsActive { get; set; } = false;
+    [Parameter] public EventCallback<(int row, int col)> OnPointerDown { get; set; }
+    [Parameter] public EventCallback OnPointerUp { get; set; }
+
+    private string CellText =>
+        State == PuzzleGrid.CellState.MarkX ? "X" : "";
+
+    private string InlineStyle =>
+        State == PuzzleGrid.CellState.Filled
+            ? "background: var(--cell-filled, #222222);"
+            : "background: var(--cell-empty, #ffffff);";
+
+    private string CssClass
+    {
+        get
+        {
+            var classes = new List<string>();
+
+            if (State == PuzzleGrid.CellState.Filled) classes.Add("cell--filled");
+            if (State == PuzzleGrid.CellState.MarkX) classes.Add("cell--x");
+            if (IsActive) classes.Add("cell--active");
+
+            return string.Join(" ", classes);
+        }
+    }
+
+    private async Task HandlePointerDown()
+    {
+        if (OnPointerDown.HasDelegate)
+            await OnPointerDown.InvokeAsync((Row, Col));
+    }
+
+    private async Task HandlePointerUp()
+    {
+        if (OnPointerUp.HasDelegate)
+            await OnPointerUp.InvokeAsync();
+    }
 }

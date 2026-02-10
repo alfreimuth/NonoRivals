@@ -1,11 +1,27 @@
-﻿<h3>PuzzleGrid</h3>
+﻿@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
 
-<div class="puzzle-grid" style="@GridStyle">
+<div class="puzzle-grid"
+     @ref="gridRef"
+     style="@GridStyle"
+     tabindex="0"
+     @onkeydown="HandleGridKeyDown"
+     @onkeydown:preventDefault="true"
+     @onmouseup="HandlePointerUp"
+     @onmouseleave="HandlePointerUp">
+
     @for (int r = 0; r < Rows; r++)
     {
         for (int c = 0; c < Columns; c++)
         {
-            <CellComponent Row="@r" Col="@c" />
+            var state = GetCellState(r, c);
+
+            <CellComponent Row="@r"
+                           Col="@c"
+                           State="@state"
+                           IsActive="@(r == activeRow && c == activeCol)"
+                           OnPointerDown="HandlePointerDown"
+                           OnPointerUp="HandlePointerUp" />
         }
     }
 </div>
@@ -13,11 +29,108 @@
 @code {
     [Parameter] public int Rows { get; set; } = 10;
     [Parameter] public int Columns { get; set; } = 10;
+    [Parameter] public int CellSizePx { get; set; } = 24;
 
-    // Placeholder sizing for Week 1; Week 2 will make this responsive.
-    [Parameter] public int CellSizePx { get; set; } = 28;
+    [Parameter] public InputMode Mode { get; set; } = InputMode.Fill;
+
+    [Parameter] public EventCallback<(int row, int col, InputMode mode)> OnGridInput { get; set; }
+
+    public enum InputMode { Fill, MarkX }
+    public enum CellState { Empty, Filled, MarkX }
 
     private string GridStyle =>
         $"grid-template-columns: repeat({Columns}, {CellSizePx}px);" +
-        $"grid-template-rows: repeat({Rows}, {CellSizePx}px);";
+        $"grid-template-rows: repeat({Rows}, {CellSizePx}px);" +
+        $"gap: 2px;";
+
+    private readonly Dictionary<(int row, int col), CellState> _cells = new();
+
+    private bool isPointerDown = false;
+    private int activeRow = 0;
+    private int activeCol = 0;
+
+    private ElementReference gridRef;
+
+    private CellState GetCellState(int row, int col)
+        => _cells.TryGetValue((row, col), out var s) ? s : CellState.Empty;
+
+    private void SetCellState(int row, int col, CellState state)
+    {
+        if (state == CellState.Empty)
+            _cells.Remove((row, col));
+        else
+            _cells[(row, col)] = state;
+    }
+
+    private CellState ModeToState(InputMode mode)
+        => mode == InputMode.Fill ? CellState.Filled : CellState.MarkX;
+
+    // ---------- Pointer handling ----------
+    private async Task HandlePointerDown((int row, int col) pos)
+    {
+        isPointerDown = true;
+        activeRow = pos.row;
+        activeCol = pos.col;
+
+        // Make sure arrow keys go to the grid (focus it when you click down)
+        await gridRef.FocusAsync();
+
+        ApplyAt(activeRow, activeCol);
+    }
+
+    private Task HandlePointerUp()
+    {
+        isPointerDown = false;
+        return Task.CompletedTask;
+    }
+
+    // ---------- Keyboard handling ----------
+    private void HandleGridKeyDown(KeyboardEventArgs e)
+    {
+        // Only paint-with-arrows when mouse is currently held down
+        if (!isPointerDown)
+            return;
+
+        int newRow = activeRow;
+        int newCol = activeCol;
+
+        switch (e.Key)
+        {
+            case "ArrowUp":
+                newRow--;
+                break;
+            case "ArrowDown":
+                newRow++;
+                break;
+            case "ArrowLeft":
+                newCol--;
+                break;
+            case "ArrowRight":
+                newCol++;
+                break;
+            default:
+                return;
+        }
+
+        // Clamp to grid bounds
+        newRow = Math.Clamp(newRow, 0, Rows - 1);
+        newCol = Math.Clamp(newCol, 0, Columns - 1);
+
+        if (newRow == activeRow && newCol == activeCol)
+            return;
+
+        activeRow = newRow;
+        activeCol = newCol;
+
+        ApplyAt(activeRow, activeCol);
+    }
+
+    // ---------- Apply action ----------
+    private void ApplyAt(int row, int col)
+    {
+        SetCellState(row, col, ModeToState(Mode));
+
+        if (OnGridInput.HasDelegate)
+            OnGridInput.InvokeAsync((row, col, Mode));
+    }
 }
