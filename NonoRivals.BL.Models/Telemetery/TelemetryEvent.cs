@@ -1,23 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace NonoRivals.BL.Models.Telemetery
+﻿namespace NonoRivals.BL.Models.Telemetery
 {
     public class TelemetryEvent
     {
-        public enum PuzzleDifficulty
-        {// maybe name changes
-            practice = 1,
-            Medium = 2,
-            Hard = 3,
-            Expert = 4
-        }
+        public Puzzles.Difficulty difficulty;
         public int puzzleId { get; set; }
-
-        public PuzzleDifficulty difficulty { get; set; }
         public DateTime startTime { get; set; }
         public DateTime endTime { get; set; }
         public bool didCheat { get; set; } = false;

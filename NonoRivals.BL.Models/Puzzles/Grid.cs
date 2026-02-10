@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace NonoRivals.BL.Models.GameScreen
+namespace NonoRivals.BL.Models.Puzzles
 {
     public class Grid
     {
@@ -8,7 +8,7 @@ namespace NonoRivals.BL.Models.GameScreen
         public List<Clue> RowClues { get; set; } 
         public List<Clue> ColumnClues { get; set; }
 
-        public int Difficulty { get; set; } // Could be calculated based on clues or set externally   
+        public Difficulty difficulty;        // Could be calculated based on clues or set externally   
 
         // For testing
         public override string ToString()

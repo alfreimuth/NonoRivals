@@ -1,4 +1,4 @@
-﻿namespace NonoRivals.BL.Models.GameScreen
+﻿namespace NonoRivals.BL.Models.Puzzles
 {
     public partial class Cell
     {
