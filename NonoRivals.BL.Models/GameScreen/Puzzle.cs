@@ -6,14 +6,12 @@ using System.Threading.Tasks;
 
 namespace NonoRivals.BL.Models.GameScreen
 {
-    public class Puzzle
+    public class Puzzle //Should have difficulty level, Completetion Status, Grid, Error Count, Current Score
     {
-        enum Difficulty
-        {
-            Practice,
-            Easy,
-            Medium,
-            Hard
-        }
+        public Guid Id { get; set; }
+        public int CompletionStatus { get; set; }
+        public int PuzzleErrors { get; set; }
+        public int PuzzleScore { get; set; }
+        public Grid Grid { get; set; }
     }
 }
