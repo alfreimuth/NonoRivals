@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace NonoRivals.BL.Models.Theme
 {
-    internal class ThemeModel
+    internal class Theme
     {
     }
 }
