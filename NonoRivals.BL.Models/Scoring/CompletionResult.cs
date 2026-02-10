@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace NonoRivals.BL.Models.Scoring
+﻿namespace NonoRivals.BL.Models.Scoring
 {
-    internal class CompletionResult
+    public class CompletionResult
     {
     }
 }
