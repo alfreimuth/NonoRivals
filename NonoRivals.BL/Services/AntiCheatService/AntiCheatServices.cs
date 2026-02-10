@@ -8,8 +8,9 @@ namespace NonoRivals.BL.Services.AntiCheatServices
     {
         private readonly Stopwatch stopwatch = new Stopwatch();
         private TelemeteryEvent telemetery;
-        
-        public void StartPuzzle(int puzzleId, Difficulty difficulty)
+        private Puzzle currentPuzzle;
+
+        public void StartPuzzle(Guid puzzleId, Difficulty difficulty)
         {
             telemetery = new TelemeteryEvent()
             {
@@ -23,11 +24,11 @@ namespace NonoRivals.BL.Services.AntiCheatServices
         public TelemeteryEvent StopPuzzle()
         {
             stopwatch.Stop();
-            telemetery.stop();
+            telemetery.stop();//  if currentPuzzle.CompletionStatus = complete then stop the telemetery
             TimeSpan minTime = telemetery.difficulty switch
             {
                 Difficulty.Practice => TimeSpan.FromSeconds(50),
-                Difficulty.Easy => TimeSpan.FromMinutes(15),
+                Difficulty.Easy => TimeSpan.FromMinutes(13),
                 Difficulty.Normal => TimeSpan.FromMinutes(35),
                 Difficulty.Hard => TimeSpan.FromMinutes(60)
             };

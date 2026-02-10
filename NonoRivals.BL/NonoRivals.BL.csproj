@@ -7,10 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Managers\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\NonoRivals.BL.Models\NonoRivals.BL.Models.csproj" />
   </ItemGroup>
 
