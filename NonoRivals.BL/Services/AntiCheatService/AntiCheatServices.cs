@@ -1,21 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static NonoRivals.BL.Services.AntiCheatServices.TelemeteryServices;
+﻿using System.Diagnostics;
+using NonoRivals.BL.Models.Puzzles;
+using NonoRivals.BL.Models.Telemetery;
 
 namespace NonoRivals.BL.Services.AntiCheatServices
 {
     public class AntiCheatServices
     {
         private readonly Stopwatch stopwatch = new Stopwatch();
-        private TelemeteryServices telemetery;
+        private TelemeteryEvent telemetery;
         
-        public void StartPuzzle(int puzzleId, PuzzleDifficulty difficulty)
+        public void StartPuzzle(int puzzleId, Difficulty difficulty)
         {
-            telemetery = new TelemeteryServices()
+            telemetery = new TelemeteryEvent()
             {
                 puzzleId = puzzleId,
                 difficulty =difficulty
@@ -24,16 +20,16 @@ namespace NonoRivals.BL.Services.AntiCheatServices
             telemetery.start();
             stopwatch.Restart();
         }
-        public TelemeteryServices StopPuzzle()
+        public TelemeteryEvent StopPuzzle()
         {
             stopwatch.Stop();
             telemetery.stop();
             TimeSpan minTime = telemetery.difficulty switch
             {
-                PuzzleDifficulty.practice => TimeSpan.FromSeconds(50),
-                PuzzleDifficulty.Medium => TimeSpan.FromMinutes(15),
-                PuzzleDifficulty.Hard => TimeSpan.FromMinutes(35),
-                PuzzleDifficulty.Expert => TimeSpan.FromMinutes(60)
+                Difficulty.Practice => TimeSpan.FromSeconds(50),
+                Difficulty.Easy => TimeSpan.FromMinutes(15),
+                Difficulty.Normal => TimeSpan.FromMinutes(35),
+                Difficulty.Hard => TimeSpan.FromMinutes(60)
             };
             if (stopwatch.Elapsed < minTime)
             {
