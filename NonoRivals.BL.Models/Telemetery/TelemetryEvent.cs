@@ -1,9 +1,9 @@
 ﻿namespace NonoRivals.BL.Models.Telemetery
 {
-    public class TelemetryEvent
+    public class TelemetryEventtt
     {
         public Puzzles.Difficulty difficulty;
-        public int puzzleId { get; set; }
+        public Guid puzzleId { get; set; }
         public DateTime startTime { get; set; }
         public DateTime endTime { get; set; }
         public bool didCheat { get; set; } = false;

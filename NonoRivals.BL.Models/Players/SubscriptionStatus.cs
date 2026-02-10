@@ -2,7 +2,9 @@
 {
     public enum SubscriptionStatus
     {
+        HoldingForTournament,
         Active,
+        Suspended,
         Cancelled,
         Inactive
     }

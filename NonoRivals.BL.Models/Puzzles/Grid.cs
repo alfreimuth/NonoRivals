@@ -1,6 +1,4 @@
-﻿using System.Text;
-
-namespace NonoRivals.BL.Models.Puzzles
+﻿namespace NonoRivals.BL.Models.Puzzles
 {
     public class Grid
     {
