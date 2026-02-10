@@ -23,9 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NonoRivals.BL.Models\NonoRivals.BL.Models.csproj">
-      <Private>True</Private>
-    </ProjectReference>
     <ProjectReference Include="..\NonoRivals.BL\NonoRivals.BL.csproj" />
   </ItemGroup>
 
