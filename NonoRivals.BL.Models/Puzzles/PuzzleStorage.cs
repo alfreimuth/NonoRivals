@@ -1,6 +1,8 @@
 ﻿namespace NonoRivals.BL.Models.Puzzles
 {
-    public class PuzzleAttempt
+    public class PuzzleStorage
     {
+        public Guid UserId { get; set; }
+        public List<Puzzle>? Puzzles { get; set; }
     }
 }
