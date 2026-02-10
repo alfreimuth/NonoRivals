@@ -7,24 +7,24 @@ namespace NonoRivals.BL.Services.AntiCheatServices
     public class AntiCheatServices
     {
         private readonly Stopwatch stopwatch = new Stopwatch();
-        private TelemeteryEvent telemetery;
+        private TelemetryEvent? telemetry;
         
-        public void StartPuzzle(int puzzleId, Difficulty difficulty)
+        public void StartPuzzle(Guid puzzleId, Difficulty difficulty)
         {
-            telemetery = new TelemeteryEvent()
+            telemetry = new TelemetryEvent()
             {
                 puzzleId = puzzleId,
-                difficulty =difficulty
+                difficulty = difficulty
 
             };
-            telemetery.start();
+            telemetry.start();
             stopwatch.Restart();
         }
-        public TelemeteryEvent StopPuzzle()
+        public TelemetryEvent StopPuzzle()
         {
             stopwatch.Stop();
-            telemetery.stop();
-            TimeSpan minTime = telemetery.difficulty switch
+            telemetry?.stop();
+            TimeSpan minTime = telemetry?.difficulty switch
             {
                 Difficulty.Practice => TimeSpan.FromSeconds(50),
                 Difficulty.Easy => TimeSpan.FromMinutes(15),
@@ -33,9 +33,9 @@ namespace NonoRivals.BL.Services.AntiCheatServices
             };
             if (stopwatch.Elapsed < minTime)
             {
-                telemetery.didCheat= true;
+                telemetry.didCheat= true;
             }
-            return telemetery;                            
+            return telemetry;                            
         }         
     }
 }
