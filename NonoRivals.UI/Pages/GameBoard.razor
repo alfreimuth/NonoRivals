@@ -1,9 +1,56 @@
-﻿@using NonoRivals.UI.Components.Game
+﻿@page "/gameboard"
+@rendermode InteractiveServer
+@using NonoRivals.UI.Components.Game
 
-<h3>Game Board</h3>
+<DifficultySelector Size="@size" OnSizeChanged="HandleSizeChanged" />
 
-@page "/gameboard"
+<ControlButtons Mode="@mode" OnModeChanged="HandleModeChanged" />
 
-<h3>GameBoard (Placeholder)</h3>
+<PuzzleGrid @key="size"
+            Rows="@size"
+            Columns="@size"
+            CellSizePx="@cellSizePx"
+            Mode="@mode"
+            OnGridInput="HandleGridInput" />
 
-<PuzzleGrid Rows="10" Columns="10" CellSizePx="24" />
+<p>Last input: @last</p>
+
+@code {
+    private int size = 10;
+    private int cellSizePx = 32;
+
+    private PuzzleGrid.InputMode mode = PuzzleGrid.InputMode.Fill;
+    private string last = "(none)";
+
+    protected override void OnInitialized()
+    {
+        cellSizePx = ComputeCellSizePx(size);
+    }
+
+    private void HandleSizeChanged(int newSize)
+    {
+        size = newSize;
+        cellSizePx = ComputeCellSizePx(size);
+        last = "(none)";
+    }
+
+    private void HandleModeChanged(PuzzleGrid.InputMode newMode)
+        => mode = newMode;
+
+    private void HandleGridInput((int row, int col, PuzzleGrid.InputMode mode) e)
+    {
+        last = $"{e.mode} at ({e.row},{e.col})";
+        StateHasChanged();
+    }
+
+    private static int ComputeCellSizePx(int gridSize)
+    {
+        var targetGridPx = 600;
+        var px = targetGridPx / gridSize;
+
+        if (px < 14) px = 14;
+        if (px > 40) px = 40;
+
+        return px;
+    }
+}
