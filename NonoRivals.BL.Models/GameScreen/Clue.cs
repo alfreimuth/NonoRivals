@@ -3,6 +3,6 @@
     public class Clue
     {
         public int Index { get; set; }
-        public List<int> Values { get; set; }
+        public required List<int> Values { get; set; }
     }
 }

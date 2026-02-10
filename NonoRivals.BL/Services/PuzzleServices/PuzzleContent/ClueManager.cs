@@ -4,8 +4,7 @@
     {
         public List<Clue> CountClueValues(Cell[,] cells, bool byRow)
         {
-            int length = cells.GetLength(0); // We have them as squares
-
+            int length = cells.GetLength(0);
             var clues = new List<Clue>();
 
             for (int i = 0; i < length; i++)
@@ -16,6 +15,7 @@
                 for (int j = 0; j < length; j++)
                 {
                     var cell = byRow ? cells[i, j] : cells[j, i];
+
                     if (cell.Value == 1)
                     {
                         count++;
@@ -29,17 +29,20 @@
                         }
                     }
                 }
+
                 if (count > 0)
-                {
                     values.Add(count);
 
-                    clues.Add(new Clue
-                    {
-                        Index = i,
-                        Values = values
-                    });
-                }  
+                if (values.Count == 0)
+                    values.Add(0);
+
+                clues.Add(new Clue
+                {
+                    Index = i,
+                    Values = values
+                });
             }
+
             return clues;
         }
     }
