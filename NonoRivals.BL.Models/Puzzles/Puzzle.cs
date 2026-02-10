@@ -13,5 +13,13 @@ namespace NonoRivals.BL.Models.GameScreen
         public int PuzzleErrors { get; set; }
         public int PuzzleScore { get; set; }
         public Grid Grid { get; set; }
+
+        public enum Difficulty
+        {
+            Practice,
+            Easy,
+            Normal,
+            Hard
+        }
     }
 }
