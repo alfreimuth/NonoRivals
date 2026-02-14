@@ -5,6 +5,7 @@
      aria-label="Cell @Row,@Col"
      @onmousedown="HandlePointerDown"
      @onmouseup="HandlePointerUp">
+    @CellText
 </div>
 
 @code {
@@ -12,12 +13,15 @@
     [Parameter] public int Col { get; set; }
 
     [Parameter] public PuzzleGrid.CellState State { get; set; } = PuzzleGrid.CellState.Empty;
-
     [Parameter] public bool IsActive { get; set; } = false;
+
+    // NEW: error flash flag from PuzzleGrid
     [Parameter] public bool IsError { get; set; } = false;
 
     [Parameter] public EventCallback<(int row, int col)> OnPointerDown { get; set; }
     [Parameter] public EventCallback OnPointerUp { get; set; }
+
+    private string CellText => "";
 
     private string CssClass
     {

@@ -2,14 +2,12 @@
     /* tweak these anytime */
     --cell-anim-ms: 260ms;
     --cell-error-ms: 220ms;
-    /* themeable tokens with safe fallbacks */
     --grid-bg: transparent;
     --cell-empty: #fff;
     --cell-border: rgba(0,0,0,.15);
     --cell-filled: #222222;
     --cell-x: #000;
     --cell-active: #4a90e2;
-    /* your requested gentle error color */
     --cell-error: #ff5555;
 }
 
@@ -59,10 +57,11 @@
     }
 }
 
-/* Optional subtle outline flash too (kept gentle) */
 .cell--error {
-    animation: cellErrorOutline var(--cell-error-ms) ease;
+    background: #ff5555 !important;
+    transition: background 120ms ease;
 }
+
 
 @keyframes cellErrorOutline {
     0% {
