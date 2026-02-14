@@ -2,46 +2,116 @@
 @rendermode InteractiveServer
 @using NonoRivals.UI.Components.Game
 
-<DifficultySelector Size="@size" OnSizeChanged="HandleSizeChanged" />
+<div style="min-height: 100vh; display: flex; justify-content: flex-start; align-items: center; flex-direction: column; padding-top: 24px; gap: 12px;">
 
-<ControlButtons Mode="@mode" OnModeChanged="HandleModeChanged" />
+    <h1 style="margin: 0;">NonoRivals</h1>
 
-<PuzzleGrid @key="size"
-            Rows="@size"
-            Columns="@size"
-            CellSizePx="@cellSizePx"
-            Mode="@mode"
-            OnGridInput="HandleGridInput" />
+    <div style="font-size: 18px;">
+        <b>Current Score:</b> @currentScore
+        <span style="margin-left: 14px;"><b>Mistakes:</b> @mistakes</span>
+    </div>
 
-<p>Last input: @last</p>
+    <PuzzleGrid @key="size"
+                Rows="@size"
+                Columns="@size"
+                CellSizePx="@cellSizePx"
+                Mode="@mode"
+                SolutionFilled="@solutionFilled"
+                OnMistake="HandleMistake" />
+
+    <!-- Buttons UNDER the board -->
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 8px;">
+
+        <DifficultySelector Size="@size" OnSizeChanged="HandleSizeChanged" />
+
+        <div style="display:flex; gap:12px; align-items:center;">
+            <ControlButtons Mode="@mode" OnModeChanged="HandleModeChanged" />
+
+            <!-- Undo/Redo UI hooks (logic later) -->
+            <button class="ui-btn ui-btn--secondary" @onclick="Undo" disabled="@(!CanUndo)">Undo</button>
+            <button class="ui-btn ui-btn--secondary" @onclick="Redo" disabled="@(!CanRedo)">Redo</button>
+        </div>
+
+    </div>
+
+</div>
 
 @code {
     private int size = 10;
     private int cellSizePx = 32;
 
     private PuzzleGrid.InputMode mode = PuzzleGrid.InputMode.Fill;
-    private string last = "(none)";
+
+    private int mistakes = 0;
+
+    // Solution: index = row*size + col
+    private HashSet<int> solutionFilled = new();
+
+    // Undo/Redo hooks (wire later)
+    private bool CanUndo => false;
+    private bool CanRedo => false;
+
+    private int BasePoints => size switch
+    {
+        10 => 10,
+        15 => 60,
+        20 => 180,
+        30 => 450,
+        _ => 10
+    };
+
+    private int currentScore
+    {
+        get
+        {
+            // Important:
+            // The originally written formula exp(-(E^2) * W / 109) is *brutal* for large W.
+            // 30x30 (W=450), E=1 => ~7 points, which matches what you saw and hate.
+            //
+            // The "sane" version is almost certainly: exp(-(E^2) * 109 / W)
+            // Bigger puzzles tolerate mistakes more, smaller puzzles tolerate less.
+            double E = mistakes;
+            double W = BasePoints;
+
+            // PenaltyMultiplier = exp(-(E^2) * 109 / W)
+            double multiplier = Math.Exp(-(E * E) * 109.0 / W);
+
+            // FinalScore = BasePoints * PenaltyMultiplier
+            double score = W * multiplier;
+
+            // Clamp: never show 0
+            int finalScore = (int)Math.Floor(score);
+            return Math.Max(1, finalScore);
+        }
+    }
 
     protected override void OnInitialized()
     {
         cellSizePx = ComputeCellSizePx(size);
+        solutionFilled = GenerateCircleSolution(size);
     }
 
     private void HandleSizeChanged(int newSize)
     {
         size = newSize;
         cellSizePx = ComputeCellSizePx(size);
-        last = "(none)";
+
+        // Reset test puzzle + mistakes when size changes
+        solutionFilled = GenerateCircleSolution(size);
+        mistakes = 0;
     }
 
     private void HandleModeChanged(PuzzleGrid.InputMode newMode)
         => mode = newMode;
 
-    private void HandleGridInput((int row, int col, PuzzleGrid.InputMode mode) e)
+    private void HandleMistake()
     {
-        last = $"{e.mode} at ({e.row},{e.col})";
+        mistakes++;
         StateHasChanged();
     }
+
+    private void Undo() { /* hook later */ }
+    private void Redo() { /* hook later */ }
 
     private static int ComputeCellSizePx(int gridSize)
     {
@@ -52,5 +122,34 @@
         if (px > 40) px = 40;
 
         return px;
+    }
+
+    // Circle preset (works for any size)
+    private static HashSet<int> GenerateCircleSolution(int n)
+    {
+        var set = new HashSet<int>();
+
+        double cx = (n - 1) / 2.0;
+        double cy = (n - 1) / 2.0;
+        double r = n * 0.32;
+        double thickness = n * 0.10;
+
+        double rInner = r - thickness;
+        double rOuter = r + thickness;
+
+        for (int row = 0; row < n; row++)
+        {
+            for (int col = 0; col < n; col++)
+            {
+                double dx = col - cx;
+                double dy = row - cy;
+                double dist = Math.Sqrt(dx * dx + dy * dy);
+
+                if (dist >= rInner && dist <= rOuter)
+                    set.Add(row * n + col);
+            }
+        }
+
+        return set;
     }
 }

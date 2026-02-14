@@ -15,11 +15,14 @@
         for (int c = 0; c < Columns; c++)
         {
             var state = GetCellState(r, c);
+            var isActive = (r == activeRow && c == activeCol);
+            var isError = _errorFlash.Contains((r, c));
 
             <CellComponent Row="@r"
                            Col="@c"
                            State="@state"
-                           IsActive="@(r == activeRow && c == activeCol)"
+                           IsActive="@isActive"
+                           IsError="@isError"
                            OnPointerDown="HandlePointerDown"
                            OnPointerUp="HandlePointerUp" />
         }
@@ -33,7 +36,11 @@
 
     [Parameter] public InputMode Mode { get; set; } = InputMode.Fill;
 
+    // Preset solution: contains filled cells; everything else is "empty" (correct X)
+    [Parameter] public HashSet<int> SolutionFilled { get; set; } = new();
+
     [Parameter] public EventCallback<(int row, int col, InputMode mode)> OnGridInput { get; set; }
+    [Parameter] public EventCallback OnMistake { get; set; }
 
     public enum InputMode { Fill, MarkX }
     public enum CellState { Empty, Filled, MarkX }
@@ -44,6 +51,7 @@
         $"gap: 2px;";
 
     private readonly Dictionary<(int row, int col), CellState> _cells = new();
+    private readonly HashSet<(int row, int col)> _errorFlash = new();
 
     private bool isPointerDown = false;
     private int activeRow = 0;
@@ -62,8 +70,20 @@
             _cells[(row, col)] = state;
     }
 
-    private CellState ModeToState(InputMode mode)
+    private static CellState ModeToState(InputMode mode)
         => mode == InputMode.Fill ? CellState.Filled : CellState.MarkX;
+
+    private bool IsCorrectMove(int row, int col, InputMode mode)
+    {
+        bool shouldBeFilled = SolutionFilled.Contains(row * Columns + col);
+
+        return mode switch
+        {
+            InputMode.Fill => shouldBeFilled,
+            InputMode.MarkX => !shouldBeFilled,
+            _ => true
+        };
+    }
 
     // ---------- Pointer handling ----------
     private async Task HandlePointerDown((int row, int col) pos)
@@ -72,10 +92,8 @@
         activeRow = pos.row;
         activeCol = pos.col;
 
-        // Make sure arrow keys go to the grid (focus it when you click down)
         await gridRef.FocusAsync();
-
-        ApplyAt(activeRow, activeCol);
+        await ApplyAt(activeRow, activeCol);
     }
 
     private Task HandlePointerUp()
@@ -85,9 +103,8 @@
     }
 
     // ---------- Keyboard handling ----------
-    private void HandleGridKeyDown(KeyboardEventArgs e)
+    private async Task HandleGridKeyDown(KeyboardEventArgs e)
     {
-        // Only paint-with-arrows when mouse is currently held down
         if (!isPointerDown)
             return;
 
@@ -96,23 +113,13 @@
 
         switch (e.Key)
         {
-            case "ArrowUp":
-                newRow--;
-                break;
-            case "ArrowDown":
-                newRow++;
-                break;
-            case "ArrowLeft":
-                newCol--;
-                break;
-            case "ArrowRight":
-                newCol++;
-                break;
-            default:
-                return;
+            case "ArrowUp": newRow--; break;
+            case "ArrowDown": newRow++; break;
+            case "ArrowLeft": newCol--; break;
+            case "ArrowRight": newCol++; break;
+            default: return;
         }
 
-        // Clamp to grid bounds
         newRow = Math.Clamp(newRow, 0, Rows - 1);
         newCol = Math.Clamp(newCol, 0, Columns - 1);
 
@@ -122,15 +129,41 @@
         activeRow = newRow;
         activeCol = newCol;
 
-        ApplyAt(activeRow, activeCol);
+        await ApplyAt(activeRow, activeCol);
     }
 
     // ---------- Apply action ----------
-    private void ApplyAt(int row, int col)
+    private async Task ApplyAt(int row, int col)
     {
+        // Wrong? Flash and count mistake; do NOT set state.
+        if (!IsCorrectMove(row, col, Mode))
+        {
+            await FlashError(row, col);
+
+            if (OnMistake.HasDelegate)
+                await OnMistake.InvokeAsync();
+
+            return;
+        }
+
+        // Correct: apply state + bubble input
         SetCellState(row, col, ModeToState(Mode));
 
         if (OnGridInput.HasDelegate)
-            OnGridInput.InvokeAsync((row, col, Mode));
+            await OnGridInput.InvokeAsync((row, col, Mode));
+
+        StateHasChanged();
+    }
+
+    private async Task FlashError(int row, int col)
+    {
+        _errorFlash.Add((row, col));
+        StateHasChanged();
+
+        // duration controlled by CSS var, but we still need a timer to remove the class
+        await Task.Delay(220);
+
+        _errorFlash.Remove((row, col));
+        StateHasChanged();
     }
 }
