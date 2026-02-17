@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NonoRivals.BL.Models\NonoRivals.BL.Models.csproj" />
+    <ProjectReference Include="..\NonoRivals.PL\NonoRivals.PL.csproj" />
   </ItemGroup>
 
 </Project>

@@ -99,7 +99,7 @@ namespace NonoRivals.PL.Data
                 entity.Property(e => e.MaxAge).IsRequired();
                 entity.HasMany(e => e.PlayerIds)
                 .WithOne(ab => ab.AgeBracket)
-                .HasForeignKey(e => e.AgeBracket);
+                .HasForeignKey(e => e.AgeBracketId).OnDelete(DeleteBehavior.Restrict);
             });
         }
         private void CreateAgeZipBracket(ModelBuilder modelBuilder)
@@ -119,8 +119,7 @@ namespace NonoRivals.PL.Data
                 .HasForeignKey(e => e.ZipBracketId).IsRequired();
                 entity.HasMany(e => e.PlayerIds)
                 .WithOne(p => p.AgeZipBracket)
-                .HasForeignKey(p => p.AgeZipBracket).IsRequired();
-
+                .HasForeignKey(p => p.AgeZipBracketId).OnDelete(DeleteBehavior.Restrict).IsRequired();
             });
         }
         private void CreateCell(ModelBuilder modelBuilder)
@@ -188,12 +187,10 @@ namespace NonoRivals.PL.Data
                 entity.HasMany(e => e.Cells)
                 .WithOne(c => c.Grid)
                 .HasForeignKey(c => c.GridId).IsRequired();
-                entity.HasMany(e => e.RowClues)
+                entity.HasMany(e => e.Clues)
                 .WithOne(c => c.Grid)
-                .HasForeignKey(c => c.GridId).IsRequired();
-                entity.HasMany(e => e.ColumnClues)
-                .WithOne(c => c.Grid)
-                .HasForeignKey(c => c.GridId).IsRequired();
+                .HasForeignKey(c => c.GridId)
+                .IsRequired();
                 entity.HasOne(e => e.Difficulty)
                 .WithMany(d => d.Grids)
                 .HasForeignKey(e => e.DifficultyId).IsRequired();
@@ -278,10 +275,11 @@ namespace NonoRivals.PL.Data
                 entity.HasKey(e => e.Id);
                 entity.HasOne(e => e.Player)
                 .WithOne(p => p.PuzzleStorage)
-                .HasForeignKey<tblPuzzleStorage>(e => e.PlayerId);
+                .HasForeignKey<tblPuzzleStorage>(e => e.PlayerId)
+                 .OnDelete(DeleteBehavior.Restrict);
                 entity.HasMany(e => e.Puzzles)
                 .WithOne(p => p.PuzzleStorage)
-                .HasForeignKey(p => p.PuzzleStorageId);
+                .HasForeignKey(p => p.PuzzleStorageId).OnDelete(DeleteBehavior.Restrict);
             });
         }        
         private void CreateSubscription(ModelBuilder modelBuilder)
@@ -363,7 +361,7 @@ namespace NonoRivals.PL.Data
                 entity.Property(e => e.CreatedOn).IsRequired();
                 entity.HasMany(e => e.Players)
                 .WithOne(e => e.Tournament)
-                .HasForeignKey(e => e.TournamentId);
+                .HasForeignKey(e => e.TournamentId).OnDelete(DeleteBehavior.Restrict);
                 entity.Property(e => e.StartDate).IsRequired();
                 entity.Property(e => e.EndDate).IsRequired();
                 entity.HasMany(e => e.PrizeSplits)
@@ -425,7 +423,7 @@ namespace NonoRivals.PL.Data
                 entity.Property(e => e.MaxZip).IsRequired();
                 entity.HasMany(e => e.PlayerIds)
                 .WithOne(p => p.ZipBracket)
-                .HasForeignKey(e => e.ZipBracket);
+                .HasForeignKey(e => e.ZipBracketId).OnDelete(DeleteBehavior.Restrict);
             });
         }
     }

@@ -9,20 +9,20 @@ namespace NonoRivals.BL.Managers.BracketManager
         {
 			try
 			{
-				using (NonoRivalsEntities nr = new NonoRivalsEntities())
+				using (NonoRivalsEntities dc = new NonoRivalsEntities())
 				{
-					IdbContextTransaction transaction = null;
-					if (rollback) transaction = nr.BeginTransaction();
+                    IDbContextTransaction transaction = null;
+                    if (rollback) transaction = dc.Database.BeginTransaction();
 
-					tblZipBracket row = new tblZipBracket();
+                    tblZipBracket row = new tblZipBracket();
 
 					row.Id = Guid.NewGuid();
 					entity.Id = row.Id;
                     row.Description = entity.Description;
 					row.MinZip = entity.MinZip;
 					row.MaxZip = entity.MaxZip; 
-					row.PlayerIds = string.Join(",", entity.PlayerIds);
-					nr.tblZipBrackets.Add(row); nr.SaveChanges(); 
+					row.PlayerIds = (ICollection<tblPlayer>)entity.PlayerIds;
+					dc.tblZipBrackets.Add(row); dc.SaveChanges(); 
 					if (rollback) transaction.Rollback(); 
 					return entity.Id;
 
@@ -47,7 +47,7 @@ namespace NonoRivals.BL.Managers.BracketManager
 					row.Description = entity.Description;
 					row.MinZip = entity.MinZip; 
 					row.MaxZip = entity.MaxZip; 
-					row.PlayerIds = string.Join(",", entity.PlayerIds); 
+					row.PlayerIds = (ICollection<tblPlayer>)entity.PlayerIds; 
 					int results = dc.SaveChanges(); if (rollback) transaction.Rollback(); return results;
 				} 
 			} 
@@ -85,7 +85,7 @@ namespace NonoRivals.BL.Managers.BracketManager
 					{ 
 						b.Id, b.Description, b.MinZip, b.MaxZip, b.PlayerIds }).ToList().ForEach(entity => list.Add(new ZipBracket 
 					{ 
-							Id = entity.Id, Description = entity.Description, MinZip = entity.MinZip, MaxZip = entity.MaxZip, PlayerIds = entity.PlayerIds.Split(',').Select(Guid.Parse).ToList() }));
+							Id = entity.Id, Description = entity.Description, MinZip = entity.MinZip, MaxZip = entity.MaxZip, PlayerIds = entity.PlayerIds.Cast<tblPlayer>().Select(p => p.Id).ToList() }));
 				}
 				return list;
 			} 
@@ -104,7 +104,13 @@ namespace NonoRivals.BL.Managers.BracketManager
 					{ b.Id, b.Description, b.MinZip, b.MaxZip, b.PlayerIds }).FirstOrDefault();
 					if (entity == null) return null; 
 					return new ZipBracket 
-					{ Id = entity.Id, Description = entity.Description, MinZip = entity.MinZip, MaxZip = entity.MaxZip, PlayerIds = entity.PlayerIds.Split(',').Select(Guid.Parse).ToList() };
+					{ 
+						Id = entity.Id,
+						Description = entity.Description,
+						MinZip = entity.MinZip,
+						MaxZip = entity.MaxZip,
+						PlayerIds = entity.PlayerIds.Cast<tblPlayer>().Select(p => p.Id).ToList() 
+					};
 				} 
 			} 
 			catch 

@@ -20,7 +20,7 @@ public static class AgeZipBracketManager
 
                 row.AgeBracketId = entity.AgeBracketId;
                 row.ZipBracketId = entity.ZipBracketId;
-                row.PlayerIds = string.Join(",", entity.PlayerIds);
+                row.PlayerIds = (ICollection<tblPlayer>)entity.PlayerIds;
 
                 dc.tblAgeZipBrackets.Add(row);
                 dc.SaveChanges();
@@ -53,7 +53,7 @@ public static class AgeZipBracketManager
 
                 row.AgeBracketId = entity.AgeBracketId;
                 row.ZipBracketId = entity.ZipBracketId;
-                row.PlayerIds = string.Join(",", entity.PlayerIds);
+                row.PlayerIds = (ICollection<tblPlayer>)entity.PlayerIds;
 
                 int results = dc.SaveChanges();
 
@@ -119,7 +119,7 @@ public static class AgeZipBracketManager
                     Id = entity.Id,
                     AgeBracketId = entity.AgeBracketId,
                     ZipBracketId = entity.ZipBracketId,
-                    PlayerIds = entity.PlayerIds.Split(',').Select(Guid.Parse).ToList()
+                    PlayerIds = entity.PlayerIds.Cast<tblPlayer>().Select(p => p.Id).ToList()
                 }));
             }
 
@@ -156,7 +156,7 @@ public static class AgeZipBracketManager
                     Id = entity.Id,
                     AgeBracketId = entity.AgeBracketId,
                     ZipBracketId = entity.ZipBracketId,
-                    PlayerIds = entity.PlayerIds.Split(',').Select(Guid.Parse).ToList()
+                    PlayerIds = entity.PlayerIds.Cast<tblPlayer>().Select(p => p.Id).ToList()
                 };
             }
         }

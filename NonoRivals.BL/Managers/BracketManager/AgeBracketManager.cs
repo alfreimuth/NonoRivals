@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore.Storage;
 using NonoRivals.BL.Models.Brackets;
-
 public static class AgeBracketManager
 {
     public static Guid Insert(AgeBracket entity, bool rollback = false)
@@ -23,8 +22,8 @@ public static class AgeBracketManager
                 row.MinAge = entity.MinAge;
                 row.MaxAge = entity.MaxAge;
 
-                
-                row.PlayerIds = string.Join(",", entity.PlayerIds);
+
+                row.PlayerIds = (ICollection<tblPlayer>)entity.PlayerIds;
 
                 dc.tblAgeBrackets.Add(row);
                 dc.SaveChanges();
@@ -57,7 +56,7 @@ public static class AgeBracketManager
                 row.Name = entity.Name;
                 row.MinAge = entity.MinAge;
                 row.MaxAge = entity.MaxAge;
-                row.PlayerIds = string.Join(",", entity.PlayerIds);
+                row.PlayerIds = (ICollection<tblPlayer>)entity.PlayerIds;
 
                 int results = dc.SaveChanges();
 
@@ -124,7 +123,7 @@ public static class AgeBracketManager
                     Name = entity.Name,
                     MinAge = entity.MinAge,
                     MaxAge = entity.MaxAge,
-                    PlayerIds = entity.PlayerIds.Split(',').Select(Guid.Parse).ToList()
+                    PlayerIds = entity.PlayerIds.Cast<tblPlayer>().Select(p => p.Id).ToList()
                 }));
             }
 
@@ -163,7 +162,7 @@ public static class AgeBracketManager
                     Name = entity.Name,
                     MinAge = entity.MinAge,
                     MaxAge = entity.MaxAge,
-                    PlayerIds = entity.PlayerIds.Split(',').Select(Guid.Parse).ToList()
+                    PlayerIds = entity.PlayerIds.Cast<tblPlayer>().Select(p => p.Id).ToList()
                 };
             }
         }

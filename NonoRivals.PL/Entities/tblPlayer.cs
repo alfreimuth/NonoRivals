@@ -9,11 +9,11 @@ namespace NonoRivals.PL.Entities
     public class tblPlayer
     {
         public Guid Id { get; set; }
-        public string Username { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
+        public string Username { get; set; }
+        public string Email { get; set; }
         public int Zip { get; set; }
         public DateOnly BirthDate { get; set; }
-        public string password { get; set; } = string.Empty;
+        public string password { get; set; }
         public int Age
         {
             get
@@ -23,11 +23,20 @@ namespace NonoRivals.PL.Entities
                 if (BirthDate > today.AddYears(-age)) age--;
                 return age;
             }
+            set
+            {
+                var today = DateOnly.FromDateTime(DateTime.Today);
+                int age = today.Year - BirthDate.Year;
+                if (BirthDate > today.AddYears(-age)) age--;
+            }
         }
         public int CurrentTournamentScore { get; set; }
         public int ThemeId { get; set; }
         public Guid TournamentId { get; set; }
         public Guid LeaderboardId { get; set; }
+        public Guid AgeBracketId { get; set; }
+        public Guid ZipBracketId { get; set; }
+        public Guid AgeZipBracketId { get; set; }
         public virtual tblAgeBracket AgeBracket { get; set; }
         public virtual tblZipBracket ZipBracket { get; set; }
         public virtual tblAgeZipBracket AgeZipBracket { get; set; }

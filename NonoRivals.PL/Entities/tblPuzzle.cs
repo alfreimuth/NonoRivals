@@ -22,6 +22,5 @@ namespace NonoRivals.PL.Entities
         public virtual tblGrid Grid { get; set; }
         public virtual tblPuzzleStorage PuzzleStorage { get; set; }
         public virtual tblTelemeteryEvent TelemetryEvent { get; set; }
-        public virtual tblPuzzle Scored { get; set; }
     }
 }
