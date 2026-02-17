@@ -1,6 +1,6 @@
 ﻿namespace NonoRivals.BL.Models.Puzzles
 {
-    public class Puzzle //Should have difficulty level, Completetion Status, Grid, Error Count, Current Score
+    public class Puzzle
     {
         public Guid Id { get; set; }
         public enum CompletionStatus {
