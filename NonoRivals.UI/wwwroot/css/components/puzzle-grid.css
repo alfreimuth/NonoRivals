@@ -1,47 +1,146 @@
-﻿.puzzle-grid {
+﻿:root {
+    /* tweak these anytime */
+    --cell-anim-ms: 260ms;
+    --cell-error-ms: 220ms;
+    --grid-bg: transparent;
+    --cell-empty: #fff;
+    --cell-border: rgba(0,0,0,.15);
+    --cell-filled: #222222;
+    --cell-x: #000;
+    --cell-active: #4a90e2;
+    --cell-error: #ff5555;
+}
+
+.puzzle-grid {
     display: grid;
     gap: 2px;
-    background: var(--grid-bg, #cfd6df);
-    padding: var(--space-sm, 8px);
-    border-radius: var(--radius-md, 8px);
+    background: var(--grid-bg);
+    padding: 8px;
+    border-radius: 8px;
 }
 
 .cell {
-    background: var(--cell-empty, #fff);
-    border: 1px solid var(--cell-border, rgba(0,0,0,.15));
-    border-radius: var(--radius-sm, 4px);
+    position: relative;
+    background: var(--cell-empty);
+    border: 1px solid var(--cell-border);
+    border-radius: 4px;
     box-sizing: border-box;
+    overflow: hidden;
 }
 
-    .cell.cell--filled {
-        background: var(--cell-filled, #222) !important;
+    /* ---------- ERROR OVERLAY (fills the whole cell red briefly) ---------- */
+    /* Use ::before so it doesn't fight the filled overlay (::after) */
+    .cell::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--cell-error);
+        opacity: 0;
+        pointer-events: none;
     }
 
-    .cell.cell--x {
-        position: relative;
+.cell--error::before {
+    animation: cellErrorFill var(--cell-error-ms) ease;
+}
+
+@keyframes cellErrorFill {
+    0% {
+        opacity: 0;
     }
 
-        .cell.cell--x::before,
-        .cell.cell--x::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 70%;
-            height: 2px;
-            background: var(--cell-x, #000);
-            transform-origin: center;
-        }
-
-        .cell.cell--x::before {
-            transform: translate(-50%, -50%) rotate(45deg);
-        }
-
-        .cell.cell--x::after {
-            transform: translate(-50%, -50%) rotate(-45deg);
-        }
-
-    .cell.cell--active {
-        outline: 2px solid var(--cell-active, #4a90e2);
-        outline-offset: -2px;
+    20% {
+        opacity: 0.35;
     }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.cell--error {
+    background: #ff5555 !important;
+    transition: background 120ms ease;
+}
+
+
+@keyframes cellErrorOutline {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255,85,85,0);
+    }
+
+    20% {
+        box-shadow: 0 0 0 4px rgba(255,85,85,0.25);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255,85,85,0);
+    }
+}
+
+/* ---------- Filled animation ---------- */
+/* We animate a pseudo overlay from scale 0 -> 1 so it "fills in" */
+.cell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    transform: scale(0);
+    transform-origin: center;
+    transition: transform var(--cell-anim-ms) ease, background-color var(--cell-anim-ms) ease;
+    pointer-events: none;
+}
+
+.cell--filled::after {
+    background: var(--cell-filled);
+    transform: scale(1);
+}
+
+/* ---------- X animation ---------- */
+.cell--x::after,
+.cell--x::before {
+    /* NOTE: these are the line strokes, not the error overlay (error overlay is on .cell::before above).
+       This works because .cell::before is already defined, but .cell--x::before needs to be distinct.
+       CSS resolves this by applying the more specific selector when .cell--x exists. */
+}
+
+.cell--x::before,
+.cell--x::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 70%;
+    height: 2px;
+    background: var(--cell-x);
+    transform-origin: center;
+    opacity: 0;
+    transition: opacity var(--cell-anim-ms) ease, transform var(--cell-anim-ms) ease;
+    pointer-events: none;
+}
+
+.cell--x::before {
+    transform: translate(-50%, -50%) rotate(45deg) scaleX(0.2);
+}
+
+.cell--x::after {
+    transform: translate(-50%, -50%) rotate(-45deg) scaleX(0.2);
+}
+
+.cell--x.cell--x::before,
+.cell--x.cell--x::after {
+    opacity: 1;
+}
+
+.cell--x::before {
+    transform: translate(-50%, -50%) rotate(45deg) scaleX(1);
+}
+
+.cell--x::after {
+    transform: translate(-50%, -50%) rotate(-45deg) scaleX(1);
+}
+
+/* ---------- Active focus indicator ---------- */
+.cell--active {
+    outline: 2px solid var(--cell-active);
+    outline-offset: -2px;
+}

@@ -1,0 +1,6 @@
+@NonoRivals.MigrationHandler_HostAddress = http://localhost:5140
+
+GET {{NonoRivals.MigrationHandler_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
