@@ -1,5 +1,107 @@
-﻿<h3>Profile</h3>
+﻿@page "/profile"
+@inject NavigationManager Nav
+@inject NonoRivals.UI.Services.ThemeService ThemeService
+
+<div class="page page--center">
+    <section class="card card--auth card--profile" aria-label="Profile">
+        <header class="profile__header">
+            <div class="profile__avatar" aria-label="Player profile picture"></div>
+
+            <div class="profile__titles">
+                <h1 class="auth__title profile__title">@PlayerName</h1>
+                <p class="auth__subtitle profile__subtitle">Select a Theme to Use</p>
+            </div>
+        </header>
+
+        <div class="profile__themes" role="group" aria-label="Theme selection">
+            <button type="button"
+                    class="theme-card @(IsSelected(Light) ? "theme-card--selected" : "")"
+                    @onclick="SelectLight">
+                <div class="theme-card__name">Light</div>
+            </button>
+
+            <button type="button"
+                    class="theme-card @(IsSelected(Dark) ? "theme-card--selected" : "")"
+                    @onclick="SelectDark">
+                <div class="theme-card__name">Dark</div>
+            </button>
+
+            <button type="button"
+                    class="theme-card @(IsSelected(Classic) ? "theme-card--selected" : "")"
+                    @onclick="SelectClassic">
+                <div class="theme-card__name">Classic</div>
+            </button>
+
+            <button type="button"
+                    class="theme-card @(IsSelected(Cozy) ? "theme-card--selected" : "")"
+                    @onclick="SelectCozy">
+                <div class="theme-card__name">Cozy</div>
+            </button>
+        </div>
+
+        <div class="profile__actions">
+            <button type="button" class="btn btn--primary profile__bigbtn" @onclick="SetThemeAndReturn">
+                Set Theme And Return
+            </button>
+
+            <button type="button" class="btn btn--ghost profile__subbtn" @onclick="CheckSubscription">
+                Check Your Subscription Details
+            </button>
+        </div>
+    </section>
+</div>
 
 @code {
+    private string PlayerName = "Player Name";
 
+    private const string Light = "light";
+    private const string Dark = "dark";
+    private const string Classic = "classic";
+    private const string Cozy = "cozy";
+
+    private string SelectedTheme = Light;
+
+    protected override Task OnInitializedAsync()
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(ThemeService.CurrentTheme))
+                SelectedTheme = ThemeService.CurrentTheme;
+        }
+        catch
+        {
+            SelectedTheme = Light;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private bool IsSelected(string themeKey) =>
+        string.Equals(SelectedTheme, themeKey, StringComparison.OrdinalIgnoreCase);
+
+    private void SelectTheme(string themeKey) => SelectedTheme = themeKey;
+
+    private void SelectLight() => SelectTheme(Light);
+    private void SelectDark() => SelectTheme(Dark);
+    private void SelectClassic() => SelectTheme(Classic);
+    private void SelectCozy() => SelectTheme(Cozy);
+
+    private async Task SetThemeAndReturn()
+    {
+        try
+        {
+            await ThemeService.SetThemeAsync(SelectedTheme);
+        }
+        catch
+        {
+
+        }
+
+        Nav.NavigateTo("/mainscreen");
+    }
+
+    private void CheckSubscription()
+    {
+        Nav.NavigateTo("/profile");
+    }
 }

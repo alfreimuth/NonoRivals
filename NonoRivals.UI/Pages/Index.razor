@@ -1,29 +1,56 @@
 ﻿@page "/"
-@using NonoRivals.UI.Components.Shared
 @inject NavigationManager Nav
 
-<div style="text-align:center; margin-top: 60px; color: var(--ui-text);">
+<div class="page page--center">
+    <section class="card card--auth" aria-label="Welcome back">
+        <header class="auth__header">
+            <h1 class="auth__title">Welcome Back To NonoRivals!</h1>
+            <p class="auth__subtitle">
+                Please Enter Your Username and Password<br />
+                to Put Your Rivals in Their Place!
+            </p>
+        </header>
 
-    <h1 style="font-size: var(--font-xl);">
-        NonoRivals
-    </h1>
+        <div class="auth__form">
+            <label class="field">
+                <span class="field__label">Username</span>
+                <input class="input"
+                       autocomplete="username"
+                       @bind="username" />
+            </label>
 
-    <p style="font-size: var(--font-md); opacity: 0.8;">
-        Competitive Nonogram Puzzle Game
-    </p>
+            <label class="field">
+                <span class="field__label">Password</span>
+                <input class="input"
+                       type="password"
+                       autocomplete="current-password"
+                       @bind="password" />
+            </label>
 
-    <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: center;">
-        <Button Variant="Button.ButtonVariant.Primary" OnClick="@(()=>Nav.NavigateTo("/login"))">
-            Login
-        </Button>
+            <div class="auth__actions">
+                <button type="button" class="btn btn--primary" @onclick="Go">
+                    Let's Go!
+                </button>
 
-        <Button Variant="Button.ButtonVariant.Secondary" OnClick="@(()=>Nav.NavigateTo("/signup"))">
-            Sign Up
-        </Button>
-
-        <Button Variant="Button.ButtonVariant.Ghost" OnClick="@(()=>Nav.NavigateTo("/gameboard"))">
-            Demo Board
-        </Button>
-    </div>
-
+                <button type="button" class="btn btn--ghost" @onclick="ToSignUp">
+                    Sign Up
+                </button>
+            </div>
+        </div>
+    </section>
 </div>
+
+@code {
+    private string username = "";
+    private string password = "";
+
+    private void Go()
+    {
+        Nav.NavigateTo("/mainscreen");
+    }
+
+    private void ToSignUp()
+    {
+        Nav.NavigateTo("/signup");
+    }
+}

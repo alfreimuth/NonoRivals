@@ -37,7 +37,6 @@
 
     [Parameter] public EventCallback<(int row, int col, InputMode mode)> OnGridInput { get; set; }
 
-    // Preset solution cells: index = row*size + col
     [Parameter] public HashSet<int> SolutionFilled { get; set; } = new();
 
     // Notify GameBoard when a mistake happens
@@ -47,19 +46,18 @@
     public enum CellState { Empty, Filled, MarkX }
 
     private string GridStyle =>
+        $"display: grid;" +
         $"grid-template-columns: repeat({Columns}, {CellSizePx}px);" +
         $"grid-template-rows: repeat({Rows}, {CellSizePx}px);" +
         $"gap: 2px;";
 
     private readonly Dictionary<(int row, int col), CellState> _cells = new();
-    private readonly Dictionary<(int row, int col), bool> _errorFlash = new(); // transient
+    private readonly Dictionary<(int row, int col), bool> _errorFlash = new();
 
     private bool isPointerDown = false;
 
     private int activeRow = 0;
     private int activeCol = 0;
-
-    // Drag snap state
     private int anchorRow = 0;
     private int anchorCol = 0;
     private bool dragAxisLocked = false;
@@ -96,7 +94,6 @@
         StateHasChanged();
     }
 
-    // ---------- Pointer handling ----------
     private async Task HandlePointerDown((int row, int col) pos)
     {
         isPointerDown = true;
@@ -132,10 +129,8 @@
         int dxPx = (int)e.MovementX;
         int dyPx = (int)e.MovementY;
 
-        // If browser doesn't supply movement, nothing to do
         if (dxPx == 0 && dyPx == 0) return;
 
-        // Lock axis once user clearly commits
         if (!dragAxisLocked)
         {
             if (Math.Abs(dxPx) < 2 && Math.Abs(dyPx) < 2) return;
@@ -187,9 +182,6 @@
 
     private void ApplyLineSteps(int verticalSteps, int horizontalSteps)
     {
-        // Paint a straight line from current active cell in the locked direction.
-        // This makes dragging act like “repeat arrow key” without requiring precision.
-
         int newRow = activeRow + verticalSteps;
         int newCol = activeCol + horizontalSteps;
 
@@ -199,7 +191,6 @@
         if (newRow == activeRow && newCol == activeCol)
             return;
 
-        // Fill every cell between active and new position (handles large step jumps)
         int dr = Math.Sign(newRow - activeRow);
         int dc = Math.Sign(newCol - activeCol);
 
@@ -216,7 +207,6 @@
         }
     }
 
-    // ---------- Keyboard handling ----------
     private void HandleGridKeyDown(KeyboardEventArgs e)
     {
         if (!isPointerDown)
@@ -246,10 +236,8 @@
         ApplyAt(activeRow, activeCol);
     }
 
-    // ---------- Apply action ----------
     private async void ApplyAt(int row, int col)
     {
-        // Validate against preset solution (non-spoiler)
         bool shouldBeFilled = SolutionFilled.Contains(row * Columns + col);
 
         bool isMistake =
@@ -258,7 +246,6 @@
 
         if (isMistake)
         {
-            // flash red but do NOT change state
             await FlashError(row, col);
 
             if (OnMistake.HasDelegate)
@@ -267,7 +254,6 @@
             return;
         }
 
-        // correct move → apply state + animation
         SetCellState(row, col, ModeToState(Mode));
 
         if (OnGridInput.HasDelegate)

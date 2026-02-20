@@ -1,10 +1,32 @@
 ﻿@inherits LayoutComponentBase
-@using Microsoft.AspNetCore.Components.Web
+@implements IDisposable
+@inject NonoRivals.UI.Services.ThemeService ThemeService
 
-<HeadContent>
-    <link rel="stylesheet" href="css/app.css" />
-</HeadContent>
-
-<div class="page">
+<div class="app-root">
     @Body
 </div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ThemeService.OnChange += HandleThemeChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        await ThemeService.InitializeAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void HandleThemeChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        ThemeService.OnChange -= HandleThemeChanged;
+    }
+}

@@ -1,8 +1,12 @@
-﻿:root {
-    --grid-bg: #d0d6de;
+﻿:root,
+:root[data-theme="light"] {
+    --ui-bg: #ffffff;
+    --ui-text: #111;
+    --grid-bg: #d7dde4;
     --cell-empty: #ffffff;
-    --cell-filled: #222222;
     --cell-border: rgba(0,0,0,.15);
-    --cell-x: #111111;
+    --cell-filled: #222222;
+    --cell-x: #000000;
     --cell-active: #4a90e2;
+    --error-flash: #ff5555;
 }

@@ -1,46 +1,32 @@
-﻿:root {
-    /* tweak these anytime */
-    --cell-anim-ms: 260ms;
-    --cell-error-ms: 220ms;
-    --grid-bg: transparent;
-    --cell-empty: #fff;
-    --cell-border: rgba(0,0,0,.15);
-    --cell-filled: #222222;
-    --cell-x: #000;
-    --cell-active: #4a90e2;
-    --cell-error: #ff5555;
-}
-
-.puzzle-grid {
+﻿.puzzle-grid {
     display: grid;
     gap: 2px;
-    background: var(--grid-bg);
+    background: var(--grid-bg, transparent);
     padding: 8px;
     border-radius: 8px;
 }
 
 .cell {
     position: relative;
-    background: var(--cell-empty);
-    border: 1px solid var(--cell-border);
+    background: var(--cell-empty, #fff);
+    border: 1px solid var(--cell-border, rgba(0,0,0,.15));
     border-radius: 4px;
     box-sizing: border-box;
     overflow: hidden;
 }
 
-    /* ---------- ERROR OVERLAY (fills the whole cell red briefly) ---------- */
-    /* Use ::before so it doesn't fight the filled overlay (::after) */
+    /* ---------- ERROR OVERLAY ---------- */
     .cell::before {
         content: "";
         position: absolute;
         inset: 0;
-        background: var(--cell-error);
+        background: var(--error-flash, #ff5555);
         opacity: 0;
         pointer-events: none;
     }
 
 .cell--error::before {
-    animation: cellErrorFill var(--cell-error-ms) ease;
+    animation: cellErrorFill var(--cell-error-ms, 220ms) ease;
 }
 
 @keyframes cellErrorFill {
@@ -57,28 +43,7 @@
     }
 }
 
-.cell--error {
-    background: #ff5555 !important;
-    transition: background 120ms ease;
-}
-
-
-@keyframes cellErrorOutline {
-    0% {
-        box-shadow: 0 0 0 0 rgba(255,85,85,0);
-    }
-
-    20% {
-        box-shadow: 0 0 0 4px rgba(255,85,85,0.25);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(255,85,85,0);
-    }
-}
-
 /* ---------- Filled animation ---------- */
-/* We animate a pseudo overlay from scale 0 -> 1 so it "fills in" */
 .cell::after {
     content: "";
     position: absolute;
@@ -86,23 +51,16 @@
     background: transparent;
     transform: scale(0);
     transform-origin: center;
-    transition: transform var(--cell-anim-ms) ease, background-color var(--cell-anim-ms) ease;
+    transition: transform var(--cell-anim-ms, 260ms) ease, background-color var(--cell-anim-ms, 260ms) ease;
     pointer-events: none;
 }
 
 .cell--filled::after {
-    background: var(--cell-filled);
+    background: var(--cell-filled, #222);
     transform: scale(1);
 }
 
 /* ---------- X animation ---------- */
-.cell--x::after,
-.cell--x::before {
-    /* NOTE: these are the line strokes, not the error overlay (error overlay is on .cell::before above).
-       This works because .cell::before is already defined, but .cell--x::before needs to be distinct.
-       CSS resolves this by applying the more specific selector when .cell--x exists. */
-}
-
 .cell--x::before,
 .cell--x::after {
     content: "";
@@ -111,10 +69,10 @@
     left: 50%;
     width: 70%;
     height: 2px;
-    background: var(--cell-x);
+    background: var(--cell-x, #000);
     transform-origin: center;
     opacity: 0;
-    transition: opacity var(--cell-anim-ms) ease, transform var(--cell-anim-ms) ease;
+    transition: opacity var(--cell-anim-ms, 260ms) ease, transform var(--cell-anim-ms, 260ms) ease;
     pointer-events: none;
 }
 
@@ -141,6 +99,6 @@
 
 /* ---------- Active focus indicator ---------- */
 .cell--active {
-    outline: 2px solid var(--cell-active);
+    outline: 2px solid var(--cell-active, #4a90e2);
     outline-offset: -2px;
 }

@@ -1,5 +1,22 @@
-﻿<h3>ThemeButton</h3>
+﻿@inject NonoRivals.UI.Services.ThemeService ThemeService
+
+<button type="button"
+        class="@CssClass"
+        @onclick="OnClick">
+    @Label
+</button>
 
 @code {
+    [Parameter] public string ThemeKey { get; set; } = "light";
+    [Parameter] public string Label { get; set; } = "";
 
+    private string CssClass =>
+        ThemeService.CurrentTheme.Equals(ThemeKey, StringComparison.OrdinalIgnoreCase)
+            ? "theme-btn active"
+            : "theme-btn";
+
+    private async Task OnClick()
+    {
+        await ThemeService.SetThemeAsync(ThemeKey);
+    }
 }
