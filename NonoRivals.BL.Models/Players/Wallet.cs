@@ -1,4 +1,4 @@
-﻿namespace NonoRivals.BL.Models.Player
+﻿namespace NonoRivals.BL.Models.Players
 {
     public class Wallet
     {

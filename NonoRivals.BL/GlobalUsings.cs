@@ -1,8 +1,5 @@
-﻿global using System.Text;
-global using System.Text.Json;
-global using System.Text.Json.Serialization;
-global using NonoRivals.BL.Models.Brackets;
-global using NonoRivals.BL.Models.Player;
+﻿global using NonoRivals.BL.Models.Brackets;
+global using NonoRivals.BL.Models.Players;
 global using NonoRivals.PL.Data;
 global using NonoRivals.PL.Entities;
 global using Microsoft.EntityFrameworkCore;
