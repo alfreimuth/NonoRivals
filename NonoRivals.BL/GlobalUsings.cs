@@ -4,3 +4,7 @@ global using System.Text.Json.Serialization;
 global using NonoRivals.BL.Models;
 global using NonoRivals.PL.Data;
 global using NonoRivals.PL.Entities;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Storage;
+global using System.Linq.Expressions;
+global using Microsoft.Extensions.Logging;

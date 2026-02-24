@@ -8,7 +8,7 @@ public static class AgeBracketManager
         {
             using (NonoRivalsEntities dc = new NonoRivalsEntities())
             {
-                IDbContextTransaction transaction = null;
+                IDbContextTransaction transaction = null!;
                 if (rollback) transaction = dc.Database.BeginTransaction();
 
                 tblAgeBracket row = new tblAgeBracket();
@@ -28,7 +28,7 @@ public static class AgeBracketManager
                 dc.tblAgeBrackets.Add(row);
                 dc.SaveChanges();
 
-                if (rollback) transaction.Rollback();
+                if (rollback) transaction?.Rollback();
 
                 return entity.Id;
             }
@@ -45,10 +45,10 @@ public static class AgeBracketManager
         {
             using (NonoRivalsEntities dc = new NonoRivalsEntities())
             {
-                IDbContextTransaction transaction = null;
+                IDbContextTransaction transaction = null!;
                 if (rollback) transaction = dc.Database.BeginTransaction();
 
-                tblAgeBracket row = dc.tblAgeBrackets.FirstOrDefault(a => a.Id == entity.Id);
+                tblAgeBracket row = dc.tblAgeBrackets.FirstOrDefault(a => a.Id == entity.Id)!;
 
                 if (row == null)
                     throw new Exception("Row not found");
@@ -60,7 +60,7 @@ public static class AgeBracketManager
 
                 int results = dc.SaveChanges();
 
-                if (rollback) transaction.Rollback();
+                if (rollback) transaction?.Rollback();
 
                 return results;
             }
@@ -77,10 +77,10 @@ public static class AgeBracketManager
         {
             using (NonoRivalsEntities dc = new NonoRivalsEntities())
             {
-                IDbContextTransaction transaction = null;
+                IDbContextTransaction transaction = null!;
                 if (rollback) transaction = dc.Database.BeginTransaction();
 
-                tblAgeBracket row = dc.tblAgeBrackets.FirstOrDefault(a => a.Id == id);
+                tblAgeBracket row = dc.tblAgeBrackets.FirstOrDefault(a => a.Id == id)!;
 
                 if (row == null)
                     throw new Exception("Row not found");
@@ -88,7 +88,7 @@ public static class AgeBracketManager
                 dc.tblAgeBrackets.Remove(row);
                 int results = dc.SaveChanges();
 
-                if (rollback) transaction.Rollback();
+                if (rollback) transaction?.Rollback();
 
                 return results;
             }
@@ -154,7 +154,7 @@ public static class AgeBracketManager
                               .FirstOrDefault();
 
                 if (entity == null)
-                    return null;
+                    return null!;
 
                 return new AgeBracket
                 {
