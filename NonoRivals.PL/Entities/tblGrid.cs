@@ -7,7 +7,7 @@ using static NonoRivals.PL.Entities.tblDifficulty;
 
 namespace NonoRivals.PL.Entities
 {
-    public class tblGrid
+    public partial class tblGrid : IEntity
     {
         public Guid Id { get; set; }
         public Guid DifficultyId { get; set; }        

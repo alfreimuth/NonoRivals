@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace NonoRivals.PL.Entities
 {
-    public class tblTournament
+    public partial class tblTournament : IEntity
     {
         public Guid Id { get; set; }
         public Guid AgeZipBracketId { get; set; }

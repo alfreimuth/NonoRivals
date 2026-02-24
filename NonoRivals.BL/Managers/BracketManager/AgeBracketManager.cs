@@ -1,174 +1,104 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
-using NonoRivals.BL.Models.Brackets;
-public static class AgeBracketManager
+﻿using NonoRivals.BL.Models.Brackets;
+
+namespace NonoRivals.BL
 {
-    public static Guid Insert(AgeBracket entity, bool rollback = false)
+    public class AgeBracketManager : GenericManager<tblAgeBracket>
     {
-        try
+        public AgeBracketManager(DbContextOptions<NonoRivalsEntities> options, ILogger logger)
+            : base(options, logger) { }
+
+        #region Insert
+
+        public async Task<Guid> InsertAsync(AgeBracket ageBracket, bool rollback = false)
         {
-            using (NonoRivalsEntities dc = new NonoRivalsEntities())
+            try
             {
-                IDbContextTransaction transaction = null!;
-                if (rollback) transaction = dc.Database.BeginTransaction();
+                tblAgeBracket row = Map<AgeBracket, tblAgeBracket>(ageBracket);
 
-                tblAgeBracket row = new tblAgeBracket();
-
-                
-                row.Id = Guid.NewGuid();
-                entity.Id = row.Id;
-
-                
-                row.Name = entity.Name;
-                row.MinAge = entity.MinAge;
-                row.MaxAge = entity.MaxAge;
-
-
-                row.PlayerIds = (ICollection<tblPlayer>)entity.PlayerIds;
-
-                dc.tblAgeBrackets.Add(row);
-                dc.SaveChanges();
-
-                if (rollback) transaction?.Rollback();
-
-                return entity.Id;
+                return await base.InsertAsync(row,
+                                              null,
+                                              rollback);
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
-        catch
-        {
-            throw;
-        }
-    }
 
-    public static int Update(AgeBracket entity, bool rollback = false)
-    {
-        try
+        #endregion
+
+        #region Update
+
+        public async Task<int> UpdateAsync(AgeBracket ageBracket, bool rollback = false)
         {
-            using (NonoRivalsEntities dc = new NonoRivalsEntities())
+            try
             {
-                IDbContextTransaction transaction = null!;
-                if (rollback) transaction = dc.Database.BeginTransaction();
+                tblAgeBracket row = Map<AgeBracket, tblAgeBracket>(ageBracket);
 
-                tblAgeBracket row = dc.tblAgeBrackets.FirstOrDefault(a => a.Id == entity.Id)!;
-
-                if (row == null)
-                    throw new Exception("Row not found");
-
-                row.Name = entity.Name;
-                row.MinAge = entity.MinAge;
-                row.MaxAge = entity.MaxAge;
-                row.PlayerIds = (ICollection<tblPlayer>)entity.PlayerIds;
-
-                int results = dc.SaveChanges();
-
-                if (rollback) transaction?.Rollback();
-
-                return results;
+                return await base.UpdateAsync(row,
+                                              null,
+                                              rollback);
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
-        catch
-        {
-            throw;
-        }
-    }
 
-    public static int Delete(Guid id, bool rollback = false)
-    {
-        try
+        #endregion
+
+        #region Delete
+
+        public async Task<int> DeleteAsync(Guid id, bool rollback = false)
         {
-            using (NonoRivalsEntities dc = new NonoRivalsEntities())
+            try
             {
-                IDbContextTransaction transaction = null!;
-                if (rollback) transaction = dc.Database.BeginTransaction();
-
-                tblAgeBracket row = dc.tblAgeBrackets.FirstOrDefault(a => a.Id == id)!;
-
-                if (row == null)
-                    throw new Exception("Row not found");
-
-                dc.tblAgeBrackets.Remove(row);
-                int results = dc.SaveChanges();
-
-                if (rollback) transaction?.Rollback();
-
-                return results;
+                return await base.DeleteAsync(id, rollback);
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
-        catch
-        {
-            throw;
-        }
-    }
 
-    public static List<AgeBracket> Load()
-    {
-        try
-        {
-            List<AgeBracket> list = new List<AgeBracket>();
+        #endregion
 
-            using (NonoRivalsEntities dc = new NonoRivalsEntities())
+        #region Load
+
+        public async Task<List<AgeBracket>> LoadAsync()
+        {
+            try
             {
-                (from a in dc.tblAgeBrackets
-                 select new
-                 {
-                     a.Id,
-                     a.Name,
-                     a.MinAge,
-                     a.MaxAge,
-                     a.PlayerIds
-                 })
-                .ToList()
-                .ForEach(entity => list.Add(new AgeBracket
-                {
-                    Id = entity.Id,
-                    Name = entity.Name,
-                    MinAge = entity.MinAge,
-                    MaxAge = entity.MaxAge,
-                    PlayerIds = entity.PlayerIds.Cast<tblPlayer>().Select(p => p.Id).ToList()
-                }));
+                List<AgeBracket> rows = new List<AgeBracket>();
+
+                (await base.LoadAsync())
+                    .ForEach(e => rows.Add(Map<tblAgeBracket, AgeBracket>(e)));
+
+                return rows;
             }
-
-            return list;
-        }
-        catch
-        {
-            throw;
-        }
-    }
-
-    public static AgeBracket LoadById(Guid id)
-    {
-        try
-        {
-            using (NonoRivalsEntities dc = new NonoRivalsEntities())
+            catch (Exception)
             {
-                var entity = (from a in dc.tblAgeBrackets
-                              where a.Id == id
-                              select new
-                              {
-                                  a.Id,
-                                  a.Name,
-                                  a.MinAge,
-                                  a.MaxAge,
-                                  a.PlayerIds
-                              })
-                              .FirstOrDefault();
-
-                if (entity == null)
-                    return null!;
-
-                return new AgeBracket
-                {
-                    Id = entity.Id,
-                    Name = entity.Name,
-                    MinAge = entity.MinAge,
-                    MaxAge = entity.MaxAge,
-                    PlayerIds = entity.PlayerIds.Cast<tblPlayer>().Select(p => p.Id).ToList()
-                };
+                throw;
             }
         }
-        catch
+
+        #endregion
+
+        #region LoadById
+
+        public async Task<AgeBracket> LoadByIdAsync(Guid id)
         {
-            throw;
+            try
+            {
+                tblAgeBracket row = await base.LoadByIdAsync(id);
+                return Map<tblAgeBracket, AgeBracket>(row);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
+
+        #endregion
     }
 }

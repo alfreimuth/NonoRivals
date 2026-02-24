@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace NonoRivals.PL.Entities
 {
-    public class tblPuzzle
+    public partial class tblPuzzle : IEntity
     {
         public Guid Id { get; set; }
         public enum CompletionStatus
