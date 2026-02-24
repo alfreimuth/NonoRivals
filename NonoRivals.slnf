@@ -1,0 +1,13 @@
+{
+  "solution": {
+    "path": "NonoRivals.sln",
+    "projects": [
+      "NonoRivals.BL.Models\\NonoRivals.BL.Models.csproj",
+      "NonoRivals.BL\\NonoRivals.BL.csproj",
+      "NonoRivals.DB\\NonoRivals.DB.sqlproj",
+      "NonoRivals.MigrationHandler\\NonoRivals.MigrationHandler.csproj",
+      "NonoRivals.PL\\NonoRivals.PL.csproj",
+      "NonoRivals.UI\\NonoRivals.UI.csproj"
+    ]
+  }
+}
