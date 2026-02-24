@@ -90,5 +90,25 @@
                 throw;
             }
         }
+
+        public async Task<int> GetRankAsync(Guid tournamentId, Guid playerId)
+        {
+            try
+            {
+                List<tblLeaderboard> rows = await base.LoadAsync(l => l.TournamentId == tournamentId);
+
+                tblLeaderboard playerRow = rows.FirstOrDefault(r => r.PlayerId == playerId)
+                    ?? throw new Exception("Leaderboard entry not found for player in this tournament");
+
+                // rank = 1 + number of players with a higher score
+                int rank = 1 + rows.Count(r => r.Score > playerRow.Score);
+
+                return rank;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
     }
 }
