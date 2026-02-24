@@ -14,8 +14,4 @@
 	<PackageReference Include="NuGet.Packaging" Version="7.3.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Managers\PlayerManager\" />
-  </ItemGroup>
-
 </Project>

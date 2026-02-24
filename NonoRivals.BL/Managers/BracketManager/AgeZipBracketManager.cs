@@ -1,168 +1,64 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
-using NonoRivals.BL.Models.Brackets;
-
-public static class AgeZipBracketManager
+﻿namespace NonoRivals.BL
 {
-    public static Guid Insert(AgeZipBracket entity, bool rollback = false)
+    public class AgeZipBracketManager : GenericManager<tblAgeZipBracket>
     {
-        try
+        public AgeZipBracketManager(DbContextOptions<NonoRivalsEntities> options, ILogger logger)
+            : base(options, logger) { }
+
+        public async Task<Guid> InsertAsync(AgeZipBracket ageZipBracket, bool rollback = false)
         {
-            using (NonoRivalsEntities dc = new NonoRivalsEntities())
+            try
             {
-                IDbContextTransaction transaction = null;
-                if (rollback) transaction = dc.Database.BeginTransaction();
-
-                tblAgeZipBracket row = new tblAgeZipBracket();
-
-                
-                row.Id = Guid.NewGuid();
-                entity.Id = row.Id;
-
-                row.AgeBracketId = entity.AgeBracketId;
-                row.ZipBracketId = entity.ZipBracketId;
-                row.PlayerIds = (ICollection<tblPlayer>)entity.PlayerIds;
-
-                dc.tblAgeZipBrackets.Add(row);
-                dc.SaveChanges();
-
-                if (rollback) transaction.Rollback();
-
-                return entity.Id;
+                tblAgeZipBracket row = Map<AgeZipBracket, tblAgeZipBracket>(ageZipBracket);
+                return await base.InsertAsync(row, null, rollback);
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
-        catch
-        {
-            throw;
-        }
-    }
 
-    public static int Update(AgeZipBracket entity, bool rollback = false)
-    {
-        try
+        public async Task<int> UpdateAsync(AgeZipBracket ageZipBracket, bool rollback = false)
         {
-            using (NonoRivalsEntities dc = new NonoRivalsEntities())
+            try
             {
-                IDbContextTransaction transaction = null;
-                if (rollback) transaction = dc.Database.BeginTransaction();
-
-                tblAgeZipBracket row = dc.tblAgeZipBrackets
-                    .FirstOrDefault(a => a.Id == entity.Id);
-
-                if (row == null)
-                    throw new Exception("Row not found");
-
-                row.AgeBracketId = entity.AgeBracketId;
-                row.ZipBracketId = entity.ZipBracketId;
-                row.PlayerIds = (ICollection<tblPlayer>)entity.PlayerIds;
-
-                int results = dc.SaveChanges();
-
-                if (rollback) transaction.Rollback();
-
-                return results;
+                tblAgeZipBracket row = Map<AgeZipBracket, tblAgeZipBracket>(ageZipBracket);
+                return await base.UpdateAsync(row, null, rollback);
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
-        catch
-        {
-            throw;
-        }
-    }
 
-    public static int Delete(Guid id, bool rollback = false)
-    {
-        try
+        public async Task<List<AgeZipBracket>> LoadAsync()
         {
-            using (NonoRivalsEntities dc = new NonoRivalsEntities())
+            try
             {
-                IDbContextTransaction transaction = null;
-                if (rollback) transaction = dc.Database.BeginTransaction();
+                List<AgeZipBracket> rows = new List<AgeZipBracket>();
 
-                tblAgeZipBracket row = dc.tblAgeZipBrackets
-                    .FirstOrDefault(a => a.Id == id);
+                (await base.LoadAsync())
+                    .ForEach(e => rows.Add(Map<tblAgeZipBracket, AgeZipBracket>(e)));
 
-                if (row == null)
-                    throw new Exception("Row not found");
-
-                dc.tblAgeZipBrackets.Remove(row);
-                int results = dc.SaveChanges();
-
-                if (rollback) transaction.Rollback();
-
-                return results;
+                return rows;
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
-        catch
-        {
-            throw;
-        }
-    }
 
-    public static List<AgeZipBracket> Load()
-    {
-        try
+        public async Task<AgeZipBracket> LoadAgeZipBracketByIdAsync(Guid id)
         {
-            List<AgeZipBracket> list = new List<AgeZipBracket>();
-
-            using (NonoRivalsEntities dc = new NonoRivalsEntities())
+            try
             {
-                (from a in dc.tblAgeZipBrackets
-                 select new
-                 {
-                     a.Id,
-                     a.AgeBracketId,
-                     a.ZipBracketId,
-                     a.PlayerIds
-                 })
-                .ToList()
-                .ForEach(entity => list.Add(new AgeZipBracket
-                {
-                    Id = entity.Id,
-                    AgeBracketId = entity.AgeBracketId,
-                    ZipBracketId = entity.ZipBracketId,
-                    PlayerIds = entity.PlayerIds.Cast<tblPlayer>().Select(p => p.Id).ToList()
-                }));
+                tblAgeZipBracket row = await base.LoadByIdAsync(id);
+                return Map<tblAgeZipBracket, AgeZipBracket>(row);
             }
-
-            return list;
-        }
-        catch
-        {
-            throw;
-        }
-    }
-
-    public static AgeZipBracket LoadById(Guid id)
-    {
-        try
-        {
-            using (NonoRivalsEntities dc = new NonoRivalsEntities())
+            catch (Exception)
             {
-                var entity = (from a in dc.tblAgeZipBrackets
-                              where a.Id == id
-                              select new
-                              {
-                                  a.Id,
-                                  a.AgeBracketId,
-                                  a.ZipBracketId,
-                                  a.PlayerIds
-                              })
-                              .FirstOrDefault();
-
-                if (entity == null)
-                    return null;
-
-                return new AgeZipBracket
-                {
-                    Id = entity.Id,
-                    AgeBracketId = entity.AgeBracketId,
-                    ZipBracketId = entity.ZipBracketId,
-                    PlayerIds = entity.PlayerIds.Cast<tblPlayer>().Select(p => p.Id).ToList()
-                };
+                throw;
             }
-        }
-        catch
-        {
-            throw;
         }
     }
 }
