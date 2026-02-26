@@ -1,19 +1,28 @@
 ﻿@using Microsoft.AspNetCore.Components
 @using NonoRivals.UI.Components.Game
 
-<div class="control-buttons">
+<div class="control-buttons" role="group" aria-label="Input mode">
     <button type="button"
-            class="ui-btn ui-btn--secondary"
+            class="mode-btn @(Mode == PuzzleGrid.InputMode.Fill ? "mode-btn--active" : "")"
             aria-pressed="@(Mode == PuzzleGrid.InputMode.Fill)"
+            title="Fill"
             @onclick="() => SetMode(PuzzleGrid.InputMode.Fill)">
-        Fill
+        <span class="mode-btn__icon" aria-hidden="true">
+            <span class="icon-fill"></span>
+        </span>
+        <span class="sr-only">Fill</span>
     </button>
 
     <button type="button"
-            class="ui-btn ui-btn--secondary"
+            class="mode-btn @(Mode == PuzzleGrid.InputMode.MarkX ? "mode-btn--active" : "")"
             aria-pressed="@(Mode == PuzzleGrid.InputMode.MarkX)"
+            title="Mark X"
             @onclick="() => SetMode(PuzzleGrid.InputMode.MarkX)">
-        X
+        <span class="mode-btn__icon" aria-hidden="true">
+            <!-- X icon -->
+            <span class="icon-x"></span>
+        </span>
+        <span class="sr-only">X</span>
     </button>
 </div>
 

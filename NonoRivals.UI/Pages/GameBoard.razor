@@ -1,5 +1,6 @@
 ﻿@page "/gameboard"
 @using NonoRivals.UI.Components.Game
+@using Microsoft.AspNetCore.Components
 
 <div style="min-height: 100vh; display: flex; justify-content: flex-start; align-items: center; flex-direction: column; padding-top: 24px; gap: 12px;">
 
@@ -19,16 +20,17 @@
                 OnMistake="HandleMistake" />
 
     <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 8px;">
-        <DifficultySelector Size="@size" OnSizeChanged="HandleSizeChanged" />
-
         <div style="display:flex; gap:12px; align-items:center;">
-            <ControlButtons Mode="@mode" OnModeChanged="HandleModeChanged" />
+            <NonoRivals.UI.Components.Game.ControlButtons Mode="@mode" OnModeChanged="HandleModeChanged" />
         </div>
     </div>
 
 </div>
 
 @code {
+    [SupplyParameterFromQuery(Name = "size")]
+    public int? QuerySize { get; set; }
+
     private int size = 10;
     private int cellSizePx = 32;
 
@@ -63,17 +65,39 @@
 
     protected override void OnInitialized()
     {
-        cellSizePx = ComputeCellSizePx(size);
-        solutionFilled = GenerateCircleSolution(size);
+        ApplySize(10);
     }
 
-    private void HandleSizeChanged(int newSize)
+    protected override void OnParametersSet()
+    {
+        int requested = NormalizeSize(QuerySize);
+        if (requested != size)
+        {
+            ApplySize(requested);
+        }
+    }
+
+    private void ApplySize(int newSize)
     {
         size = newSize;
         cellSizePx = ComputeCellSizePx(size);
 
         solutionFilled = GenerateCircleSolution(size);
         mistakes = 0;
+    }
+
+    private static int NormalizeSize(int? raw)
+    {
+        int v = raw ?? 10;
+
+        return v switch
+        {
+            10 => 10,
+            15 => 15,
+            20 => 20,
+            30 => 30,
+            _ => 10
+        };
     }
 
     private void HandleModeChanged(PuzzleGrid.InputMode newMode)

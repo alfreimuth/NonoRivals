@@ -1,5 +1,131 @@
-﻿<h3>Main Screen</h3>
+﻿@page "/mainscreen"
+@inject NavigationManager Nav
+
+<div class="page page--center">
+    <section class="card card--main" aria-label="Main screen">
+        <div class="main__top">
+            <div class="main__player">
+                <div class="main__player-line">
+                    <div class="main__avatar" aria-label="Player profile picture"></div>
+
+                    <span class="main__label">Player Name:</span>
+                    <span class="main__value">@PlayerName</span>
+
+                    <span class="main__label">Rank #</span>
+                    <span class="main__value">@Rank</span>
+                </div>
+
+                <div class="main__tips">
+                    <div>Need A Refresh? Try a Practice Board!</div>
+                    <div>Relearn Some Helpful Strategies Too!</div>
+                </div>
+            </div>
+
+            <div class="main__leaderboard" aria-label="Leader board">
+                <div class="main__leaderboard-title">Leader Board</div>
+
+                @foreach (var row in Leaderboard)
+                {
+                    <div class="main__leaderboard-row">
+                        <div class="main__lb-left">@row.Place. @row.Name</div>
+                        <div class="main__lb-right">@row.Points points</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="main__grid" aria-label="Puzzle size selection">
+            <button type="button" class="size-card" @onclick="() => StartPuzzle(10)">
+                <div class="size-card__grid size-card__grid--10" aria-hidden="true">
+                    @MiniGrid(10)
+                </div>
+                <div class="size-card__title">10 X 10</div>
+            </button>
+
+            <button type="button" class="size-card" @onclick="() => StartPuzzle(15)">
+                <div class="size-card__grid size-card__grid--15" aria-hidden="true">
+                    @MiniGrid(15)
+                </div>
+                <div class="size-card__title">15 X 15</div>
+                <div class="size-card__subtitle">Point Value</div>
+            </button>
+
+            <button type="button" class="size-card" @onclick="() => StartPuzzle(20)">
+                <div class="size-card__grid size-card__grid--20" aria-hidden="true">
+                    @MiniGrid(20)
+                </div>
+                <div class="size-card__title">20 X 20</div>
+                <div class="size-card__subtitle">Point Value</div>
+            </button>
+
+            <button type="button" class="size-card" @onclick="() => StartPuzzle(30)">
+                <div class="size-card__grid size-card__grid--30" aria-hidden="true">
+                    @MiniGrid(30)
+                </div>
+                <div class="size-card__title">30 X 30</div>
+                <div class="size-card__subtitle">Point Value</div>
+            </button>
+        </div>
+
+        <div class="main__bottom">
+            <button type="button" class="btn btn--ghost main__settings" @onclick="GoProfile">
+                Settings
+            </button>
+        </div>
+    </section>
+</div>
 
 @code {
+    private string PlayerName = "Ethan";
+    private int Rank = 3;
 
+    private sealed class LeaderRow
+    {
+        public int Place { get; set; }
+        public string Name { get; set; } = "";
+        public int Points { get; set; }
+    }
+
+    private readonly List<LeaderRow> Leaderboard = new()
+    {
+        new LeaderRow { Place = 1, Name = "Elizabeth", Points = 5290 },
+        new LeaderRow { Place = 2, Name = "Ethan",      Points = 4770 },
+        new LeaderRow { Place = 3, Name = "Evan",     Points = 4190 },
+        new LeaderRow { Place = 4, Name = "Alex",      Points = 2630 },
+        new LeaderRow { Place = 5, Name = "Cory",      Points = 1460 }
+    };
+
+    private const string GameBoardRoute = "/gameboard";
+
+    private void StartPuzzle(int size)
+    {
+        Nav.NavigateTo(GameBoardRoute + "?size=" + size.ToString());
+    }
+
+    private void GoProfile()
+    {
+        Nav.NavigateTo("/profile");
+    }
+
+    private RenderFragment MiniGrid(int size) => builder =>
+    {
+        int n = size switch
+        {
+            10 => 5,
+            15 => 6,
+            20 => 7,
+            _ => 8
+        };
+
+        int seq = 0;
+        for (int r = 0; r < n; r++)
+        {
+            for (int c = 0; c < n; c++)
+            {
+                builder.OpenElement(seq++, "span");
+                builder.AddAttribute(seq++, "class", "size-card__cell");
+                builder.CloseElement();
+            }
+        }
+    };
 }
