@@ -31,7 +31,6 @@ public sealed class ThemeService
         }
         catch (JSException ex)
         {
-            // This is the root cause when data-theme/localStorage stay null.
             throw new InvalidOperationException(
                 "Failed to load ./js/interop.js via dynamic import. " +
                 "Ensure the file exists at wwwroot/js/interop.js and static files are enabled.",

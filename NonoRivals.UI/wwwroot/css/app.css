@@ -10,7 +10,7 @@
 
 /* Components */
 @import url("./components/puzzle-grid.css");
-@import url("./components/buttons.css");
+@import url("./components/buttons_controls.css");
 @import url("./components/modals.css");
 
 /* Pages */
@@ -173,8 +173,6 @@ body {
         outline: 3px solid rgba(80, 140, 255, 0.35);
         outline-offset: 2px;
     }
-
-/* Profile layout tweaks */
 
 .card--profile {
     padding-top: 40px;
