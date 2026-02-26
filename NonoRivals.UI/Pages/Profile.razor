@@ -37,15 +37,25 @@
                     @onclick="SelectCozy">
                 <div class="theme-card__name">Cozy</div>
             </button>
+
+            <button type="button"
+                    class="theme-card @(IsSelected(Neon) ? "theme-card--selected" : "")"
+                    @onclick="SelectNeon">
+                <div class="theme-card__name">Neon</div>
+            </button>
         </div>
 
         <div class="profile__actions">
-            <button type="button" class="btn btn--primary profile__bigbtn" @onclick="SetThemeAndReturn">
-                Set Theme And Return
+            <button type="button" class="btn btn--primary profile__bigbtn" @onclick="ApplyTheme">
+                Apply Theme
             </button>
 
             <button type="button" class="btn btn--ghost profile__subbtn" @onclick="CheckSubscription">
                 Check Your Subscription Details
+            </button>
+
+            <button type="button" class="btn btn--ghost profile__subbtn" @onclick="ReturnHome">
+                Return Home
             </button>
         </div>
     </section>
@@ -58,6 +68,7 @@
     private const string Dark = "dark";
     private const string Classic = "classic";
     private const string Cozy = "cozy";
+    private const string Neon = "neon";
 
     private string SelectedTheme = Light;
 
@@ -76,17 +87,23 @@
         return Task.CompletedTask;
     }
 
-    private bool IsSelected(string themeKey) =>
-        string.Equals(SelectedTheme, themeKey, StringComparison.OrdinalIgnoreCase);
+    private bool IsSelected(string themeKey)
+    {
+        return string.Equals(SelectedTheme, themeKey, StringComparison.OrdinalIgnoreCase);
+    }
 
-    private void SelectTheme(string themeKey) => SelectedTheme = themeKey;
+    private void SelectTheme(string themeKey)
+    {
+        SelectedTheme = themeKey;
+    }
 
     private void SelectLight() => SelectTheme(Light);
     private void SelectDark() => SelectTheme(Dark);
     private void SelectClassic() => SelectTheme(Classic);
     private void SelectCozy() => SelectTheme(Cozy);
+    private void SelectNeon() => SelectTheme(Neon);
 
-    private async Task SetThemeAndReturn()
+    private async Task ApplyTheme()
     {
         try
         {
@@ -94,9 +111,12 @@
         }
         catch
         {
-
+          
         }
+    }
 
+    private void ReturnHome()
+    {
         Nav.NavigateTo("/mainscreen");
     }
 

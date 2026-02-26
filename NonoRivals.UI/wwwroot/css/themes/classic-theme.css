@@ -1,2 +1,36 @@
-﻿body {
+﻿:root[data-theme="classic"] {
+    /* Page background */
+    --ui-bg: #d7b58d;
+    --ui-bg-texture: repeating-linear-gradient( 90deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 2px, rgba(255, 255, 255, 0.03) 4px, rgba(255, 255, 255, 0.03) 6px ), linear-gradient( 180deg, #e2c39a 0%, #d7b58d 45%, #caa47c 100% );
+    /* Text */
+    --ui-text: #151515;
+    --ui-muted: rgba(21, 21, 21, 0.70);
+    /* Felt green: used for UI surfaces */
+    --felt: #0c7a1a;
+    --felt-dark: #075d12;
+    /* Grid backdrop */
+    --grid-bg: var(--felt-dark);
+    /* Cells */
+    --cell-empty: #d3b8a6;
+    --cell-filled: #151515;
+    --cell-border: rgba(0, 0, 0, 0.85);
+    --cell-x: #151515;
+    --cell-active: #2cff5a;
+    /* Feedback */
+    --error-flash: #ff3355;
+    /* Cards */
+    --card-bg: rgba(243, 234, 215, 0.65);
+    --card-border: rgba(0, 0, 0, 0.75);
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    /* Inputs */
+    --input-bg: rgba(243, 234, 215, 0.70);
+    --input-text: #151515;
+    --input-border: rgba(0, 0, 0, 0.75);
+    --input-focus: rgba(44, 255, 90, 0.75);
+    /* Buttons */
+    --btn-bg: var(--felt);
+    --btn-text: #f3ead7;
+    --btn-border: rgba(0, 0, 0, 0.85);
+    --btn-hover-bg: #0f8f20;
+    --btn-press-bg: #086715;
 }
