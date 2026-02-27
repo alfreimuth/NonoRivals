@@ -50,6 +50,14 @@ namespace NonoRivals.PL
         }
 
         [TestMethod]
+        public void DeleteTest()
+        {
+            tblPlayer entity = base.LoadTest().FirstOrDefault(e => e.Username == "Other")!;
+            int result = DeleteTest(entity);
+            Assert.AreNotEqual(0, result);
+        }
+
+        [TestMethod]
         public void LoadByIdTest()
         {
             var item = base.LoadTest().FirstOrDefault();
