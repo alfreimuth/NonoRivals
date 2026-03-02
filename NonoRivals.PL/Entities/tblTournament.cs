@@ -9,6 +9,7 @@ namespace NonoRivals.PL.Entities
     public partial class tblTournament : IEntity
     {
         public Guid Id { get; set; }
+        public int TAZBNumber { get; set; } // Tournament Age Zip Bracket Number used to know how many tournaments have been created for a specific age zip bracket
         public Guid AgeZipBracketId { get; set; }
         public int MaxPlayers { get; set; } = 10;
         public decimal PoolValue { get; set; }

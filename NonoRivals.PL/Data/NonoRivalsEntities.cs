@@ -141,13 +141,13 @@ namespace NonoRivals.PL.Data
                 entity.HasKey(e => e.Id);
                 entity.HasOne(e => e.AgeBracket)
                 .WithMany(ab => ab.AgeZipBrackets)
-                .HasForeignKey(e => e.AgeBracketId).IsRequired();
+                .HasForeignKey(e => e.AgeBracketId).OnDelete(DeleteBehavior.Restrict).IsRequired();
                 entity.HasOne(e => e.ZipBracket)
                 .WithMany(zb => zb.AgeZipBrackets)
-                .HasForeignKey(e => e.ZipBracketId).IsRequired();
+                .HasForeignKey(e => e.ZipBracketId).OnDelete(DeleteBehavior.Restrict).IsRequired();
                 entity.HasMany(e => e.PlayerIds)
                 .WithOne(p => p.AgeZipBracket)
-                .HasForeignKey(p => p.AgeZipBracketId).OnDelete(DeleteBehavior.Restrict).IsRequired();
+                .HasForeignKey(p => p.AgeZipBracketId).OnDelete(DeleteBehavior.SetNull);
             });
             List<tblAgeZipBracket> ageZipBrackets = new()
             {
@@ -360,14 +360,14 @@ namespace NonoRivals.PL.Data
                 entity.HasKey(e => e.Id);
                 entity.HasMany(e => e.Cells)
                 .WithOne(c => c.Grid)
-                .HasForeignKey(c => c.GridId).IsRequired();
+                .HasForeignKey(c => c.GridId).OnDelete(DeleteBehavior.Cascade).IsRequired();
                 entity.HasMany(e => e.Clues)
                 .WithOne(c => c.Grid)
-                .HasForeignKey(c => c.GridId)
+                .HasForeignKey(c => c.GridId).OnDelete(DeleteBehavior.Cascade)
                 .IsRequired();
                 entity.HasOne(e => e.Difficulty)
                 .WithMany(d => d.Grids)
-                .HasForeignKey(e => e.DifficultyId).IsRequired();
+                .HasForeignKey(e => e.DifficultyId).OnDelete(DeleteBehavior.Restrict).IsRequired();
             });
             List<tblGrid> grids = new()
             {
@@ -376,7 +376,19 @@ namespace NonoRivals.PL.Data
                     Id = gridId[0],
                     DifficultyId = difficultyId[0] // Practice
 
-                }
+                },
+                new tblGrid
+                    {
+                        Id = gridId[1],
+                        DifficultyId = difficultyId[1] // Easy
+    
+                    },
+                    new tblGrid
+                    {
+                        Id = gridId[2],
+                        DifficultyId = difficultyId[2] // Medium
+    
+                    }
             };
             modelBuilder.Entity<tblGrid>().HasData(grids);
         }
@@ -444,6 +456,22 @@ namespace NonoRivals.PL.Data
                     AgeBracketId = ageBracketId[3],
                     ZipBracketId = zipBracketId[0],
                     AgeZipBracketId = ageZipBracketId[1]
+                },
+                new tblPlayer
+                {
+                    Id = playerId[2],
+                    Username = "Charlie",
+                    Email = "charlie@test.com",
+                    password = "hashed",
+                    BirthDate = new DateOnly(1985,10,1),
+                    Age = 38,
+                    Zip = 10001,
+                    CurrentTournamentScore = 120,
+                    ThemeId = 2,
+                    AgeBracketId = ageBracketId[5],
+                    ZipBracketId = zipBracketId[1],
+                    AgeZipBracketId = ageZipBracketId[2]
+
                 }
             };
             modelBuilder.Entity<tblPlayer>().HasData(players);
@@ -518,7 +546,7 @@ namespace NonoRivals.PL.Data
                  .OnDelete(DeleteBehavior.Restrict);
                 entity.HasMany(e => e.Puzzles)
                 .WithOne(p => p.PuzzleStorage)
-                .HasForeignKey(p => p.PuzzleStorageId).OnDelete(DeleteBehavior.Restrict);
+                .HasForeignKey(p => p.PuzzleStorageId).OnDelete(DeleteBehavior.Cascade);
             });
             List<tblPuzzleStorage> puzzleStorages = new()
             {

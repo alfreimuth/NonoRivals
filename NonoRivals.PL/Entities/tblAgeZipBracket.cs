@@ -11,7 +11,7 @@ namespace NonoRivals.PL.Entities
         public Guid Id { get; set; }
         public Guid AgeBracketId { get; set; }
         public Guid ZipBracketId { get; set; }
-        public virtual ICollection<tblPlayer> PlayerIds { get; set; }
+        public virtual ICollection<tblPlayer>? PlayerIds { get; set; }
         public virtual tblAgeBracket AgeBracket { get; set; }
         public virtual tblZipBracket ZipBracket { get; set; }
         public virtual ICollection<tblTournament> Tournaments { get; set; }

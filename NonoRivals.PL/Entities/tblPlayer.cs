@@ -36,10 +36,10 @@ namespace NonoRivals.PL.Entities
         public Guid? LeaderboardId { get; set; }
         public Guid AgeBracketId { get; set; }
         public Guid ZipBracketId { get; set; }
-        public Guid AgeZipBracketId { get; set; }
+        public Guid? AgeZipBracketId { get; set; }
         public virtual tblAgeBracket AgeBracket { get; set; }
         public virtual tblZipBracket ZipBracket { get; set; }
-        public virtual tblAgeZipBracket AgeZipBracket { get; set; }
+        public virtual tblAgeZipBracket? AgeZipBracket { get; set; }
         public virtual tblWallet Wallet { get; set; }
         public virtual tblTournament Tournament { get; set; }
         public virtual tblLeaderboard Leaderboard { get; set; }

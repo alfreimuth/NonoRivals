@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace NonoRivals.PL
+namespace NonoRivals.PL.Test
 {
     [TestClass]
     public class utPlayer : utBase<tblPlayer>
@@ -12,7 +12,7 @@ namespace NonoRivals.PL
         public void LoadTest()
         {
             var list = base.LoadTest();
-            Assert.AreEqual(0, list.Count());
+            Assert.AreEqual(3, list.Count());
         }
 
         [TestMethod]
@@ -20,7 +20,7 @@ namespace NonoRivals.PL
         {
             tblPlayer entity = new tblPlayer();
             entity.Id = new Guid();
-            entity.Username = "TestUser";
+            entity.Username = "Delta";
             entity.Email = "Test@gmail.com";
             entity.Zip = 12345;
             entity.Age = 30;
@@ -28,11 +28,11 @@ namespace NonoRivals.PL
             entity.password = "TestPassword";
             entity.CurrentTournamentScore = 0;
             entity.ThemeId = 1;
-            entity.TournamentId = new Guid();
-            entity.LeaderboardId = new Guid();
-            entity.AgeBracketId = new Guid();
-            entity.ZipBracketId = new Guid();
-            entity.AgeZipBracketId = new Guid();
+            entity.TournamentId = base.LoadTest().FirstOrDefault()!.TournamentId;
+            entity.LeaderboardId = base.LoadTest().FirstOrDefault()!.LeaderboardId;
+            entity.AgeBracketId = base.LoadTest().FirstOrDefault()!.AgeBracketId;
+            entity.ZipBracketId = base.LoadTest().FirstOrDefault()!.ZipBracketId;
+            entity.AgeZipBracketId = base.LoadTest().FirstOrDefault()!.AgeZipBracketId;
             int result = InsertTest(entity);
             Assert.AreNotEqual(result, 0);
         }
@@ -52,7 +52,7 @@ namespace NonoRivals.PL
         [TestMethod]
         public void DeleteTest()
         {
-            tblPlayer entity = base.LoadTest().FirstOrDefault(e => e.Username == "Other")!;
+            tblPlayer entity = base.LoadTest().FirstOrDefault(e => e.Username == "Bravo")!;
             int result = DeleteTest(entity);
             Assert.AreNotEqual(0, result);
         }
