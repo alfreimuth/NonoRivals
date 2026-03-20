@@ -1,5 +1,95 @@
-﻿<h3>ScoreDisplay</h3>
+﻿<div class="score-display">
+    <div class="score-display__card">
+        <div class="score-display__label">Difficulty</div>
+        <div class="score-display__value">@DifficultyLabel</div>
+    </div>
+
+    <div class="score-display__card">
+        <div class="score-display__label">Base Points</div>
+        <div class="score-display__value">@BasePoints</div>
+    </div>
+
+    <div class="score-display__card score-display__card--wide">
+        <div class="score-display__label">Current Score</div>
+        <div class="score-display__value score-display__value--strong">@CurrentScore</div>
+    </div>
+
+    <div class="score-display__card">
+        <div class="score-display__label">Mistakes</div>
+        <div class="score-display__value">@Mistakes</div>
+    </div>
+</div>
+
+<style>
+    .score-display {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+        max-width: 900px;
+    }
+
+    .score-display__card {
+        min-width: 150px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        text-align: center;
+        color: inherit;
+        background: transparent;
+        border: 2px solid currentColor;
+        box-shadow: none;
+        opacity: 0.95;
+    }
+
+    .score-display__card--wide {
+        min-width: 170px;
+    }
+
+    .score-display__label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        opacity: 0.75;
+    }
+
+    .score-display__value {
+        font-size: 22px;
+        font-weight: 800;
+        margin-top: 4px;
+        line-height: 1.1;
+    }
+
+    .score-display__value--strong {
+        font-size: 24px;
+        font-weight: 900;
+    }
+
+    @@media (max-width: 640px) {
+        .score-display {
+            gap: 10px;
+        }
+
+        .score-display__card,
+        .score-display__card--wide {
+            min-width: 135px;
+        }
+    }
+</style>
 
 @code {
+    [Parameter] public int GridSize { get; set; }
+    [Parameter] public int BasePoints { get; set; }
+    [Parameter] public int CurrentScore { get; set; }
+    [Parameter] public int Mistakes { get; set; }
 
+    private string DifficultyLabel => GridSize switch
+    {
+        10 => "Easy",
+        15 => "Medium",
+        20 => "Hard",
+        30 => "Expert",
+        _ => "Custom"
+    };
 }

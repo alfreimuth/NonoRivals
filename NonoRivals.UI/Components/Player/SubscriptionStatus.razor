@@ -1,5 +1,51 @@
-﻿<h3>SubscriptionStatus</h3>
+﻿@using Microsoft.AspNetCore.Components
+
+<div style="width:100%; display:flex; justify-content:center; margin-top:12px; margin-bottom:12px;">
+    <section aria-label="Subscription status"
+             style="width:100%; max-width:760px; border:2px solid currentColor; border-radius:18px; padding:16px; color:inherit; background:transparent;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+            <div>
+                <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; opacity:0.75;">
+                    Current Subscription
+                </div>
+                <div style="font-size:24px; font-weight:900; line-height:1.1; margin-top:4px;">
+                    @PlanName
+                </div>
+            </div>
+
+            <div style="display:inline-flex; align-items:center; justify-content:center; min-width:128px; padding:6px 12px; border:2px solid currentColor; border-radius:999px; font-size:13px; font-weight:800; letter-spacing:0.03em;">
+                @StatusLabel
+            </div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span style="font-weight:700; opacity:0.8;">Current League:</span>
+                <span style="font-weight:800;">@LeagueName</span>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span style="font-weight:700; opacity:0.8;">Next Billing Date:</span>
+                <span style="font-weight:800;">@NextBillingDate</span>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span style="font-weight:700; opacity:0.8;">Weekly Top Prize:</span>
+                <span style="font-weight:800;">@WeeklyTopPrize</span>
+            </div>
+
+            <div style="margin-top:6px; opacity:0.9;">
+                @StatusMessage
+            </div>
+        </div>
+    </section>
+</div>
 
 @code {
-
+    [Parameter] public string PlanName { get; set; } = "Bronze League Subscription";
+    [Parameter] public string LeagueName { get; set; } = "Bronze League";
+    [Parameter] public string StatusLabel { get; set; } = "Active";
+    [Parameter] public string NextBillingDate { get; set; } = "March 26, 2026";
+    [Parameter] public string WeeklyTopPrize { get; set; } = "$40";
+    [Parameter] public string StatusMessage { get; set; } = "Your subscription is active and your account is eligible for weekly league rewards.";
 }
