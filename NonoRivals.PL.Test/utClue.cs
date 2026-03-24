@@ -19,8 +19,9 @@ namespace NonoRivals.PL.Test
         {
             tblClue entity = new tblClue();
             entity.Id = Guid.NewGuid();
-            entity.ClueType = "Test Clue Type";
-            entity.Values = "Test Values";
+            // 0 = Row, 1 = Column
+            entity.ClueType = 0;
+            entity.Values = new List<int> { 1 };
             entity.GridId = dc.tblGrids.OrderBy(i => i.Id).Last()!.Id;
 
             int result = InsertTest(entity);

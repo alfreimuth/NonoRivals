@@ -11,8 +11,7 @@ namespace NonoRivals.PL.Entities
         public Guid Id { get; set; }
         public Guid GridId { get; set; }
         public int Index { get; set; }
-        public string ClueType { get; set; } // "Row" or "Column"
-        public string Values { get; set; } // Stored as JSON: "[3,9,1]"
-        public virtual tblGrid Grid { get; set; }
+        public int ClueType { get; set; } //Column or Row
+        public required List<int> Values { get; set; } //Set for string so that they can be held like "1, 2" or "3, 1, 1" easy to parse back.
     }
 }

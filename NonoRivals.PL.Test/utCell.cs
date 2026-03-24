@@ -5,54 +5,63 @@ using System.Text;
 namespace NonoRivals.PL.Test
 {
     [TestClass]
-    public class utCell : utBase<tblCell>
+    public class utCell : utBase<tblGrid>
     {
         [TestMethod]
         public void LoadTest()
         {
-            var list = base.LoadTest();
-            Assert.AreEqual(100, list.Count());
+            var grids = base.LoadTest();
+            var cells = grids.SelectMany(g => g.Cells ?? new List<tblCell>()).ToList();
+            Assert.AreEqual(100, cells.Count());
         }
 
         [TestMethod]
         public void InsertTest()
         {
-            tblCell entity = new tblCell();
-            entity.Id = Guid.NewGuid();
-            entity.GridId = dc.tblGrids.FirstOrDefault(g => !dc.tblCells.Any(c => c.GridId == g.Id && c.Row == 1 && c.Column == 1)).Id;
-            entity.Column = 1;
-            entity.Row = 1;
-            entity.value = tblCell.Value.filled;
+            // Find a grid that does not have a cell at (1,1)
+            var grid = dc.tblGrids.Include(g => g.Cells).FirstOrDefault(g => !g.Cells.Any(c => c.Row == 1 && c.Column == 1));
+            Assert.IsNotNull(grid);
 
-            int result = InsertTest(entity);
+            var cell = new tblCell { Row = 1, Column = 1, Value = 1 };
+            grid!.Cells.Add(cell);
+            dc.Entry(grid).State = EntityState.Modified;
+            int result = dc.SaveChanges();
+
             Assert.AreNotEqual(0, result);
         }
 
         [TestMethod]
         public void UpdateTest()
         {
-            var item = base.LoadTest().FirstOrDefault();
-            item.GridId = dc.tblGrids.OrderBy(i => i.Id).Last()!.Id;
-
-            int result = UpdateTest(item!);
+            var grid = dc.tblGrids.Include(g => g.Cells).FirstOrDefault(g => g.Cells.Any());
+            Assert.IsNotNull(grid);
+            var cell = grid!.Cells.First();
+            cell.Value = cell.Value == 0 ? 1 : 0;
+            dc.Entry(grid).State = EntityState.Modified;
+            int result = dc.SaveChanges();
             Assert.IsTrue(result > 0);
         }
 
         [TestMethod]
         public void DeleteTest()
         {
-            var entity = base.LoadTest().FirstOrDefault();
-            int result = DeleteTest(entity!);
+            var grid = dc.tblGrids.Include(g => g.Cells).FirstOrDefault(g => g.Cells.Any());
+            Assert.IsNotNull(grid);
+            var cell = grid!.Cells.First();
+            grid.Cells.Remove(cell);
+            dc.Entry(grid).State = EntityState.Modified;
+            int result = dc.SaveChanges();
             Assert.AreNotEqual(0, result);
         }
 
         [TestMethod]
-        public void LoadByIdTest()
+        public void LoadByRowColumnTest()
         {
-            var item = base.LoadTest().FirstOrDefault();
-            tblCell entity = dc.tblCells.FirstOrDefault(e => e.Id == item!.Id)!;
-
-            Assert.AreEqual(entity.Id, item!.Id);
+            var grid = dc.tblGrids.Include(g => g.Cells).FirstOrDefault(g => g.Cells.Any());
+            Assert.IsNotNull(grid);
+            var cell = grid!.Cells.First();
+            var found = grid.Cells.FirstOrDefault(c => c.Row == cell.Row && c.Column == cell.Column);
+            Assert.IsNotNull(found);
         }
     }
 }
