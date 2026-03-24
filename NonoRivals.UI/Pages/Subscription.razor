@@ -1,0 +1,319 @@
+﻿@page "/subscription"
+@inject NavigationManager Nav
+@inject NonoRivals.UI.Services.UIStateService UIStateService
+@using NonoRivals.UI.Components.Player
+@implements IDisposable
+
+<div class="page page--center">
+    <section class="card card--auth card--profile" aria-label="Subscription management">
+        <header class="profile__header">
+            <div class="profile__avatar" aria-label="Subscription icon"></div>
+
+            <div class="profile__titles">
+                <h1 class="auth__title profile__title">Subscription</h1>
+                <p class="auth__subtitle profile__subtitle">View your current plan and manage league tiers</p>
+            </div>
+        </header>
+
+        @if (IsSuspended)
+        {
+            <section aria-label="Suspension restriction"
+                     style="width:100%; max-width:760px; margin:8px auto 16px auto; border:2px solid currentColor; border-radius:18px; padding:16px; color:inherit; background:transparent;">
+                <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; opacity:0.75;">
+                    Subscription Access Limited
+                </div>
+
+                <div style="font-size:22px; font-weight:900; margin-top:4px;">
+                    Account Suspended
+                </div>
+
+                <div style="margin-top:10px;">
+                    Your account is suspended due to <strong>@UIStateService.SuspensionReason</strong>.
+                </div>
+
+                <div style="margin-top:8px; font-weight:800;">
+                    Time Remaining: @GetRemainingDisplay()
+                </div>
+
+                <div style="margin-top:10px;">
+                    While suspended, you cannot purchase or switch to another league. You may only cancel your current subscription.
+                </div>
+            </section>
+        }
+
+        <SubscriptionStatus PlanName="@CurrentPlanName"
+                            LeagueName="@CurrentLeagueName"
+                            StatusLabel="@SubscriptionStatusLabel"
+                            NextBillingDate="@NextBillingDate"
+                            WeeklyTopPrize="@CurrentWeeklyTopPrize"
+                            StatusMessage="@SubscriptionStatusMessage" />
+
+        <section aria-label="Subscription options"
+                 style="width:100%; max-width:760px; margin:8px auto 16px auto; border:2px solid currentColor; border-radius:18px; padding:16px; color:inherit; background:transparent;">
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; opacity:0.75;">
+                Manage Subscription
+            </div>
+
+            <div style="font-size:22px; font-weight:900; margin-top:4px;">
+                League Options
+            </div>
+
+            <div style="margin-top:8px; opacity:0.9;">
+                Upgrade or downgrade your current league subscription. Higher leagues have higher weekly reward potential.
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-top:16px;">
+                @foreach (var tier in SubscriptionTiers)
+                {
+                    <div style="@GetTierCardStyle(tier.IsCurrent)">
+                        <div>
+                            <div style="font-size:18px; font-weight:900;">@tier.LeagueName</div>
+                            <div style="margin-top:6px; font-weight:700; opacity:0.85;">@tier.PlanName</div>
+                            <div style="margin-top:10px;">Price: @tier.PriceLabel</div>
+                            <div style="margin-top:4px;">Top Prize: @tier.TopPrizeLabel</div>
+                        </div>
+
+                        @if (tier.IsCurrent && IsSuspended)
+                        {
+                            <button type="button"
+                                    class="btn btn--ghost"
+                                    style="margin-top:16px; width:100%;"
+                                    @onclick="CancelCurrentSubscription">
+                                Cancel Subscription
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="btn @(tier.IsCurrent ? "btn--ghost" : "btn--primary")"
+                                    style="margin-top:16px; width:100%;"
+                                    @onclick="() => SelectSubscriptionTier(tier.LeagueName)"
+                                    disabled="@(tier.IsCurrent || IsSuspended || !HasActiveSubscription)">
+                                @(tier.IsCurrent ? "Current" : "Switch")
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        <div class="profile__actions">
+            <button type="button" class="btn btn--ghost profile__subbtn" @onclick="GoToProfile">
+                Back To Profile
+            </button>
+
+            <button type="button" class="btn btn--ghost profile__subbtn" @onclick="ReturnHome">
+                Return Home
+            </button>
+        </div>
+    </section>
+</div>
+
+@code {
+    private string CurrentPlanName = "Bronze League Subscription";
+    private string CurrentLeagueName = "Bronze League";
+    private string SubscriptionStatusLabel = "Active";
+    private string NextBillingDate = "March 26, 2026";
+    private string CurrentWeeklyTopPrize = "$40";
+    private string SubscriptionStatusMessage = "Your subscription is active and your account is eligible for weekly league rewards.";
+
+    private bool HasActiveSubscription = true;
+
+    private PeriodicTimer? SuspensionTimer;
+    private CancellationTokenSource? TimerCancellationSource;
+
+    private List<SubscriptionTier> SubscriptionTiers = new()
+    {
+        new SubscriptionTier
+        {
+            LeagueName = "Bronze League",
+            PlanName = "Bronze League Subscription",
+            PriceLabel = "$4.99 / week",
+            TopPrizeLabel = "$40"
+        },
+        new SubscriptionTier
+        {
+            LeagueName = "Silver League",
+            PlanName = "Silver League Subscription",
+            PriceLabel = "$8.99 / week",
+            TopPrizeLabel = "$95"
+        },
+        new SubscriptionTier
+        {
+            LeagueName = "Gold League",
+            PlanName = "Gold League Subscription",
+            PriceLabel = "$12.99 / week",
+            TopPrizeLabel = "$170"
+        },
+        new SubscriptionTier
+        {
+            LeagueName = "Diamond League",
+            PlanName = "Diamond League Subscription",
+            PriceLabel = "$17.99 / week",
+            TopPrizeLabel = "$275"
+        }
+    };
+
+    private bool IsSuspended
+    {
+        get
+        {
+            return UIStateService.IsSuspended;
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        UIStateService.OnChange += HandleStateChanged;
+        SyncCurrentTierFlags();
+        StartSuspensionTimer();
+    }
+
+    private void HandleStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private sealed class SubscriptionTier
+    {
+        public string LeagueName { get; set; } = "";
+        public string PlanName { get; set; } = "";
+        public string PriceLabel { get; set; } = "";
+        public string TopPrizeLabel { get; set; } = "";
+        public bool IsCurrent { get; set; }
+    }
+
+    private void SelectSubscriptionTier(string leagueName)
+    {
+        if (IsSuspended || !HasActiveSubscription)
+        {
+            return;
+        }
+
+        SubscriptionTier? selectedTier = SubscriptionTiers.FirstOrDefault(t =>
+            string.Equals(t.LeagueName, leagueName, StringComparison.OrdinalIgnoreCase));
+
+        if (selectedTier is null)
+        {
+            return;
+        }
+
+        CurrentLeagueName = selectedTier.LeagueName;
+        CurrentPlanName = selectedTier.PlanName;
+        CurrentWeeklyTopPrize = selectedTier.TopPrizeLabel;
+        SubscriptionStatusLabel = "Active";
+        SubscriptionStatusMessage = "Your subscription is active and your account is eligible for weekly league rewards.";
+        HasActiveSubscription = true;
+
+        SyncCurrentTierFlags();
+    }
+
+    private void CancelCurrentSubscription()
+    {
+        HasActiveSubscription = false;
+        CurrentLeagueName = "None";
+        CurrentPlanName = "No Active Subscription";
+        CurrentWeeklyTopPrize = "$0";
+        NextBillingDate = "-";
+        SubscriptionStatusLabel = "Canceled";
+        SubscriptionStatusMessage = "Your subscription has been canceled. Subscription upgrades remain unavailable while the suspension is active.";
+
+        SyncCurrentTierFlags();
+    }
+
+    private void SyncCurrentTierFlags()
+    {
+        foreach (var tier in SubscriptionTiers)
+        {
+            tier.IsCurrent = HasActiveSubscription
+                && string.Equals(tier.LeagueName, CurrentLeagueName, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    private string GetRemainingDisplay()
+    {
+        TimeSpan remaining = UIStateService.RemainingSuspension;
+
+        int totalHours = (int)remaining.TotalHours;
+        int minutes = remaining.Minutes;
+        int seconds = remaining.Seconds;
+
+        return totalHours.ToString("00")
+            + ":"
+            + minutes.ToString("00")
+            + ":"
+            + seconds.ToString("00");
+    }
+
+    private void StartSuspensionTimer()
+    {
+        TimerCancellationSource = new CancellationTokenSource();
+        SuspensionTimer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+        _ = RunSuspensionTimerAsync(TimerCancellationSource.Token);
+    }
+
+    private async Task RunSuspensionTimerAsync(CancellationToken cancellationToken)
+    {
+        if (SuspensionTimer is null)
+        {
+            return;
+        }
+
+        try
+        {
+            while (await SuspensionTimer.WaitForNextTickAsync(cancellationToken))
+            {
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private static string GetTierCardStyle(bool isCurrent)
+    {
+        string borderWidth = isCurrent ? "3px" : "2px";
+        string opacity = isCurrent ? "1" : "0.92";
+
+        return "border:" + borderWidth + " solid currentColor;"
+            + " border-radius:16px;"
+            + " padding:14px;"
+            + " background:transparent;"
+            + " color:inherit;"
+            + " opacity:" + opacity + ";"
+            + " display:flex;"
+            + " flex-direction:column;"
+            + " justify-content:space-between;"
+            + " min-height:270px;";
+    }
+
+    private void GoToProfile()
+    {
+        Nav.NavigateTo("/profile");
+    }
+
+    private void ReturnHome()
+    {
+        Nav.NavigateTo("/mainscreen");
+    }
+
+    public void Dispose()
+    {
+        UIStateService.OnChange -= HandleStateChanged;
+
+        if (TimerCancellationSource is not null)
+        {
+            TimerCancellationSource.Cancel();
+            TimerCancellationSource.Dispose();
+            TimerCancellationSource = null;
+        }
+
+        if (SuspensionTimer is not null)
+        {
+            SuspensionTimer.Dispose();
+            SuspensionTimer = null;
+        }
+    }
+}

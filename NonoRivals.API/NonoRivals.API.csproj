@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -8,6 +8,13 @@
 
   <ItemGroup>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.4" />
+	<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NonoRivals.BL.Models\NonoRivals.BL.Models.csproj" />
+    <ProjectReference Include="..\NonoRivals.BL\NonoRivals.BL.csproj" />
+    <ProjectReference Include="..\NonoRivals.PL\NonoRivals.PL.csproj" />
   </ItemGroup>
 
 </Project>

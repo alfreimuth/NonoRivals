@@ -1,15 +1,16 @@
 ﻿@page "/gameboard"
-@using NonoRivals.UI.Components.Game
 @using Microsoft.AspNetCore.Components
+@using NonoRivals.UI.Components.Game
+@using NonoRivals.UI.Components.Scoring
 
-<div style="min-height: 100vh; display: flex; justify-content: flex-start; align-items: center; flex-direction: column; padding-top: 24px; gap: 12px;">
+<div style="min-height: 100vh; display: flex; justify-content: flex-start; align-items: center; flex-direction: column; padding-top: 24px; gap: 16px;">
 
     <h1 style="margin: 0;">NonoRivals</h1>
 
-    <div style="font-size: 18px;">
-        <b>Current Score:</b> @currentScore
-        <span style="margin-left: 14px;"><b>Mistakes:</b> @mistakes</span>
-    </div>
+    <ScoreDisplay GridSize="@size"
+                  BasePoints="@BasePoints"
+                  CurrentScore="@CurrentScore"
+                  Mistakes="@mistakes" />
 
     <PuzzleGrid @key="size"
                 Rows="@size"
@@ -20,8 +21,8 @@
                 OnMistake="HandleMistake" />
 
     <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 8px;">
-        <div style="display:flex; gap:12px; align-items:center;">
-            <NonoRivals.UI.Components.Game.ControlButtons Mode="@mode" OnModeChanged="HandleModeChanged" />
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <ControlButtons Mode="@mode" OnModeChanged="HandleModeChanged" />
         </div>
     </div>
 
@@ -48,15 +49,15 @@
         _ => 10
     };
 
-    private int currentScore
+    private int CurrentScore
     {
         get
         {
-            double E = mistakes;
-            double W = BasePoints;
+            double e = mistakes;
+            double w = BasePoints;
 
-            double multiplier = Math.Exp(-(E * E) * 109.0 / W);
-            double score = W * multiplier;
+            double multiplier = Math.Exp(-(e * e) * 109.0 / w);
+            double score = w * multiplier;
 
             int finalScore = (int)Math.Floor(score);
             return Math.Max(1, finalScore);
@@ -84,6 +85,7 @@
 
         solutionFilled = GenerateCircleSolution(size);
         mistakes = 0;
+        mode = PuzzleGrid.InputMode.Fill;
     }
 
     private static int NormalizeSize(int? raw)
@@ -101,7 +103,9 @@
     }
 
     private void HandleModeChanged(PuzzleGrid.InputMode newMode)
-        => mode = newMode;
+    {
+        mode = newMode;
+    }
 
     private void HandleMistake()
     {
@@ -111,8 +115,8 @@
 
     private static int ComputeCellSizePx(int gridSize)
     {
-        var targetGridPx = 600;
-        var px = targetGridPx / gridSize;
+        int targetGridPx = 600;
+        int px = targetGridPx / gridSize;
 
         if (px < 14) px = 14;
         if (px > 40) px = 40;
@@ -141,7 +145,9 @@
                 double dist = Math.Sqrt(dx * dx + dy * dy);
 
                 if (dist >= rInner && dist <= rOuter)
+                {
                     set.Add(row * n + col);
+                }
             }
         }
 
