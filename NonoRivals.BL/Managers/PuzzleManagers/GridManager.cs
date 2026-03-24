@@ -25,7 +25,9 @@ namespace NonoRivals.BL.Managers.PuzzleManagers
             {
                 for (int c = 0; c < GridSize; c++)
                 {
-                    grid.Cells[r, c] = _cellManager.CreateCell(r, c); // Grid make cell
+                    // Apply diagonal pattern: filled cells where row == column
+                    int value = (r == c) ? 1 : 0;
+                    grid.Cells[r, c] = _cellManager.CreateCell(r, c, value);
                 }
             }
 
