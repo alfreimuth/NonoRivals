@@ -1,5 +1,23 @@
-﻿<h3>LoadingSpinner</h3>
+﻿<div class="loading-spinner" aria-label="Loading"></div>
 
-@code {
+<style>
+    .loading-spinner {
+        width: 42px;
+        height: 42px;
+        border: 4px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 999px;
+        animation: loading-spinner-spin 0.9s linear infinite;
+        opacity: 0.85;
+    }
 
-}
+    @@keyframes loading-spinner-spin {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>

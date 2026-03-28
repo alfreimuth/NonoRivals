@@ -6,6 +6,16 @@
 @inject NonoRivals.UI.Services.UIStateService UIStateService
 @implements IDisposable
 
+<div style="position:fixed; left:12px; bottom:12px; z-index:1000; display:flex; flex-direction:column; gap:8px; width:190px;">
+    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetNormalLeaderboardState">Dev: Board Normal</button>
+    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetEmptyLeaderboardState">Dev: Board Empty</button>
+    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetErrorLeaderboardState">Dev: Board Error</button>
+    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetLoadingLeaderboardState">Dev: Board Loading</button>
+    <button type="button" class="btn btn--primary" style="font-size:14px;" @onclick="ToggleSuspensionForTesting">
+        @(IsSuspended ? "Dev: Unsuspend" : "Dev: Suspend")
+    </button>
+</div>
+
 <div class="page page--center">
     <section class="card card--main" aria-label="Main screen">
         <div class="main__top">
@@ -18,17 +28,54 @@
                     <div>Need A Refresh? Try a Practice Board!</div>
                     <div>Relearn Some Helpful Strategies Too!</div>
                 </div>
+
+                <div style="margin-top:24px;">
+                    <button type="button"
+                            class="size-card"
+                            style="min-width:260px;"
+                            @onclick="() => StartPuzzle(10)"
+                            disabled="@IsSuspended">
+                        <div class="size-card__grid size-card__grid--10" aria-hidden="true">
+                            @MiniGrid(10)
+                        </div>
+                        <div class="size-card__title">10 X 10</div>
+                        <div class="size-card__subtitle">@GetDifficultyLabel(10)</div>
+                        <div class="size-card__subtitle">@GetBasePointsLabel(10)</div>
+                    </button>
+                </div>
             </div>
 
             <div class="main__leaderboard" aria-label="Leader board">
                 <div class="main__leaderboard-title">Leader Board</div>
 
-                @foreach (var row in Leaderboard)
+                @if (IsLeaderboardLoading)
                 {
-                    <div class="main__leaderboard-row">
-                        <div class="main__lb-left">@row.Place. @row.Name</div>
-                        <div class="main__lb-right">@row.Points points</div>
+                    <div style="margin-top:12px; min-height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center;">
+                        <LoadingSpinner />
+                        <div style="font-size:18px; font-weight:900;">Loading leaderboard...</div>
+                        <div style="opacity:0.8;">Please wait while rankings are being updated.</div>
                     </div>
+                }
+                else if (HasLeaderboardError)
+                {
+                    <ErrorState Title="Unable to load leaderboard"
+                                Message="Something went wrong while loading player rankings. Please try again."
+                                OnRetry="RetryLeaderboardLoad" />
+                }
+                else if (Leaderboard.Count == 0)
+                {
+                    <EmptyState Title="No leaderboard data yet"
+                                Message="Once players complete puzzles and earn points, rankings will appear here." />
+                }
+                else
+                {
+                    @foreach (var row in Leaderboard)
+                    {
+                        <div class="main__leaderboard-row">
+                            <div class="main__lb-left">@row.Place. @row.Name</div>
+                            <div class="main__lb-right">@row.Points points</div>
+                        </div>
+                    }
                 }
             </div>
         </div>
@@ -47,15 +94,6 @@
         }
 
         <div class="main__grid" aria-label="Puzzle size selection">
-            <button type="button" class="size-card" @onclick="() => StartPuzzle(10)" disabled="@IsSuspended">
-                <div class="size-card__grid size-card__grid--10" aria-hidden="true">
-                    @MiniGrid(10)
-                </div>
-                <div class="size-card__title">10 X 10</div>
-                <div class="size-card__subtitle">@GetDifficultyLabel(10)</div>
-                <div class="size-card__subtitle">@GetBasePointsLabel(10)</div>
-            </button>
-
             <button type="button" class="size-card" @onclick="() => StartPuzzle(15)" disabled="@IsSuspended">
                 <div class="size-card__grid size-card__grid--15" aria-hidden="true">
                     @MiniGrid(15)
@@ -87,10 +125,6 @@
         <div class="main__bottom" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
             <button type="button" class="btn btn--ghost main__settings" @onclick="GoProfile" disabled="@IsSuspended">
                 Settings
-            </button>
-
-            <button type="button" class="btn btn--primary" @onclick="ToggleSuspensionForTesting">
-                @(IsSuspended ? "Dev: Unsuspend Account" : "Dev: Suspend Account")
             </button>
         </div>
     </section>
@@ -135,6 +169,10 @@
     private string CurrentLeagueName = "Diamond League";
 
     private bool ShowSuspensionModal;
+
+    private bool IsLeaderboardLoading;
+    private bool HasLeaderboardError;
+
     private PeriodicTimer? SuspensionTimer;
     private CancellationTokenSource? TimerCancellationSource;
 
@@ -145,7 +183,7 @@
         public int Points { get; set; }
     }
 
-    private readonly List<LeaderRow> Leaderboard = new()
+    private readonly List<LeaderRow> DefaultLeaderboard = new()
     {
         new LeaderRow { Place = 1, Name = "Elizabeth", Points = 5290 },
         new LeaderRow { Place = 2, Name = "Ethan", Points = 4770 },
@@ -153,6 +191,8 @@
         new LeaderRow { Place = 4, Name = "Alex", Points = 2630 },
         new LeaderRow { Place = 5, Name = "Cory", Points = 1460 }
     };
+
+    private List<LeaderRow> Leaderboard = new();
 
     private const string GameBoardRoute = "/gameboard";
 
@@ -175,6 +215,7 @@
     protected override void OnInitialized()
     {
         UIStateService.OnChange += HandleStateChanged;
+        Leaderboard = DefaultLeaderboard.ToList();
         UpdateSuspensionModalState();
         StartSuspensionTimer();
     }
@@ -183,6 +224,39 @@
     {
         UpdateSuspensionModalState();
         InvokeAsync(StateHasChanged);
+    }
+
+    private void SetNormalLeaderboardState()
+    {
+        IsLeaderboardLoading = false;
+        HasLeaderboardError = false;
+        Leaderboard = DefaultLeaderboard.ToList();
+    }
+
+    private void SetEmptyLeaderboardState()
+    {
+        IsLeaderboardLoading = false;
+        HasLeaderboardError = false;
+        Leaderboard = new List<LeaderRow>();
+    }
+
+    private void SetErrorLeaderboardState()
+    {
+        IsLeaderboardLoading = false;
+        HasLeaderboardError = true;
+    }
+
+    private async Task SetLoadingLeaderboardState()
+    {
+        IsLeaderboardLoading = true;
+        HasLeaderboardError = false;
+        await Task.Delay(1400);
+        SetNormalLeaderboardState();
+    }
+
+    private void RetryLeaderboardLoad()
+    {
+        SetNormalLeaderboardState();
     }
 
     private void StartPuzzle(int size)

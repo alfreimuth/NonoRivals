@@ -2,6 +2,7 @@
 @inject NavigationManager Nav
 @inject NonoRivals.UI.Services.UIStateService UIStateService
 @using NonoRivals.UI.Components.Player
+@using NonoRivals.UI.Components.Shared
 @implements IDisposable
 
 <div class="page page--center">
@@ -15,87 +16,121 @@
             </div>
         </header>
 
-        @if (IsSuspended)
+        <div style="width:100%; max-width:760px; margin:0 auto 14px auto; display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn btn--ghost" @onclick="SetNormalState">Dev: Normal</button>
+            <button type="button" class="btn btn--ghost" @onclick="SetEmptyState">Dev: Empty</button>
+            <button type="button" class="btn btn--ghost" @onclick="SetErrorState">Dev: Error</button>
+            <button type="button" class="btn btn--ghost" @onclick="SetLoadingState">Dev: Loading</button>
+        </div>
+
+        @if (IsLoading)
         {
-            <section aria-label="Suspension restriction"
-                     style="width:100%; max-width:760px; margin:8px auto 16px auto; border:2px solid currentColor; border-radius:18px; padding:16px; color:inherit; background:transparent;">
-                <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; opacity:0.75;">
-                    Subscription Access Limited
-                </div>
-
-                <div style="font-size:22px; font-weight:900; margin-top:4px;">
-                    Account Suspended
-                </div>
-
-                <div style="margin-top:10px;">
-                    Your account is suspended due to <strong>@UIStateService.SuspensionReason</strong>.
-                </div>
-
-                <div style="margin-top:8px; font-weight:800;">
-                    Time Remaining: @GetRemainingDisplay()
-                </div>
-
-                <div style="margin-top:10px;">
-                    While suspended, you cannot purchase or switch to another league. You may only cancel your current subscription.
+            <section style="width:100%; max-width:760px; margin:0 auto; box-sizing:border-box; border:2px solid currentColor; border-radius:22px; padding:18px; color:inherit; background:transparent;">
+                <div style="min-height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center;">
+                    <LoadingSpinner />
+                    <div style="font-size:24px; font-weight:900; line-height:1.1;">Loading subscription data...</div>
+                    <div style="max-width:460px; opacity:0.82;">Please wait while your subscription information is being prepared.</div>
                 </div>
             </section>
         }
-
-        <SubscriptionStatus PlanName="@CurrentPlanName"
-                            LeagueName="@CurrentLeagueName"
-                            StatusLabel="@SubscriptionStatusLabel"
-                            NextBillingDate="@NextBillingDate"
-                            WeeklyTopPrize="@CurrentWeeklyTopPrize"
-                            StatusMessage="@SubscriptionStatusMessage" />
-
-        <section aria-label="Subscription options"
-                 style="width:100%; max-width:760px; margin:8px auto 16px auto; border:2px solid currentColor; border-radius:18px; padding:16px; color:inherit; background:transparent;">
-            <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; opacity:0.75;">
-                Manage Subscription
-            </div>
-
-            <div style="font-size:22px; font-weight:900; margin-top:4px;">
-                League Options
-            </div>
-
-            <div style="margin-top:8px; opacity:0.9;">
-                Upgrade or downgrade your current league subscription. Higher leagues have higher weekly reward potential.
-            </div>
-
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-top:16px;">
-                @foreach (var tier in SubscriptionTiers)
-                {
-                    <div style="@GetTierCardStyle(tier.IsCurrent)">
-                        <div>
-                            <div style="font-size:18px; font-weight:900;">@tier.LeagueName</div>
-                            <div style="margin-top:6px; font-weight:700; opacity:0.85;">@tier.PlanName</div>
-                            <div style="margin-top:10px;">Price: @tier.PriceLabel</div>
-                            <div style="margin-top:4px;">Top Prize: @tier.TopPrizeLabel</div>
-                        </div>
-
-                        @if (tier.IsCurrent && IsSuspended)
-                        {
-                            <button type="button"
-                                    class="btn btn--ghost"
-                                    style="margin-top:16px; width:100%;"
-                                    @onclick="CancelCurrentSubscription">
-                                Cancel Subscription
-                            </button>
-                        }
-                        else
-                        {
-                            <button type="button"
-                                    class="btn @(tier.IsCurrent ? "btn--ghost" : "btn--primary")"
-                                    style="margin-top:16px; width:100%;"
-                                    @onclick="() => SelectSubscriptionTier(tier.LeagueName)"
-                                    disabled="@(tier.IsCurrent || IsSuspended || !HasActiveSubscription)">
-                                @(tier.IsCurrent ? "Current" : "Switch")
-                            </button>
-                        }
+        else if (HasError)
+        {
+            <ErrorState Title="Unable to load subscription data"
+                        Message="Something went wrong while loading your subscription and league details. Please try again."
+                        OnRetry="RetryLoad" />
+        }
+        else
+        {
+            @if (IsSuspended)
+            {
+                <section aria-label="Suspension restriction"
+                         style="width:100%; max-width:760px; margin:8px auto 16px auto; border:2px solid currentColor; border-radius:18px; padding:16px; color:inherit; background:transparent;">
+                    <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; opacity:0.75;">
+                        Subscription Access Limited
                     </div>
-                }
-            </div>
-        </section>
+
+                    <div style="font-size:22px; font-weight:900; margin-top:4px;">
+                        Account Suspended
+                    </div>
+
+                    <div style="margin-top:10px;">
+                        Your account is suspended due to <strong>@UIStateService.SuspensionReason</strong>.
+                    </div>
+
+                    <div style="margin-top:8px; font-weight:800;">
+                        Time Remaining: @GetRemainingDisplay()
+                    </div>
+
+                    <div style="margin-top:10px;">
+                        While suspended, you cannot purchase or switch to another league. You may only cancel your current subscription.
+                    </div>
+                </section>
+            }
+
+            @if (!HasActiveSubscription)
+            {
+                <EmptyState Title="No active subscription"
+                            Message="You do not currently have an active league subscription. Choose a league below when subscription access is available." />
+            }
+            else
+            {
+                <SubscriptionStatus PlanName="@CurrentPlanName"
+                                    LeagueName="@CurrentLeagueName"
+                                    StatusLabel="@SubscriptionStatusLabel"
+                                    NextBillingDate="@NextBillingDate"
+                                    WeeklyTopPrize="@CurrentWeeklyTopPrize"
+                                    StatusMessage="@SubscriptionStatusMessage" />
+            }
+
+            <section aria-label="Subscription options"
+                     style="width:100%; max-width:760px; margin:8px auto 16px auto; border:2px solid currentColor; border-radius:18px; padding:16px; color:inherit; background:transparent;">
+                <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; opacity:0.75;">
+                    Manage Subscription
+                </div>
+
+                <div style="font-size:22px; font-weight:900; margin-top:4px;">
+                    League Options
+                </div>
+
+                <div style="margin-top:8px; opacity:0.9;">
+                    Upgrade or downgrade your current league subscription. Higher leagues have higher weekly reward potential.
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-top:16px;">
+                    @foreach (var tier in SubscriptionTiers)
+                    {
+                        <div style="@GetTierCardStyle(tier.IsCurrent)">
+                            <div>
+                                <div style="font-size:18px; font-weight:900;">@tier.LeagueName</div>
+                                <div style="margin-top:6px; font-weight:700; opacity:0.85;">@tier.PlanName</div>
+                                <div style="margin-top:10px;">Price: @tier.PriceLabel</div>
+                                <div style="margin-top:4px;">Top Prize: @tier.TopPrizeLabel</div>
+                            </div>
+
+                            @if (tier.IsCurrent && IsSuspended)
+                            {
+                                <button type="button"
+                                        class="btn btn--ghost"
+                                        style="margin-top:16px; width:100%;"
+                                        @onclick="CancelCurrentSubscription">
+                                    Cancel Subscription
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        class="btn @(tier.IsCurrent ? "btn--ghost" : "btn--primary")"
+                                        style="margin-top:16px; width:100%;"
+                                        @onclick="() => SelectSubscriptionTier(tier.LeagueName)"
+                                        disabled="@(tier.IsCurrent || IsSuspended || !HasActiveSubscription)">
+                                    @(tier.IsCurrent ? "Current" : "Switch")
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        }
 
         <div class="profile__actions">
             <button type="button" class="btn btn--ghost profile__subbtn" @onclick="GoToProfile">
@@ -118,6 +153,8 @@
     private string SubscriptionStatusMessage = "Your subscription is active and your account is eligible for weekly league rewards.";
 
     private bool HasActiveSubscription = true;
+    private bool IsLoading;
+    private bool HasError;
 
     private PeriodicTimer? SuspensionTimer;
     private CancellationTokenSource? TimerCancellationSource;
@@ -181,6 +218,56 @@
         public string PriceLabel { get; set; } = "";
         public string TopPrizeLabel { get; set; } = "";
         public bool IsCurrent { get; set; }
+    }
+
+    private void SetNormalState()
+    {
+        IsLoading = false;
+        HasError = false;
+
+        if (!HasActiveSubscription)
+        {
+            CurrentLeagueName = "None";
+            CurrentPlanName = "No Active Subscription";
+            CurrentWeeklyTopPrize = "$0";
+            NextBillingDate = "-";
+            SubscriptionStatusLabel = "Canceled";
+            SubscriptionStatusMessage = "Your subscription has been canceled.";
+        }
+    }
+
+    private void SetEmptyState()
+    {
+        IsLoading = false;
+        HasError = false;
+        HasActiveSubscription = false;
+        CurrentLeagueName = "None";
+        CurrentPlanName = "No Active Subscription";
+        CurrentWeeklyTopPrize = "$0";
+        NextBillingDate = "-";
+        SubscriptionStatusLabel = "Canceled";
+        SubscriptionStatusMessage = "You do not currently have an active subscription.";
+        SyncCurrentTierFlags();
+    }
+
+    private void SetErrorState()
+    {
+        IsLoading = false;
+        HasError = true;
+    }
+
+    private async Task SetLoadingState()
+    {
+        IsLoading = true;
+        HasError = false;
+        await Task.Delay(1400);
+        IsLoading = false;
+    }
+
+    private void RetryLoad()
+    {
+        HasError = false;
+        IsLoading = false;
     }
 
     private void SelectSubscriptionTier(string leagueName)

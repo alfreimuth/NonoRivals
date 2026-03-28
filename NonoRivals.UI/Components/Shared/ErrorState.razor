@@ -1,0 +1,71 @@
+﻿@using Microsoft.AspNetCore.Components
+
+<section class="shared-state-panel" aria-label="Error state">
+    <div class="shared-state-panel__content">
+        <div class="shared-state-panel__title">@Title</div>
+        <div class="shared-state-panel__text">@Message</div>
+
+        @if (ShowRetryButton)
+        {
+            <button type="button" class="btn btn--primary shared-state-panel__button" @onclick="Retry">
+                @RetryText
+            </button>
+        }
+    </div>
+</section>
+
+<style>
+    .shared-state-panel {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+        box-sizing: border-box;
+        border: 2px solid currentColor;
+        border-radius: 22px;
+        padding: 18px;
+        color: inherit;
+        background: transparent;
+    }
+
+    .shared-state-panel__content {
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        text-align: center;
+    }
+
+    .shared-state-panel__title {
+        font-size: 24px;
+        font-weight: 900;
+        line-height: 1.1;
+    }
+
+    .shared-state-panel__text {
+        max-width: 460px;
+        opacity: 0.82;
+    }
+
+    .shared-state-panel__button {
+        margin-top: 4px;
+        min-width: 180px;
+    }
+</style>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Something went wrong";
+    [Parameter] public string Message { get; set; } = "Please try again.";
+    [Parameter] public bool ShowRetryButton { get; set; } = true;
+    [Parameter] public string RetryText { get; set; } = "Try Again";
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    private async Task Retry()
+    {
+        if (OnRetry.HasDelegate)
+        {
+            await OnRetry.InvokeAsync();
+        }
+    }
+}
