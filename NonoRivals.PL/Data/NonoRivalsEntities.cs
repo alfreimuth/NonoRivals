@@ -33,7 +33,6 @@ namespace NonoRivals.PL.Data
 
         public virtual DbSet<tblAgeBracket> tblAgeBrackets { get; set; }
         public virtual DbSet<tblAgeZipBracket> tblAgeZipBrackets { get; set; }
-        public virtual DbSet<tblCell> tblCells { get; set; }
         public virtual DbSet<tblClue> tblClues { get; set; }
         public virtual DbSet<tblDifficulty> tblDifficulties { get; set; }
         public virtual DbSet<tblGrid> tblGrids { get; set; }
@@ -80,7 +79,6 @@ namespace NonoRivals.PL.Data
             CreateSubscription(modelBuilder);
             CreatePuzzleStorage(modelBuilder);
             CreatePuzzle(modelBuilder);
-            CreateCell(modelBuilder);
             CreateClue(modelBuilder);
             CreateTelemeteryEvent(modelBuilder);
         }
@@ -159,133 +157,8 @@ namespace NonoRivals.PL.Data
         }
         private void CreateCell(ModelBuilder modelBuilder)
         {
-            for (int i = 0; i < cellId.Length; i++)
-            {
-                cellId[i] = Guid.NewGuid();
-            }
-            modelBuilder.Entity<tblCell>(entity =>
-            {
-                entity.HasKey(e => e.Id);
-                entity.HasOne(e => e.Grid)
-                    .WithMany(g => g.Cells)
-                    .HasForeignKey(e => e.GridId)
-                    .OnDelete(DeleteBehavior.Cascade).IsRequired();
-                // Composite index for efficient lookups
-                entity.HasIndex(e => new { e.GridId, e.Row, e.Column }).IsUnique();
-            });
-            List<tblCell> cells = new List<tblCell>
-{
-    new tblCell { Id = cellId[0], GridId = gridId[0], Row = 0, Column = 0, value = tblCell.Value.filled},
-    new tblCell { Id = cellId[1], GridId = gridId[0], Row = 0, Column = 1, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[2], GridId = gridId[0], Row = 0, Column = 2, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[3], GridId = gridId[0], Row = 0, Column = 3, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[4], GridId = gridId[0], Row = 0, Column = 4, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[5], GridId = gridId[0], Row = 0, Column = 5, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[6], GridId = gridId[0], Row = 0, Column = 6, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[7], GridId = gridId[0], Row = 0, Column = 7, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[8], GridId = gridId[0], Row = 0, Column = 8, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[9], GridId = gridId[0], Row = 0, Column = 9, value = tblCell.Value.unfilled },
-
-    new tblCell { Id = cellId[10], GridId = gridId[0], Row = 1, Column = 0, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[11], GridId = gridId[0], Row = 1, Column = 1, value = tblCell.Value.filled},
-    new tblCell { Id = cellId[12], GridId = gridId[0], Row = 1, Column = 2, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[13], GridId = gridId[0], Row = 1, Column = 3, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[14], GridId = gridId[0], Row = 1, Column = 4, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[15], GridId = gridId[0], Row = 1, Column = 5, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[16], GridId = gridId[0], Row = 1, Column = 6, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[17], GridId = gridId[0], Row = 1, Column = 7, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[18], GridId = gridId[0], Row = 1, Column = 8, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[19], GridId = gridId[0], Row = 1, Column = 9, value = tblCell.Value.unfilled },
-
-    new tblCell { Id = cellId[20], GridId = gridId[0], Row = 2, Column = 0, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[21], GridId = gridId[0], Row = 2, Column = 1, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[22], GridId = gridId[0], Row = 2, Column = 2, value = tblCell.Value.filled },
-    new tblCell { Id = cellId[23], GridId = gridId[0], Row = 2, Column = 3, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[24], GridId = gridId[0], Row = 2, Column = 4, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[25], GridId = gridId[0], Row = 2, Column = 5, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[26], GridId = gridId[0], Row = 2, Column = 6, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[27], GridId = gridId[0], Row = 2, Column = 7, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[28], GridId = gridId[0], Row = 2, Column = 8, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[29], GridId = gridId[0], Row = 2, Column = 9, value = tblCell.Value.unfilled },
-
-    new tblCell { Id = cellId[30], GridId = gridId[0], Row = 3, Column = 0, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[31], GridId = gridId[0], Row = 3, Column = 1, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[32], GridId = gridId[0], Row = 3, Column = 2, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[33], GridId = gridId[0], Row = 3, Column = 3, value = tblCell.Value.filled},
-    new tblCell { Id = cellId[34], GridId = gridId[0], Row = 3, Column = 4, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[35], GridId = gridId[0], Row = 3, Column = 5, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[36], GridId = gridId[0], Row = 3, Column = 6, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[37], GridId = gridId[0], Row = 3, Column = 7, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[38], GridId = gridId[0], Row = 3, Column = 8, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[39], GridId = gridId[0], Row = 3, Column = 9, value = tblCell.Value.unfilled },
-
-    new tblCell { Id = cellId[40], GridId = gridId[0], Row = 4, Column = 0, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[41], GridId = gridId[0], Row = 4, Column = 1, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[42], GridId = gridId[0], Row = 4, Column = 2, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[43], GridId = gridId[0], Row = 4, Column = 3, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[44], GridId = gridId[0], Row = 4, Column = 4, value = tblCell.Value.filled},
-    new tblCell { Id = cellId[45], GridId = gridId[0], Row = 4, Column = 5, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[46], GridId = gridId[0], Row = 4, Column = 6, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[47], GridId = gridId[0], Row = 4, Column = 7, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[48], GridId = gridId[0], Row = 4, Column = 8, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[49], GridId = gridId[0], Row = 4, Column = 9, value = tblCell.Value.unfilled },
-
-    new tblCell { Id = cellId[50], GridId = gridId[0], Row = 5, Column = 0, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[51], GridId = gridId[0], Row = 5, Column = 1, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[52], GridId = gridId[0], Row = 5, Column = 2, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[53], GridId = gridId[0], Row = 5, Column = 3, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[54], GridId = gridId[0], Row = 5, Column = 4, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[55], GridId = gridId[0], Row = 5, Column = 5, value = tblCell.Value.filled },
-    new tblCell { Id = cellId[56], GridId = gridId[0], Row = 5, Column = 6, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[57], GridId = gridId[0], Row = 5, Column = 7, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[58], GridId = gridId[0], Row = 5, Column = 8, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[59], GridId = gridId[0], Row = 5, Column = 9, value = tblCell.Value.unfilled },
-
-    new tblCell { Id = cellId[60], GridId = gridId[0], Row = 6, Column = 0, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[61], GridId = gridId[0], Row = 6, Column = 1, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[62], GridId = gridId[0], Row = 6, Column = 2, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[63], GridId = gridId[0], Row = 6, Column = 3, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[64], GridId = gridId[0], Row = 6, Column = 4, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[65], GridId = gridId[0], Row = 6, Column = 5, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[66], GridId = gridId[0], Row = 6, Column = 6, value = tblCell.Value.filled },
-    new tblCell { Id = cellId[67], GridId = gridId[0], Row = 6, Column = 7, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[68], GridId = gridId[0], Row = 6, Column = 8, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[69], GridId = gridId[0], Row = 6, Column = 9, value = tblCell.Value.unfilled },
-
-    new tblCell { Id = cellId[70], GridId = gridId[0], Row = 7, Column = 0, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[71], GridId = gridId[0], Row = 7, Column = 1, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[72], GridId = gridId[0], Row = 7, Column = 2, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[73], GridId = gridId[0], Row = 7, Column = 3, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[74], GridId = gridId[0], Row = 7, Column = 4, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[75], GridId = gridId[0], Row = 7, Column = 5, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[76], GridId = gridId[0], Row = 7, Column = 6, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[77], GridId = gridId[0], Row = 7, Column = 7, value = tblCell.Value.filled },
-    new tblCell { Id = cellId[78], GridId = gridId[0], Row = 7, Column = 8, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[79], GridId = gridId[0], Row = 7, Column = 9, value = tblCell.Value.unfilled },
-
-    new tblCell { Id = cellId[80], GridId = gridId[0], Row = 8, Column = 0, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[81], GridId = gridId[0], Row = 8, Column = 1, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[82], GridId = gridId[0], Row = 8, Column = 2, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[83], GridId = gridId[0], Row = 8, Column = 3, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[84], GridId = gridId[0], Row = 8, Column = 4, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[85], GridId = gridId[0], Row = 8, Column = 5, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[86], GridId = gridId[0], Row = 8, Column = 6, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[87], GridId = gridId[0], Row = 8, Column = 7, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[88], GridId = gridId[0], Row = 8, Column = 8, value = tblCell.Value.filled },
-    new tblCell { Id = cellId[89], GridId = gridId[0], Row = 8, Column = 9, value = tblCell.Value.unfilled },
-
-    new tblCell { Id = cellId[90], GridId = gridId[0], Row = 9, Column = 0, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[91], GridId = gridId[0], Row = 9, Column = 1, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[92], GridId = gridId[0], Row = 9, Column = 2, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[93], GridId = gridId[0], Row = 9, Column = 3, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[94], GridId = gridId[0], Row = 9, Column = 4, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[95], GridId = gridId[0], Row = 9, Column = 5, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[96], GridId = gridId[0], Row = 9, Column = 6, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[97], GridId = gridId[0], Row = 9, Column = 7, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[98], GridId = gridId[0], Row = 9, Column = 8, value = tblCell.Value.unfilled },
-    new tblCell { Id = cellId[99], GridId = gridId[0], Row = 9, Column = 9, value = tblCell.Value.filled }
-};
-            modelBuilder.Entity<tblCell>().HasData(cells);
+            // tblCell is now represented as an owned type inside tblGrid (no separate Id/GridId properties).
+            // Cell seeding is handled in CreateGrid using OwnsMany.
         }
         private void CreateClue(ModelBuilder modelBuilder)
         {
@@ -296,36 +169,46 @@ namespace NonoRivals.PL.Data
             modelBuilder.Entity<tblClue>(entity =>
             {
                 entity.HasKey(e => e.Id);
-                entity.HasOne(e => e.Grid)
+                entity.HasOne<tblGrid>()
                     .WithMany()
                     .HasForeignKey(e => e.GridId)
                     .OnDelete(DeleteBehavior.Cascade).IsRequired();
+                // Values is stored as a comma-separated string in the DB
+                entity.Property(e => e.Values)
+                    .HasConversion(
+                        v => string.Join(',', v),
+                        s => string.IsNullOrEmpty(s) ? new List<int>() : s.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList())
+                    .HasColumnType("text")
+                    .IsRequired();
                 // Composite index for efficient lookups
                 entity.HasIndex(e => new { e.GridId, e.ClueType, e.Index }).IsUnique();
             });
+            // Use integers for ClueType (e.g. 0 = Row, 1 = Column)
+            const int Row = 0;
+            const int Column = 1;
             List<tblClue> clues = new List<tblClue>
             {
-                new tblClue { Id = clueId[0], GridId = gridId[0], ClueType = "Row", Index = 0, Values = "1" },
-                new tblClue { Id = clueId[1], GridId = gridId[0], ClueType = "Row", Index = 1, Values = "1" },
-                new tblClue { Id = clueId[2], GridId = gridId[0], ClueType = "Row", Index = 2, Values = "1" },
-                new tblClue { Id = clueId[3], GridId = gridId[0], ClueType = "Row", Index = 3, Values = "1" },
-                new tblClue { Id = clueId[4], GridId = gridId[0], ClueType = "Row", Index = 4, Values = "1" },
-                new tblClue { Id = clueId[5], GridId = gridId[0], ClueType = "Row", Index = 5, Values = "1" },
-                new tblClue { Id = clueId[6], GridId = gridId[0], ClueType = "Row", Index = 6, Values = "1" },
-                new tblClue { Id = clueId[7], GridId = gridId[0], ClueType = "Row", Index = 7, Values = "1" },
-                new tblClue { Id = clueId[8], GridId = gridId[0], ClueType = "Row", Index = 8, Values = "1" },
-                new tblClue { Id = clueId[9], GridId = gridId[0], ClueType = "Row", Index = 9, Values = "1" },
+                new tblClue { Id = clueId[0], GridId = gridId[0], ClueType = Row, Index = 0, Values = new List<int>{1} },
+                new tblClue { Id = clueId[1], GridId = gridId[0], ClueType = Row, Index = 1, Values = new List<int>{1} },
+                new tblClue { Id = clueId[2], GridId = gridId[0], ClueType = Row, Index = 2, Values = new List<int>{1} },
+                new tblClue { Id = clueId[3], GridId = gridId[0], ClueType = Row, Index = 3, Values = new List<int>{1} },
+                new tblClue { Id = clueId[4], GridId = gridId[0], ClueType = Row, Index = 4, Values = new List<int>{1} },
+                new tblClue { Id = clueId[5], GridId = gridId[0], ClueType = Row, Index = 5, Values = new List<int>{1} },
+                new tblClue { Id = clueId[6], GridId = gridId[0], ClueType = Row, Index = 6, Values = new List<int>{1} },
+                new tblClue { Id = clueId[7], GridId = gridId[0], ClueType = Row, Index = 7, Values = new List<int>{1} },
+                new tblClue { Id = clueId[8], GridId = gridId[0], ClueType = Row, Index = 8, Values = new List<int>{1} },
+                new tblClue { Id = clueId[9], GridId = gridId[0], ClueType = Row, Index = 9, Values = new List<int>{1} },
 
-                new tblClue { Id = clueId[10], GridId = gridId[0], ClueType = "Column", Index = 0, Values = "1" },
-                new tblClue { Id = clueId[11], GridId = gridId[0], ClueType = "Column", Index = 1, Values = "1" },
-                new tblClue { Id = clueId[12], GridId = gridId[0], ClueType = "Column", Index = 2, Values = "1" },
-                new tblClue { Id = clueId[13], GridId = gridId[0], ClueType = "Column", Index = 3, Values = "1" },
-                new tblClue { Id = clueId[14], GridId = gridId[0], ClueType = "Column", Index = 4, Values = "1" },
-                new tblClue { Id = clueId[15], GridId = gridId[0], ClueType = "Column", Index = 5, Values = "1" },
-                new tblClue { Id = clueId[16], GridId = gridId[0], ClueType = "Column", Index = 6, Values = "1" },
-                new tblClue { Id = clueId[17], GridId = gridId[0], ClueType = "Column", Index = 7, Values = "1" },
-                new tblClue { Id = clueId[18], GridId = gridId[0], ClueType = "Column", Index = 8, Values = "1" },
-                new tblClue { Id = clueId[19], GridId = gridId[0], ClueType = "Column", Index = 9, Values = "1" }
+                new tblClue { Id = clueId[10], GridId = gridId[0], ClueType = Column, Index = 0, Values = new List<int>{1} },
+                new tblClue { Id = clueId[11], GridId = gridId[0], ClueType = Column, Index = 1, Values = new List<int>{1} },
+                new tblClue { Id = clueId[12], GridId = gridId[0], ClueType = Column, Index = 2, Values = new List<int>{1} },
+                new tblClue { Id = clueId[13], GridId = gridId[0], ClueType = Column, Index = 3, Values = new List<int>{1} },
+                new tblClue { Id = clueId[14], GridId = gridId[0], ClueType = Column, Index = 4, Values = new List<int>{1} },
+                new tblClue { Id = clueId[15], GridId = gridId[0], ClueType = Column, Index = 5, Values = new List<int>{1} },
+                new tblClue { Id = clueId[16], GridId = gridId[0], ClueType = Column, Index = 6, Values = new List<int>{1} },
+                new tblClue { Id = clueId[17], GridId = gridId[0], ClueType = Column, Index = 7, Values = new List<int>{1} },
+                new tblClue { Id = clueId[18], GridId = gridId[0], ClueType = Column, Index = 8, Values = new List<int>{1} },
+                new tblClue { Id = clueId[19], GridId = gridId[0], ClueType = Column, Index = 9, Values = new List<int>{1} }
             };
             modelBuilder.Entity<tblClue>().HasData(clues);
         }
@@ -358,13 +241,27 @@ namespace NonoRivals.PL.Data
             modelBuilder.Entity<tblGrid>(entity =>
             {
                 entity.HasKey(e => e.Id);
-                entity.HasMany(e => e.Cells)
-                .WithOne(c => c.Grid)
-                .HasForeignKey(c => c.GridId).OnDelete(DeleteBehavior.Cascade).IsRequired();
-                entity.HasMany(e => e.Clues)
-                .WithOne(c => c.Grid)
-                .HasForeignKey(c => c.GridId).OnDelete(DeleteBehavior.Cascade)
-                .IsRequired();
+                // Cells are represented as an owned collection (tblCell has no Id/GridId properties)
+                entity.OwnsMany(e => e.Cells, cb =>
+                {
+                    cb.WithOwner().HasForeignKey("GridId");
+                    cb.Property<int>("Row").IsRequired();
+                    cb.Property<int>("Column").IsRequired();
+                    cb.Property<int>("Value").IsRequired();
+                    cb.HasKey("GridId", "Row", "Column");
+                    cb.HasIndex("GridId", "Row", "Column").IsUnique();
+
+                    // Seed the 10x10 grid for the first grid (diagonal filled = 1, others = 0)
+                    cb.HasData(
+                        Enumerable.Range(0, 10).SelectMany(r => Enumerable.Range(0, 10).Select(c => new
+                        {
+                            GridId = gridId[0],
+                            Row = r,
+                            Column = c,
+                            Value = (r == c) ? 1 : 0
+                        })).ToArray()
+                    );
+                });
                 entity.HasOne(e => e.Difficulty)
                 .WithMany(d => d.Grids)
                 .HasForeignKey(e => e.DifficultyId).OnDelete(DeleteBehavior.Restrict).IsRequired();
@@ -513,8 +410,11 @@ namespace NonoRivals.PL.Data
                 entity.Property(e => e.IsChecked).IsRequired();
                 entity.Property(e => e.PuzzleScore).IsRequired();
                 entity.HasOne(e => e.Grid)
-                .WithOne(g => g.Puzzle)
+                .WithOne()
                 .HasForeignKey<tblPuzzle>(p => p.GridId);
+                // RowClues/ColumnClues are not mapped as relationships to tblClue (tblClue belongs to Grid)
+                entity.Ignore(e => e.RowClues);
+                entity.Ignore(e => e.ColumnClues);
 
             });
             List<tblPuzzle> puzzles = new()

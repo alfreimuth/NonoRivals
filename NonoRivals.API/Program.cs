@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using NonoRivals.PL.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -6,6 +9,20 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Add Entity Framework Core DbContext
+var connectionString = builder.Configuration.GetConnectionString("NonoRivalsConnection");
+builder.Services.AddDbContext<NonoRivalsEntities>(options =>
+    options.UseSqlServer(connectionString));
+
+// Add CORS to allow UI to call this API
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowBlazorUI", policy =>
+        policy.WithOrigins("https://localhost:7032")  // Your Blazor UI URL
+              .AllowAnyMethod()
+              .AllowAnyHeader());
+});
 
 var app = builder.Build();
 
@@ -17,6 +34,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Enable CORS before UseAuthorization
+app.UseCors("AllowBlazorUI");
 
 app.UseAuthorization();
 

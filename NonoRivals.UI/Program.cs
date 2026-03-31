@@ -14,6 +14,12 @@ builder.Services.AddScoped<LocalStorageService>();
 builder.Services.AddScoped<NavigationService>();
 builder.Services.AddScoped<UIStateService>();
 
+// HTTP Client for API calls
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://localhost:7065/") });
+
+// Puzzle Service
+builder.Services.AddScoped<IPuzzleService, PuzzleService>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

@@ -1,0 +1,132 @@
+@using Microsoft.AspNetCore.Components
+@using NonoRivals.UI.Services
+
+<div class="puzzle-grid-container" 
+     style="display: grid; grid-template-columns: repeat(@GridSize, @($"{CellSizePx}px")); gap: 1px; background: #ccc; padding: 1px; width: fit-content;">
+
+    @foreach (var cell in Cells ?? new List<CellDto>())
+    {
+        var cellState = DetermineCellState(cell.Row, cell.Column);
+        var isActive = ActiveCell?.row == cell.Row && ActiveCell?.col == cell.Column;
+        var isError = ErrorCells?.Contains((cell.Row, cell.Column)) ?? false;
+        var cellSizeStyle = $"width: {CellSizePx}px; height: {CellSizePx}px;";
+
+        <CellComponent 
+            Row="@cell.Row"
+            Col="@cell.Column"
+            State="@ConvertToPuzzleGridCellState(cellState)"
+            IsActive="@isActive"
+            IsError="@isError"
+            OnPointerDown="@((args) => HandleCellPointerDown(args.row, args.col))"
+            OnPointerUp="@HandleCellPointerUp" />
+    }
+</div>
+
+@code {
+    [Parameter]
+    public List<CellDto>? Cells { get; set; }
+
+    [Parameter]
+    public int GridSize { get; set; } = 10;
+
+    [Parameter]
+    public int CellSizePx { get; set; } = 32;
+
+    [Parameter]
+    public PuzzleGrid.InputMode Mode { get; set; } = PuzzleGrid.InputMode.Fill;
+
+    [Parameter]
+    public EventCallback OnMistake { get; set; }
+
+    [Parameter]
+    public EventCallback<(int row, int col, int value)> OnCellChanged { get; set; }
+
+    private (int row, int col)? ActiveCell { get; set; }
+    private HashSet<(int row, int col)>? ErrorCells { get; set; } = new();
+    private Dictionary<(int row, int col), CellState> PlayerCellStates { get; set; } = new();
+
+    public enum CellState { Empty, Filled, MarkX }
+
+    protected override void OnInitialized()
+    {
+        // Initialize player cell states from the puzzle solution
+        if (Cells != null)
+        {
+            foreach (var cell in Cells)
+            {
+                var state = cell.Value == 1 ? CellState.Empty : CellState.Empty;
+                PlayerCellStates[(cell.Row, cell.Column)] = state;
+            }
+        }
+    }
+
+    private CellState DetermineCellState(int row, int col)
+    {
+        var cellPos = (row, col);
+        if (PlayerCellStates.TryGetValue(cellPos, out var state))
+            return state;
+        return CellState.Empty;
+    }
+
+    private PuzzleGrid.CellState ConvertToPuzzleGridCellState(CellState state)
+    {
+        return state switch
+        {
+            CellState.Filled => PuzzleGrid.CellState.Filled,
+            CellState.MarkX => PuzzleGrid.CellState.MarkX,
+            _ => PuzzleGrid.CellState.Empty
+        };
+    }
+
+    private void HandleCellPointerDown(int row, int col)
+    {
+        ActiveCell = (row, col);
+
+        // Update cell state based on mode
+        var cellPos = (row, col);
+        if (!PlayerCellStates.ContainsKey(cellPos))
+            PlayerCellStates[cellPos] = CellState.Empty;
+
+        var newState = Mode switch
+        {
+            PuzzleGrid.InputMode.Fill => PlayerCellStates[cellPos] == CellState.Filled ? CellState.Empty : CellState.Filled,
+            PuzzleGrid.InputMode.MarkX => PlayerCellStates[cellPos] == CellState.MarkX ? CellState.Empty : CellState.MarkX,
+            _ => CellState.Empty
+        };
+
+        PlayerCellStates[cellPos] = newState;
+
+        // Check if this is an error
+        CheckCellCorrectness(row, col, newState);
+
+        OnCellChanged.InvokeAsync((row, col, (int)newState));
+        StateHasChanged();
+    }
+
+    private async Task HandleCellPointerUp()
+    {
+        await Task.CompletedTask;
+    }
+
+    private void CheckCellCorrectness(int row, int col, CellState playerState)
+    {
+        var solution = Cells?.FirstOrDefault(c => c.Row == row && c.Column == col);
+        if (solution == null) return;
+
+        bool isFilled = solution.Value == 1;
+        bool playerFilled = playerState == CellState.Filled;
+
+        if (isFilled != playerFilled)
+        {
+            if (!ErrorCells!.Contains((row, col)))
+            {
+                ErrorCells.Add((row, col));
+                OnMistake.InvokeAsync();
+            }
+        }
+        else
+        {
+            ErrorCells?.Remove((row, col));
+        }
+    }
+}

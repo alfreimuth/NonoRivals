@@ -267,7 +267,8 @@
             return;
         }
 
-        Nav.NavigateTo(GameBoardRoute + "?size=" + size.ToString());
+        // Create a new puzzle from the API with the specified size
+        Nav.NavigateTo($"/gameboard?apiSize={size}");
     }
 
     private void GoProfile()

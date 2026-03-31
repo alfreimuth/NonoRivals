@@ -1,36 +1,68 @@
-﻿@page "/gameboard"
+@page "/gameboard"
+@page "/gameboard/{PuzzleId}"
 @using Microsoft.AspNetCore.Components
 @using NonoRivals.UI.Components.Game
 @using NonoRivals.UI.Components.Scoring
+@using NonoRivals.UI.Services
+@inject IPuzzleService PuzzleService
+@inject NavigationManager NavigationManager
 
 <div style="min-height: 100vh; display: flex; justify-content: flex-start; align-items: center; flex-direction: column; padding-top: 24px; gap: 16px;">
 
     <h1 style="margin: 0;">NonoRivals</h1>
 
-    <ScoreDisplay GridSize="@size"
-                  BasePoints="@BasePoints"
-                  CurrentScore="@CurrentScore"
-                  Mistakes="@mistakes" />
-
-    <PuzzleGrid @key="size"
-                Rows="@size"
-                Columns="@size"
-                CellSizePx="@cellSizePx"
-                Mode="@mode"
-                SolutionFilled="@solutionFilled"
-                OnMistake="HandleMistake" />
-
-    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 8px;">
-        <div style="display: flex; gap: 12px; align-items: center;">
-            <ControlButtons Mode="@mode" OnModeChanged="HandleModeChanged" />
+    @if (isLoading)
+    {
+        <div style="padding: 40px; text-align: center;">
+            <p>Loading puzzle...</p>
         </div>
-    </div>
+    }
+    else if (errorMessage != null)
+    {
+        <div style="padding: 40px; text-align: center; color: red;">
+            <p>Error: @errorMessage</p>
+            <button @onclick="() => LoadPuzzle()">Try Again</button>
+        </div>
+    }
+    else if (puzzleLoaded)
+    {
+        <ScoreDisplay GridSize="@size"
+                      BasePoints="@BasePoints"
+                      CurrentScore="@CurrentScore"
+                      Mistakes="@mistakes" />
+
+        <PuzzleGrid @key="size"
+                    Rows="@size"
+                    Columns="@size"
+                    CellSizePx="@cellSizePx"
+                    Mode="@mode"
+                    SolutionFilled="@solutionFilled"
+                    OnGridInput="@HandleGridInput"
+                    OnMistake="@HandleMistake" />
+
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 8px;">
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <ControlButtons Mode="@mode" OnModeChanged="@HandleModeChanged" />
+                <button @onclick="ResetPuzzle" style="padding: 8px 16px;">Reset</button>
+                <button @onclick="NewPuzzle" style="padding: 8px 16px;">New Puzzle</button>
+            </div>
+        </div>
+    }
 
 </div>
 
 @code {
+    [Parameter]
+    public string? PuzzleId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "difficulty")]
+    public string? QueryDifficulty { get; set; }
+
     [SupplyParameterFromQuery(Name = "size")]
     public int? QuerySize { get; set; }
+
+    [SupplyParameterFromQuery(Name = "apiSize")]
+    public int? QueryApiSize { get; set; }
 
     private int size = 10;
     private int cellSizePx = 32;
@@ -39,6 +71,13 @@
 
     private int mistakes = 0;
     private HashSet<int> solutionFilled = new();
+    
+    private PuzzleDto? currentPuzzle;
+    private bool isLoading = false;
+    private string? errorMessage;
+    private bool puzzleLoaded = false;
+    private bool puzzleFromApi = false;
+    private HashSet<(int row, int col)> playerMoves = new();
 
     private int BasePoints => size switch
     {
@@ -64,17 +103,111 @@
         }
     }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        ApplySize(10);
+        await LoadPuzzle();
     }
 
     protected override void OnParametersSet()
     {
-        int requested = NormalizeSize(QuerySize);
-        if (requested != size)
+        // Only auto-apply size if not loading from API
+        if (!puzzleFromApi && string.IsNullOrEmpty(PuzzleId) && string.IsNullOrEmpty(QueryDifficulty))
         {
-            ApplySize(requested);
+            int requested = NormalizeSize(QuerySize);
+            if (requested != size)
+            {
+                ApplySize(requested);
+            }
+        }
+    }
+
+    private async Task LoadPuzzle()
+    {
+        isLoading = true;
+        errorMessage = null;
+        puzzleLoaded = false;
+
+        try
+        {
+            // Check for API size parameter (e.g., /game?apiSize=10)
+            if (QueryApiSize.HasValue && QueryApiSize >= 5 && QueryApiSize <= 30)
+            {
+                await CreateNewPuzzle(QueryApiSize.Value);
+            }
+            else if (!string.IsNullOrEmpty(PuzzleId) && Guid.TryParse(PuzzleId, out var puzzleId))
+            {
+                // Load specific puzzle by ID
+                currentPuzzle = await PuzzleService.GetPuzzleAsync(puzzleId);
+                ApplyApiPuzzle();
+            }
+            else if (!string.IsNullOrEmpty(QueryDifficulty))
+            {
+                // Load random puzzle by difficulty
+                currentPuzzle = await PuzzleService.GetRandomPuzzleAsync(QueryDifficulty);
+                ApplyApiPuzzle();
+            }
+            else
+            {
+                // Use local demo mode with circle pattern
+                puzzleFromApi = false;
+                ApplySize(NormalizeSize(QuerySize));
+                puzzleLoaded = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            puzzleLoaded = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ApplyApiPuzzle()
+    {
+        if (currentPuzzle == null) return;
+
+        puzzleFromApi = true;
+        size = currentPuzzle.GridSize;
+        cellSizePx = ComputeCellSizePx(size);
+
+        // Convert API cells to solution format
+        solutionFilled = new HashSet<int>();
+        foreach (var cell in currentPuzzle.Cells)
+        {
+            if (cell.Value == 1)
+            {
+                int index = cell.Row * size + cell.Column;
+                solutionFilled.Add(index);
+            }
+        }
+
+        mistakes = 0;
+        mode = PuzzleGrid.InputMode.Fill;
+        playerMoves.Clear();
+        puzzleLoaded = true;
+    }
+
+    private async Task CreateNewPuzzle(int gridSize)
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            currentPuzzle = await PuzzleService.CreatePuzzleAsync(gridSize);
+            ApplyApiPuzzle();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            puzzleLoaded = true;
+        }
+        finally
+        {
+            isLoading = false;
         }
     }
 
@@ -107,9 +240,38 @@
         mode = newMode;
     }
 
-    private void HandleMistake()
+    private async Task HandleMistake()
     {
         mistakes++;
+        StateHasChanged();
+        await Task.CompletedTask;
+    }
+
+    private async Task HandleGridInput((int row, int col, PuzzleGrid.InputMode mode) input)
+    {
+        // Track player moves for undo/redo functionality
+        playerMoves.Add((input.row, input.col));
+        StateHasChanged();
+        await Task.CompletedTask;
+    }
+
+    private async Task NewPuzzle()
+    {
+        if (puzzleFromApi)
+        {
+            await CreateNewPuzzle(size);
+        }
+        else
+        {
+            ApplySize(size);
+        }
+    }
+
+    private void ResetPuzzle()
+    {
+        mistakes = 0;
+        mode = PuzzleGrid.InputMode.Fill;
+        playerMoves.Clear();
         StateHasChanged();
     }
 
