@@ -55,25 +55,27 @@
             }
         }
 
-        public V Map<U, V>(U objfrom)
+        public static V Map<U, V>(U objfrom)
         {
-            V objTo = Activator.CreateInstance<V>();
+            V objto = Activator.CreateInstance<V>();
 
-            var ToProperties = objTo?.GetType().GetProperties();
-            var FromProperties = objfrom?.GetType().GetProperties();
+            var toProperties = typeof(V).GetProperties().Where(p => p.CanWrite).ToList();
+            var fromProperties = typeof(U).GetProperties().ToList();
 
-            ToProperties?
-                .ToList()
-                .ForEach(o =>
+            toProperties.ForEach(toProp =>
+            {
+                var fromProp = fromProperties.FirstOrDefault(p =>
+                    p.Name == toProp.Name &&
+                    p.PropertyType == toProp.PropertyType);
+
+                if (fromProp != null)
                 {
-                    var fromp = FromProperties?.FirstOrDefault(x => x.Name == o.Name
-                                                          && x.PropertyType == o.PropertyType);
-                    if (fromp != null)
-                    {
-                        o.SetValue(objTo, fromp.GetValue(objfrom));
-                    }
-                });
-            return objTo;
+                    var value = fromProp.GetValue(objfrom);
+                    toProp.SetValue(objto, value);
+                }
+            });
+
+            return objto;
         }
 
         public async Task<T> LoadByIdAsync(Guid id)

@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\CheckmateRivals\FVTC.Utility\FVTC.Utility.csproj" />
     <ProjectReference Include="..\NonoRivals.BL.Models\NonoRivals.BL.Models.csproj" />
     <ProjectReference Include="..\NonoRivals.BL\NonoRivals.BL.csproj" />
     <ProjectReference Include="..\NonoRivals.PL\NonoRivals.PL.csproj" />

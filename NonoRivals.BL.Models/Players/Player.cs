@@ -8,6 +8,11 @@
         public int Zip { get; set; }
         public DateOnly BirthDate { get; set; }
         public string password { get; set; } = string.Empty;
+        public Guid AgeBracketId { get; set; }
+        public Guid ZipBracketId { get; set; }
+        public int CurrentTournamentScore { get; set; }
+        public int ThemeId { get; set; }
+
         public int Age
         {
             get
@@ -18,7 +23,5 @@
                 return age;
             }
         }
-        public int CurrentTournamentScore { get; set; }
-        public int ThemeId { get; set; }
     }
 }

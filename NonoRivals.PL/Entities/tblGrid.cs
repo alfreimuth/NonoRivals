@@ -12,7 +12,7 @@ namespace NonoRivals.PL.Entities
         public Guid Id { get; set; }
         public Guid DifficultyId { get; set; }        
         public virtual ICollection<tblCell> Cells { get; set; }
-        public tblDifficulty Difficulty { get; set; }
+        public virtual tblDifficulty Difficulty { get; set; }
 
 
     }
