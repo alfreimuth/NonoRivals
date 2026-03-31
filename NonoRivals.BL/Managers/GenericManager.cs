@@ -5,6 +5,10 @@
         protected DbContextOptions<NonoRivalsEntities> options;
         protected readonly ILogger? logger;
 
+        public GenericManager()
+        {
+        }
+
         public GenericManager(DbContextOptions<NonoRivalsEntities> options)
         {
             this.options = options;

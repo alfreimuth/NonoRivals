@@ -4,10 +4,6 @@
     {
         public int Row { get; set; }
         public int Column { get; set; }
-        public enum Value { 
-            filled,
-            unfilled,
-            crossed
-        }
+        public int Value { get; set; }
     }
 }
