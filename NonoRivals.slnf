@@ -2,10 +2,13 @@
   "solution": {
     "path": "NonoRivals.sln",
     "projects": [
+      "NonoRivals.API.Tests\\NonoRivals.API.Tests.csproj",
+      "NonoRivals.API\\NonoRivals.API.csproj",
       "NonoRivals.BL.Models\\NonoRivals.BL.Models.csproj",
+      "NonoRivals.BL.Tests\\NonoRivals.BL.Tests.csproj",
       "NonoRivals.BL\\NonoRivals.BL.csproj",
-      "NonoRivals.DB\\NonoRivals.DB.sqlproj",
       "NonoRivals.MigrationHandler\\NonoRivals.MigrationHandler.csproj",
+      "NonoRivals.PL.Test\\NonoRivals.PL.Test.csproj",
       "NonoRivals.PL\\NonoRivals.PL.csproj",
       "NonoRivals.UI\\NonoRivals.UI.csproj"
     ]

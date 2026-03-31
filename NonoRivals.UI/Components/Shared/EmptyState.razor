@@ -1,0 +1,33 @@
+﻿@using Microsoft.AspNetCore.Components
+
+<section class="shared-empty-state" aria-label="Empty state">
+    <div class="shared-empty-state__title">@Title</div>
+    <div class="shared-empty-state__text">@Message</div>
+</section>
+
+<style>
+    .shared-empty-state {
+        margin-top: 14px;
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px dashed currentColor;
+        border-radius: 16px;
+        padding: 24px 18px;
+        text-align: center;
+        opacity: 0.82;
+    }
+
+    .shared-empty-state__title {
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .shared-empty-state__text {
+        margin-top: 6px;
+    }
+</style>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Nothing here yet";
+    [Parameter] public string Message { get; set; } = "There is no data to display right now.";
+}

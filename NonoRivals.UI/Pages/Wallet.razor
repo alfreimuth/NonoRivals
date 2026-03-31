@@ -1,0 +1,336 @@
+﻿@page "/wallet"
+@inject NavigationManager Nav
+@using NonoRivals.UI.Components.Player
+@using NonoRivals.UI.Components.Shared
+
+<div class="page page--center">
+    <section class="card card--auth card--profile wallet-page" aria-label="Wallet page">
+        <header class="wallet-page__header">
+            <div class="wallet-page__titles">
+                <h1 class="wallet-page__title">Wallet</h1>
+                <p class="wallet-page__subtitle">Track earnings and payouts</p>
+            </div>
+        </header>
+
+        <div class="wallet-page__devbar" aria-label="Wallet state testing">
+            <button type="button" class="btn btn--ghost wallet-page__devbtn" @onclick="SetNormalState">
+                Dev: Normal
+            </button>
+
+            <button type="button" class="btn btn--ghost wallet-page__devbtn" @onclick="SetEmptyState">
+                Dev: Empty
+            </button>
+
+            <button type="button" class="btn btn--ghost wallet-page__devbtn" @onclick="SetErrorState">
+                Dev: Error
+            </button>
+
+            <button type="button" class="btn btn--ghost wallet-page__devbtn" @onclick="SetLoadingState">
+                Dev: Loading
+            </button>
+        </div>
+
+        @if (IsLoading)
+        {
+            <section class="wallet-loading-panel" aria-label="Loading wallet">
+                <div class="wallet-loading-panel__content">
+                    <LoadingSpinner />
+                    <div class="wallet-loading-panel__title">Loading wallet data...</div>
+                    <div class="wallet-loading-panel__text">
+                        Please wait while your wallet information is being prepared.
+                    </div>
+                </div>
+            </section>
+        }
+        else if (HasError)
+        {
+            <ErrorState Title="Unable to load wallet data"
+                        Message="Something went wrong while loading your balance and payout history. Please try again."
+                        OnRetry="RetryLoad" />
+        }
+        else
+        {
+            <WalletDisplay AvailableBalance="@AvailableBalance"
+                           PendingEarnings="@PendingEarnings" />
+
+            <section class="wallet-history" aria-label="Payout history">
+                <div class="wallet-history__eyebrow">Payout History</div>
+
+                @if (Payouts.Count == 0)
+                {
+                    <EmptyState Title="No payouts yet"
+                                Message="Complete puzzles and place high on the leaderboard to earn rewards." />
+                }
+                else
+                {
+                    <div class="wallet-history__list">
+                        @foreach (var payout in Payouts)
+                        {
+                            <div class="wallet-history__row">
+                                <div class="wallet-history__row-left">
+                                    <div class="wallet-history__date">@payout.Date</div>
+                                    <div class="wallet-history__status">Paid Out</div>
+                                </div>
+
+                                <div class="wallet-history__amount">@payout.Amount</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        }
+
+        <div class="profile__actions wallet-page__actions">
+            <button type="button" class="btn btn--ghost wallet-page__button" @onclick="GoProfile">
+                Back To Profile
+            </button>
+
+            <button type="button" class="btn btn--ghost wallet-page__button" @onclick="GoHome">
+                Return Home
+            </button>
+        </div>
+    </section>
+</div>
+
+<style>
+    .wallet-page {
+        max-width: 860px;
+    }
+
+    .wallet-page__header {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto 10px auto;
+    }
+
+    .wallet-page__titles {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .wallet-page__title {
+        margin: 0;
+        font-size: 64px;
+        line-height: 0.95;
+        font-weight: 900;
+    }
+
+    .wallet-page__subtitle {
+        margin: 0;
+        font-size: 20px;
+        opacity: 0.86;
+    }
+
+    .wallet-page__devbar {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto 14px auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .wallet-page__devbtn {
+        min-width: 120px;
+    }
+
+    .wallet-history,
+    .wallet-loading-panel {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+        box-sizing: border-box;
+        border: 2px solid currentColor;
+        border-radius: 22px;
+        padding: 18px;
+        color: inherit;
+        background: transparent;
+    }
+
+    .wallet-history__eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        opacity: 0.72;
+    }
+
+    .wallet-history__list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .wallet-history__row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        border: 1px solid currentColor;
+        border-radius: 16px;
+        padding: 14px 18px;
+        box-sizing: border-box;
+        background: transparent;
+    }
+
+    .wallet-history__row-left {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .wallet-history__date {
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .wallet-history__status {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        opacity: 0.65;
+    }
+
+    .wallet-history__amount {
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        padding-right: 2px;
+    }
+
+    .wallet-loading-panel__content {
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        text-align: center;
+    }
+
+    .wallet-loading-panel__title {
+        font-size: 24px;
+        font-weight: 900;
+        line-height: 1.1;
+    }
+
+    .wallet-loading-panel__text {
+        max-width: 460px;
+        opacity: 0.82;
+    }
+
+    .wallet-page__actions {
+        margin-top: 18px;
+    }
+
+    .wallet-page__button {
+        min-width: 240px;
+    }
+
+    @@media (max-width: 640px) {
+        .wallet-page__title {
+            font-size: 48px;
+        }
+
+        .wallet-page__subtitle {
+            font-size: 18px;
+        }
+
+        .wallet-history__row {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .wallet-history__amount {
+            font-size: 24px;
+            padding-right: 0;
+        }
+
+        .wallet-page__button {
+            min-width: 0;
+            width: 100%;
+        }
+
+        .wallet-page__devbtn {
+            width: 100%;
+        }
+    }
+</style>
+
+@code {
+    private bool IsLoading;
+    private bool HasError;
+
+    private string AvailableBalance = "$120";
+    private string PendingEarnings = "$45";
+
+    private List<Payout> Payouts = new()
+    {
+        new Payout { Date = "Mar 20, 2026", Amount = "$95" },
+        new Payout { Date = "Mar 13, 2026", Amount = "$40" },
+        new Payout { Date = "Mar 6, 2026", Amount = "$170" }
+    };
+
+    private void SetNormalState()
+    {
+        IsLoading = false;
+        HasError = false;
+        Payouts = new List<Payout>
+        {
+            new Payout { Date = "Mar 20, 2026", Amount = "$95" },
+            new Payout { Date = "Mar 13, 2026", Amount = "$40" },
+            new Payout { Date = "Mar 6, 2026", Amount = "$170" }
+        };
+        AvailableBalance = "$120";
+        PendingEarnings = "$45";
+    }
+
+    private void SetEmptyState()
+    {
+        IsLoading = false;
+        HasError = false;
+        Payouts = new List<Payout>();
+        AvailableBalance = "$0";
+        PendingEarnings = "$0";
+    }
+
+    private void SetErrorState()
+    {
+        IsLoading = false;
+        HasError = true;
+    }
+
+    private async Task SetLoadingState()
+    {
+        IsLoading = true;
+        HasError = false;
+        await Task.Delay(1400);
+        SetNormalState();
+    }
+
+    private void RetryLoad()
+    {
+        SetNormalState();
+    }
+
+    private void GoProfile()
+    {
+        Nav.NavigateTo("/profile");
+    }
+
+    private void GoHome()
+    {
+        Nav.NavigateTo("/mainscreen");
+    }
+
+    private sealed class Payout
+    {
+        public string Date { get; set; } = "";
+        public string Amount { get; set; } = "";
+    }
+}

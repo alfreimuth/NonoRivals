@@ -1,5 +1,112 @@
-﻿<h3>WalletDisplay</h3>
+﻿@using Microsoft.AspNetCore.Components
+
+<div class="wallet-summary">
+    <section class="wallet-summary__panel" aria-label="Wallet summary">
+        <div class="wallet-summary__eyebrow">Wallet Summary</div>
+
+        <div class="wallet-summary__grid">
+            <div class="wallet-summary__item">
+                <div class="wallet-summary__label">Available Balance</div>
+                <div class="wallet-summary__value">@AvailableBalance</div>
+                <div class="wallet-summary__hint">Ready to withdraw or use</div>
+            </div>
+
+            <div class="wallet-summary__divider"></div>
+
+            <div class="wallet-summary__item">
+                <div class="wallet-summary__label">Pending Earnings</div>
+                <div class="wallet-summary__value">@PendingEarnings</div>
+                <div class="wallet-summary__hint">Not paid out yet</div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+    .wallet-summary {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        margin-bottom: 18px;
+    }
+
+    .wallet-summary__panel {
+        width: 100%;
+        max-width: 760px;
+        border: 2px solid currentColor;
+        border-radius: 22px;
+        padding: 18px 18px 20px 18px;
+        color: inherit;
+        background: transparent;
+    }
+
+    .wallet-summary__eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        opacity: 0.72;
+    }
+
+    .wallet-summary__grid {
+        display: grid;
+        grid-template-columns: 1fr 1px 1fr;
+        gap: 18px;
+        align-items: center;
+        margin-top: 14px;
+    }
+
+    .wallet-summary__item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 110px;
+        justify-content: center;
+    }
+
+    .wallet-summary__label {
+        font-size: 15px;
+        font-weight: 700;
+        opacity: 0.82;
+    }
+
+    .wallet-summary__value {
+        font-size: 40px;
+        line-height: 1;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+    }
+
+    .wallet-summary__hint {
+        font-size: 13px;
+        opacity: 0.68;
+    }
+
+    .wallet-summary__divider {
+        width: 1px;
+        height: 100%;
+        background: currentColor;
+        opacity: 0.22;
+        justify-self: center;
+    }
+
+    @@media (max-width: 640px) {
+        .wallet-summary__grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .wallet-summary__divider {
+            display: none;
+        }
+
+        .wallet-summary__value {
+            font-size: 32px;
+        }
+    }
+</style>
 
 @code {
-
+    [Parameter] public string AvailableBalance { get; set; } = "$0";
+    [Parameter] public string PendingEarnings { get; set; } = "$0";
 }
