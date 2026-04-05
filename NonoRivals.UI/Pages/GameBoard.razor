@@ -4,7 +4,9 @@
 @using NonoRivals.UI.Components.Game
 @using NonoRivals.UI.Components.Scoring
 @using NonoRivals.UI.Services
+@using System.Net.Http.Json
 @inject IPuzzleService PuzzleService
+@inject HttpClient Http
 @inject NavigationManager NavigationManager
 
 <div style="min-height: 100vh; display: flex; justify-content: flex-start; align-items: center; flex-direction: column; padding-top: 24px; gap: 16px;">
@@ -31,14 +33,22 @@
                       CurrentScore="@CurrentScore"
                       Mistakes="@mistakes" />
 
-        <PuzzleGrid @key="size"
-                    Rows="@size"
-                    Columns="@size"
-                    CellSizePx="@cellSizePx"
-                    Mode="@mode"
-                    SolutionFilled="@solutionFilled"
-                    OnGridInput="@HandleGridInput"
-                    OnMistake="@HandleMistake" />
+        <div style="display:flex; align-items:flex-start; gap:8px;">
+            <ClueDisplay Rows="@size"
+                         Columns="@size"
+                         CellSizePx="@cellSizePx"
+                         RowClues="@rowClues"
+                         ColumnClues="@columnClues" />
+
+            <PuzzleGrid @key="size"
+                        Rows="@size"
+                        Columns="@size"
+                        CellSizePx="@cellSizePx"
+                        Mode="@mode"
+                        SolutionFilled="@solutionFilled"
+                        OnGridInput="@HandleGridInput"
+                        OnMistake="@HandleMistake" />
+        </div>
 
         <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 8px;">
             <div style="display: flex; gap: 12px; align-items: center;">
@@ -71,7 +81,9 @@
 
     private int mistakes = 0;
     private HashSet<int> solutionFilled = new();
-    
+    private List<List<int>> rowClues = new();
+    private List<List<int>> columnClues = new();
+
     private PuzzleDto? currentPuzzle;
     private bool isLoading = false;
     private string? errorMessage;
@@ -138,13 +150,13 @@
             {
                 // Load specific puzzle by ID
                 currentPuzzle = await PuzzleService.GetPuzzleAsync(puzzleId);
-                ApplyApiPuzzle();
+                await ApplyApiPuzzleAsync();
             }
             else if (!string.IsNullOrEmpty(QueryDifficulty))
             {
                 // Load random puzzle by difficulty
                 currentPuzzle = await PuzzleService.GetRandomPuzzleAsync(QueryDifficulty);
-                ApplyApiPuzzle();
+                await ApplyApiPuzzleAsync();
             }
             else
             {
@@ -165,7 +177,7 @@
         }
     }
 
-    private void ApplyApiPuzzle()
+    private async Task ApplyApiPuzzleAsync()
     {
         if (currentPuzzle == null) return;
 
@@ -187,7 +199,176 @@
         mistakes = 0;
         mode = PuzzleGrid.InputMode.Fill;
         playerMoves.Clear();
+
+        await LoadCluesAsync();
         puzzleLoaded = true;
+    }
+
+    private async Task LoadCluesAsync()
+    {
+        var generated = GenerateCluesFromSolution(solutionFilled, size);
+        rowClues = generated.rows;
+        columnClues = generated.columns;
+
+        if (currentPuzzle?.GridId == null)
+        {
+            return;
+        }
+
+        try
+        {
+            var allClues = await Http.GetFromJsonAsync<List<ClueDto>>("api/clue");
+
+            if (allClues == null || allClues.Count == 0)
+            {
+                return;
+            }
+
+            var matchingGridClues = allClues
+                .Where(c => c.GridId == currentPuzzle.GridId.Value)
+                .ToList();
+
+            if (matchingGridClues.Count == 0)
+            {
+                return;
+            }
+
+            var grouped = matchingGridClues
+                .GroupBy(c => c.ClueType)
+                .Select(g => new
+                {
+                    ClueType = g.Key,
+                    Values = g.OrderBy(x => x.Index).Select(x => x.Values ?? new List<int> { 0 }).ToList()
+                })
+                .ToList();
+
+            if (grouped.Count < 2)
+            {
+                return;
+            }
+
+            for (int i = 0; i < grouped.Count; i++)
+            {
+                for (int j = 0; j < grouped.Count; j++)
+                {
+                    if (i == j) continue;
+
+                    var possibleRows = grouped[i].Values;
+                    var possibleColumns = grouped[j].Values;
+
+                    if (ClueSetsMatch(possibleRows, generated.rows) && ClueSetsMatch(possibleColumns, generated.columns))
+                    {
+                        rowClues = possibleRows;
+                        columnClues = possibleColumns;
+                        return;
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Keep generated clues as fallback.
+        }
+    }
+
+    private static bool ClueSetsMatch(List<List<int>> left, List<List<int>> right)
+    {
+        if (left.Count != right.Count)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < left.Count; i++)
+        {
+            if (left[i].Count != right[i].Count)
+            {
+                return false;
+            }
+
+            for (int j = 0; j < left[i].Count; j++)
+            {
+                if (left[i][j] != right[i][j])
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static (List<List<int>> rows, List<List<int>> columns) GenerateCluesFromSolution(HashSet<int> filled, int gridSize)
+    {
+        var rows = new List<List<int>>();
+        var columns = new List<List<int>>();
+
+        for (int r = 0; r < gridSize; r++)
+        {
+            var clues = new List<int>();
+            int count = 0;
+
+            for (int c = 0; c < gridSize; c++)
+            {
+                int index = r * gridSize + c;
+
+                if (filled.Contains(index))
+                {
+                    count++;
+                }
+                else if (count > 0)
+                {
+                    clues.Add(count);
+                    count = 0;
+                }
+            }
+
+            if (count > 0)
+            {
+                clues.Add(count);
+            }
+
+            if (clues.Count == 0)
+            {
+                clues.Add(0);
+            }
+
+            rows.Add(clues);
+        }
+
+        for (int c = 0; c < gridSize; c++)
+        {
+            var clues = new List<int>();
+            int count = 0;
+
+            for (int r = 0; r < gridSize; r++)
+            {
+                int index = r * gridSize + c;
+
+                if (filled.Contains(index))
+                {
+                    count++;
+                }
+                else if (count > 0)
+                {
+                    clues.Add(count);
+                    count = 0;
+                }
+            }
+
+            if (count > 0)
+            {
+                clues.Add(count);
+            }
+
+            if (clues.Count == 0)
+            {
+                clues.Add(0);
+            }
+
+            columns.Add(clues);
+        }
+
+        return (rows, columns);
     }
 
     private async Task CreateNewPuzzle(int gridSize)
@@ -198,7 +379,7 @@
         try
         {
             currentPuzzle = await PuzzleService.CreatePuzzleAsync(gridSize);
-            ApplyApiPuzzle();
+            await ApplyApiPuzzleAsync();
         }
         catch (Exception ex)
         {
@@ -217,6 +398,10 @@
         cellSizePx = ComputeCellSizePx(size);
 
         solutionFilled = GenerateCircleSolution(size);
+        var generated = GenerateCluesFromSolution(solutionFilled, size);
+        rowClues = generated.rows;
+        columnClues = generated.columns;
+
         mistakes = 0;
         mode = PuzzleGrid.InputMode.Fill;
     }
@@ -314,5 +499,14 @@
         }
 
         return set;
+    }
+
+    private sealed class ClueDto
+    {
+        public Guid Id { get; set; }
+        public Guid GridId { get; set; }
+        public int Index { get; set; }
+        public int ClueType { get; set; }
+        public List<int> Values { get; set; } = new();
     }
 }
