@@ -12,6 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NonoRivals.BL.Models\NonoRivals.BL.Models.csproj" />
     <ProjectReference Include="..\NonoRivals.BL\NonoRivals.BL.csproj" />
   </ItemGroup>

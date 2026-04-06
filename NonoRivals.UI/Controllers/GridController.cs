@@ -1,4 +1,5 @@
 ﻿using Castle.Core.Resource;
+using NonoRivals.BL.Models.Puzzles;
 using Microsoft.AspNetCore.Mvc;
 
 namespace NonoRivals.UI.Controllers
