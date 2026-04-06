@@ -1,5 +1,75 @@
-﻿<h3>ClueDisplay</h3>
+﻿@using Microsoft.AspNetCore.Components
+
+<div style="display:flex; flex-direction:row; align-items:flex-start; gap:8px;">
+    <div style="display:flex; flex-direction:column; gap:2px; margin-top:@TopClueHeightPx px;">
+        @for (int r = 0; r < Rows; r++)
+        {
+            <div style="display:flex; justify-content:flex-end; align-items:center; gap:4px; height:@(CellSizePx)px; min-width:60px;">
+                @foreach (var clue in SafeRowClues[r])
+                {
+                    <span style="font-size:12px; font-weight:700;">@clue</span>
+                }
+            </div>
+        }
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:2px;">
+        @for (int i = 0; i < MaxColumnClueHeight; i++)
+        {
+            <div style="display:flex; gap:2px; height:@(CellSizePx)px;">
+                @for (int c = 0; c < Columns; c++)
+                {
+                    <div style="width:@(CellSizePx)px; display:flex; align-items:center; justify-content:center;">
+                        @{
+                            var clues = SafeColumnClues[c];
+                            int index = clues.Count - MaxColumnClueHeight + i;
+                            if (index >= 0)
+                            {
+                                <span style="font-size:12px; font-weight:700;">@clues[index]</span>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
 
 @code {
+    [Parameter] public int Rows { get; set; }
+    [Parameter] public int Columns { get; set; }
+    [Parameter] public int CellSizePx { get; set; }
+    [Parameter] public List<List<int>> RowClues { get; set; } = new();
+    [Parameter] public List<List<int>> ColumnClues { get; set; } = new();
 
+    private List<List<int>> SafeRowClues = new();
+    private List<List<int>> SafeColumnClues = new();
+
+    private int MaxColumnClueHeight => SafeColumnClues.Count == 0 ? 0 : SafeColumnClues.Max(c => c.Count);
+    private int TopClueHeightPx => MaxColumnClueHeight * CellSizePx;
+
+    protected override void OnParametersSet()
+    {
+        SafeRowClues = NormalizeLength(RowClues, Rows);
+        SafeColumnClues = NormalizeLength(ColumnClues, Columns);
+    }
+
+    private static List<List<int>> NormalizeLength(List<List<int>> source, int expectedCount)
+    {
+        var normalized = new List<List<int>>();
+
+        for (int i = 0; i < expectedCount; i++)
+        {
+            if (i < source.Count && source[i] != null && source[i].Count > 0)
+            {
+                normalized.Add(source[i]);
+            }
+            else
+            {
+                normalized.Add(new List<int> { 0 });
+            }
+        }
+
+        return normalized;
+    }
 }

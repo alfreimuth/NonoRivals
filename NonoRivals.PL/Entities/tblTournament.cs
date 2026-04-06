@@ -20,6 +20,6 @@ namespace NonoRivals.PL.Entities
         public virtual tblAgeZipBracket AgeZipBracket { get; set; }
         public virtual ICollection<tblPlayer> Players { get; set; }
         public virtual ICollection<tblPrizeSplit> PrizeSplits { get; set; }
-        public tblTournamentStatus Status { get; set; } 
+        public virtual tblTournamentStatus Status { get; set; } 
     }
 }
