@@ -4,32 +4,16 @@
 <div class="page page--center">
     <section class="card card--auth" aria-label="Welcome back">
         <header class="auth__header">
-            <h1 class="auth__title">Welcome Back To NonoRivals!</h1>
-            <p class="auth__subtitle">
-                Please Enter Your Username and Password<br />
-                to Put Your Rivals in Their Place!
-            </p>
+            <h1 class="auth__title">NonoRivals!</h1>            
         </header>
 
         <div class="auth__form">
-            <label class="field">
-                <span class="field__label">Username</span>
-                <input class="input"
-                       autocomplete="username"
-                       @bind="username" />
-            </label>
-
-            <label class="field">
-                <span class="field__label">Password</span>
-                <input class="input"
-                       type="password"
-                       autocomplete="current-password"
-                       @bind="password" />
-            </label>
-
+            
+            
             <div class="auth__actions">
+                <img src="images/logo.png" alt="NonoRivals Logo" class="auth__logo" style="max-height: 35vh"/>
                 <button type="button" class="btn btn--primary" @onclick="Go">
-                    Let's Go!
+                    Login
                 </button>
 
                 <button type="button" class="btn btn--ghost" @onclick="ToSignUp">
@@ -41,12 +25,10 @@
 </div>
 
 @code {
-    private string username = "";
-    private string password = "";
 
     private void Go()
     {
-        Nav.NavigateTo("/mainscreen");
+        Nav.NavigateTo("/login");
     }
 
     private void ToSignUp()
