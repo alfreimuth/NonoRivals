@@ -1,4 +1,7 @@
-﻿using NonoRivals.BL.Models.Players;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using NonoRivals.BL;
+using NonoRivals.BL.Models.Players;
 
 namespace NonoRivals.API.Controllers
 {
