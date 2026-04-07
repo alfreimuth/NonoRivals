@@ -1,53 +1,22 @@
 ﻿@page "/"
 @inject NavigationManager Nav
-@inject NonoRivals.UI.Services.IPlayerService PlayerService
-@inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 
 <div class="page page--center">
     <section class="card card--auth" aria-label="Welcome back">
         <header class="auth__header">
-            <h1 class="auth__title">Welcome Back To NonoRivals!</h1>
-            <p class="auth__subtitle">
-                Please Enter Your Username and Password<br />
-                to Put Your Rivals in Their Place!
-            </p>
+            <h1 class="auth__title">NonoRivals!</h1>            
         </header>
 
         <div class="auth__form">
-            <label class="field">
-                <span class="field__label">Username</span>
-                <input class="input"
-                       autocomplete="username"
-                       @bind="username" />
-            </label>
-
-            <label class="field">
-                <span class="field__label">Password</span>
-                <input class="input"
-                       type="password"
-                       autocomplete="current-password"
-                       @bind="password" />
-            </label>
-
-            @if (!string.IsNullOrWhiteSpace(errorMessage))
-            {
-                <div style="color:red; margin-top:12px;">
-                    @errorMessage
-                </div>
-            }
-
+            
+            
             <div class="auth__actions">
-                <button type="button"
-                        class="btn btn--primary"
-                        @onclick="Go"
-                        disabled="@isSubmitting">
-                    @(isSubmitting ? "Logging in..." : "Let's Go!")
+                <img src="images/logo.png" alt="NonoRivals Logo" class="auth__logo" style="max-height: 35vh"/>
+                <button type="button" class="btn btn--primary" @onclick="Go">
+                    Login
                 </button>
 
-                <button type="button"
-                        class="btn btn--ghost"
-                        @onclick="ToSignUp"
-                        disabled="@isSubmitting">
+                <button type="button" class="btn btn--ghost" @onclick="ToSignUp">
                     Sign Up
                 </button>
             </div>
@@ -56,45 +25,10 @@
 </div>
 
 @code {
-    private string username = "";
-    private string password = "";
-    private string errorMessage = "";
-    private bool isSubmitting = false;
 
-    private async Task Go()
+    private void Go()
     {
-        errorMessage = "";
-
-        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
-        {
-            errorMessage = "Username and password are required.";
-            return;
-        }
-
-        try
-        {
-            isSubmitting = true;
-
-            var result = await PlayerService.AuthenticateAsync(username, password);
-
-            PlayerService.SetBearerToken(result.Token);
-
-            CurrentPlayerService.SetPlayer(new NonoRivals.BL.Models.Players.Player
-            {
-                Id = result.Id,
-                Username = result.Username
-            });
-
-            Nav.NavigateTo("/mainscreen");
-        }
-        catch (Exception ex)
-        {
-            errorMessage = ex.Message;
-        }
-        finally
-        {
-            isSubmitting = false;
-        }
+        Nav.NavigateTo("/login");
     }
 
     private void ToSignUp()
