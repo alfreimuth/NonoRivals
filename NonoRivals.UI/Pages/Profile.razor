@@ -1,5 +1,6 @@
 ﻿@page "/profile"
 @inject NavigationManager Nav
+@inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 @inject NonoRivals.UI.Services.ThemeService ThemeService
 
 <div class="page page--center">
@@ -144,8 +145,7 @@
 </style>
 
 @code {
-    private string PlayerName = "Player Name";
-
+    private string PlayerName = "Player";
     private const string Light = "light";
     private const string Dark = "dark";
     private const string Classic = "classic";
@@ -156,6 +156,14 @@
 
     protected override Task OnInitializedAsync()
     {
+        if (CurrentPlayerService.CurrentPlayer is null)
+        {
+            Nav.NavigateTo("/");
+            return Task.CompletedTask;
+        }
+
+        PlayerName = CurrentPlayerService.CurrentPlayer.Username;
+
         try
         {
             if (!string.IsNullOrWhiteSpace(ThemeService.CurrentTheme))

@@ -1,5 +1,7 @@
 ﻿@page "/"
 @inject NavigationManager Nav
+@inject NonoRivals.UI.Services.IPlayerService PlayerService
+@inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 
 <div class="page page--center">
     <section class="card card--auth" aria-label="Welcome back">
@@ -27,12 +29,25 @@
                        @bind="password" />
             </label>
 
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div style="color:red; margin-top:12px;">
+                    @errorMessage
+                </div>
+            }
+
             <div class="auth__actions">
-                <button type="button" class="btn btn--primary" @onclick="Go">
-                    Let's Go!
+                <button type="button"
+                        class="btn btn--primary"
+                        @onclick="Go"
+                        disabled="@isSubmitting">
+                    @(isSubmitting ? "Logging in..." : "Let's Go!")
                 </button>
 
-                <button type="button" class="btn btn--ghost" @onclick="ToSignUp">
+                <button type="button"
+                        class="btn btn--ghost"
+                        @onclick="ToSignUp"
+                        disabled="@isSubmitting">
                     Sign Up
                 </button>
             </div>
@@ -43,10 +58,43 @@
 @code {
     private string username = "";
     private string password = "";
+    private string errorMessage = "";
+    private bool isSubmitting = false;
 
-    private void Go()
+    private async Task Go()
     {
-        Nav.NavigateTo("/mainscreen");
+        errorMessage = "";
+
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+        {
+            errorMessage = "Username and password are required.";
+            return;
+        }
+
+        try
+        {
+            isSubmitting = true;
+
+            var result = await PlayerService.AuthenticateAsync(username, password);
+
+            PlayerService.SetBearerToken(result.Token);
+
+            CurrentPlayerService.SetPlayer(new NonoRivals.BL.Models.Players.Player
+            {
+                Id = result.Id,
+                Username = result.Username
+            });
+
+            Nav.NavigateTo("/mainscreen");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
     }
 
     private void ToSignUp()

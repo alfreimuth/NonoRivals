@@ -17,8 +17,10 @@ builder.Services.AddScoped<UIStateService>();
 // HTTP Client for API calls
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://localhost:7065/") });
 
-// Puzzle Service
+// Services
 builder.Services.AddScoped<IPuzzleService, PuzzleService>();
+builder.Services.AddScoped<IPlayerService, PlayerService>();
+builder.Services.AddScoped<CurrentPlayerService>();
 
 var app = builder.Build();
 

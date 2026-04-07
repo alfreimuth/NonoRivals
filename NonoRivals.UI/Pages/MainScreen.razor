@@ -3,6 +3,7 @@
 @using NonoRivals.UI.Components.Player
 @using NonoRivals.UI.Components.Shared
 @inject NavigationManager Nav
+@inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 @inject NonoRivals.UI.Services.UIStateService UIStateService
 @implements IDisposable
 
@@ -20,7 +21,7 @@
     <section class="card card--main" aria-label="Main screen">
         <div class="main__top">
             <div class="main__player">
-                <PlayerInfoCard PlayerName=""
+                <PlayerInfoCard PlayerName="@PlayerName"
                                 Rank="@Rank"
                                 LeagueName="@CurrentLeagueName" />
 
@@ -164,7 +165,7 @@
 </Modal>
 
 @code {
-    private string PlayerName = "Ethan";
+    private string PlayerName = "";
     private int Rank = 2;
     private string CurrentLeagueName = "Diamond League";
 
@@ -216,6 +217,15 @@
     {
         UIStateService.OnChange += HandleStateChanged;
         Leaderboard = DefaultLeaderboard.ToList();
+
+        if (CurrentPlayerService.CurrentPlayer is null)
+        {
+            Nav.NavigateTo("/");
+            return;
+        }
+
+        PlayerName = CurrentPlayerService.CurrentPlayer.Username;
+
         UpdateSuspensionModalState();
         StartSuspensionTimer();
     }
