@@ -9,6 +9,7 @@ namespace NonoRivals.API.Controllers
 
     [Route("api/[controller]")]
     [ApiController]
+    //Test thing.
     public class PlayerController : GenericController<Player, PlayerManager, NonoRivalsEntities>
     {
        private IUserService _userService;
