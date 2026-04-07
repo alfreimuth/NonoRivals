@@ -10,7 +10,7 @@ namespace NonoRivals.PL.Entities
     {
         public Guid Id { get; set; }
         public string Username { get; set; }
-        public string Email { get; set; }
+        public string? Email { get; set; }
         public int Zip { get; set; }
         public DateOnly BirthDate { get; set; }
         public string password { get; set; }
@@ -34,8 +34,8 @@ namespace NonoRivals.PL.Entities
         public int ThemeId { get; set; }
         public Guid? TournamentId { get; set; }
         public Guid? LeaderboardId { get; set; }
-        public Guid AgeBracketId { get; set; }
-        public Guid ZipBracketId { get; set; }
+        public Guid? AgeBracketId { get; set; }
+        public Guid? ZipBracketId { get; set; }
         public Guid? AgeZipBracketId { get; set; }
         public virtual tblAgeBracket AgeBracket { get; set; }
         public virtual tblZipBracket ZipBracket { get; set; }

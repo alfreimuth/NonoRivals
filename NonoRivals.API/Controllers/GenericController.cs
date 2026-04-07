@@ -57,7 +57,8 @@ namespace NonoRivals.API.Controllers
             catch (Exception ex)
             {
 
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+                var message = ex.InnerException?.Message ?? ex.Message;
+                return StatusCode(StatusCodes.Status500InternalServerError, message);
             }
         }
 

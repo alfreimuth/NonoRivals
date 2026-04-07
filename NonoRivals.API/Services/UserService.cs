@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using NonoRivals.API.Models;
 using NonoRivals.API.Helpers;
-using NonoRivals.BL.Models.Players;
+using NonoRivals.API.Models;
 using NonoRivals.BL.Managers;
+using NonoRivals.BL.Models.Players;
+using NuGet.Common;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -38,19 +39,34 @@ namespace NonoRivals.API.Services
 
         public AuthenticateResponse? Authenticate(AuthenticateRequest model)
         {
-            var user = new PlayerManager(dbOptions)
-                            .LoadAsync()
-                            .Result
-                            .SingleOrDefault(x => x.Username == model.PlayerId
-                                            && x.password == PlayerManager.GetHash(model.Password));
+            using var context = new NonoRivalsEntities(dbOptions);
 
-            // return null if user not found
-            if (user == null) return null;
+            var dbPlayer = context.tblPlayers
+                .FirstOrDefault(p => p.Username == model.Username);
 
-            // authentication successful so generate jwt token
-            var token = generateJwtToken(user);
+            if (dbPlayer == null)
+                return null;
 
-            return new AuthenticateResponse(user, token);
+            if (dbPlayer.password != model.Password)
+                return null;
+
+            var player = new Player
+            {
+                Id = dbPlayer.Id,
+                Username = dbPlayer.Username,
+                Email = dbPlayer.Email,
+                Zip = dbPlayer.Zip,
+                BirthDate = dbPlayer.BirthDate,
+                password = dbPlayer.password,
+                AgeBracketId = dbPlayer.AgeBracketId,
+                ZipBracketId = dbPlayer.ZipBracketId,
+                CurrentTournamentScore = dbPlayer.CurrentTournamentScore,
+                ThemeId = dbPlayer.ThemeId
+            };
+
+            var token = generateJwtToken(player);
+
+            return new AuthenticateResponse(player, token);
         }
 
         public async Task<IEnumerable<Player>> GetAll()

@@ -34,10 +34,11 @@ namespace NonoRivals.API.Controllers
 
             if (response == null)
             {
-                logger.LogWarning("Authentication unsuccessful for {PlayerId}", model.PlayerId);
+                logger.LogWarning("Authentication unsuccessful for {Username}", model.Username);
                 return BadRequest(new { message = "Username or password is incorrect" });
             }
-            logger.LogWarning("Authentication successful for {PlayerId}", model.PlayerId);
+
+            logger.LogInformation("Authentication successful for {Username}", model.Username);
             return Ok(response);
         }
 
