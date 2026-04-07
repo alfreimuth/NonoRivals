@@ -1,4 +1,10 @@
-﻿namespace NonoRivals.BL
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Logging;
+using NonoRivals.BL.Models.Tournaments;
+using NonoRivals.PL.Entities;
+
+namespace NonoRivals.BL
 {
     public class PrizeSplitManager : GenericManager<tblPrizeSplit>
     {
@@ -18,7 +24,36 @@
 
                 return splits;
             }
-            catch (Exception)
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<int> ReplaceTournamentSplitsAsync(
+            NonoRivalsEntities dc,
+            Guid tournamentId,
+            List<PrizeSplit> splits)
+        {
+            try
+            {
+                var existing = dc.Set<tblPrizeSplit>()
+                                 .Where(p => p.TournamentId == tournamentId)
+                                 .ToList();
+
+                dc.Set<tblPrizeSplit>().RemoveRange(existing);
+
+                foreach (var s in splits)
+                {
+                    tblPrizeSplit row = Map<PrizeSplit, tblPrizeSplit>(s);
+                    row.Id = Guid.NewGuid();
+                    row.TournamentId = tournamentId;
+                    dc.Set<tblPrizeSplit>().Add(row);
+                }
+
+                return await dc.SaveChangesAsync();
+            }
+            catch
             {
                 throw;
             }
@@ -28,32 +63,22 @@
         {
             try
             {
-                int results = 0;
+                using NonoRivalsEntities dc = new NonoRivalsEntities(options);
+                IDbContextTransaction? transaction = null;
 
-                using (NonoRivalsEntities dc = new NonoRivalsEntities(options))
-                {
-                    IDbContextTransaction? transaction = null;
-                    if (rollback) transaction = dc.Database.BeginTransaction();
+                if (rollback)
+                    transaction = await dc.Database.BeginTransactionAsync();
 
-                    var existing = dc.Set<tblPrizeSplit>().Where(p => p.TournamentId == tournamentId).ToList();
-                    dc.Set<tblPrizeSplit>().RemoveRange(existing);
+                int results = await ReplaceTournamentSplitsAsync(dc, tournamentId, splits);
 
-                    foreach (var s in splits)
-                    {
-                        tblPrizeSplit row = Map<PrizeSplit, tblPrizeSplit>(s);
-                        row.Id = Guid.NewGuid();
-                        row.TournamentId = tournamentId;
-                        dc.Set<tblPrizeSplit>().Add(row);
-                    }
-
-                    results = dc.SaveChanges();
-
-                    if (rollback) transaction?.Rollback();
-                }
+                if (rollback)
+                    await transaction!.RollbackAsync();
+                else if (transaction != null)
+                    await transaction.CommitAsync();
 
                 return results;
             }
-            catch (Exception)
+            catch
             {
                 throw;
             }

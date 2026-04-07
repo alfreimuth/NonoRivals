@@ -26,12 +26,21 @@
         {
             try
             {
+                tblLeaderboard current = await base.LoadByIdAsync(leaderboard.Id);
+
                 tblLeaderboard row = Map<Leaderboard, tblLeaderboard>(leaderboard);
 
-                return await base.UpdateAsync(
-                    row,
-                    e => e.PlayerId == leaderboard.PlayerId && e.TournamentId == leaderboard.TournamentId && e.Id != leaderboard.Id,
-                    rollback);
+                Expression<Func<tblLeaderboard, bool>>? expression = null;
+
+                if (current.PlayerId != leaderboard.PlayerId || current.TournamentId != leaderboard.TournamentId)
+                {
+                    expression = e =>
+                        e.PlayerId == leaderboard.PlayerId &&
+                        e.TournamentId == leaderboard.TournamentId &&
+                        e.Id != leaderboard.Id;
+                }
+
+                return await base.UpdateAsync(row, expression, rollback);
             }
             catch (Exception)
             {

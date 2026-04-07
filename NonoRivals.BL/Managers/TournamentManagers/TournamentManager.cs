@@ -1,5 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
+using NonoRivals.BL.Models.Brackets;
+using NonoRivals.BL.Models.Tournaments;
+using NonoRivals.PL.Entities;
+using System.Linq.Expressions;
+
 namespace NonoRivals.BL
 {
     public class TournamentManager : GenericManager<tblTournament>
@@ -16,42 +22,77 @@ namespace NonoRivals.BL
 
         public async Task<Guid> InsertAsync(Tournament tournament, bool rollback = false)
         {
+            IDbContextTransaction? transaction = null;
+
             try
             {
+                using NonoRivalsEntities dc = new NonoRivalsEntities(options);
+
+                if (rollback)
+                    transaction = await dc.Database.BeginTransactionAsync();
+
                 tblTournament row = Map<Tournament, tblTournament>(tournament);
+
+                if (row.Id == Guid.Empty)
+                    row.Id = Guid.NewGuid();
 
                 row.TournamentStatusId = await _statusManager.GetStatusIdAsync(tournament.Status);
 
-                Guid id = await base.InsertAsync(row, null, rollback);
+                dc.Set<tblTournament>().Add(row);
+                await dc.SaveChangesAsync();
 
                 if (tournament.Prizes != null && tournament.Prizes.Count > 0)
-                    await _prizeSplitManager.ReplaceTournamentSplitsAsync(id, tournament.Prizes, rollback);
+                    await _prizeSplitManager.ReplaceTournamentSplitsAsync(dc, row.Id, tournament.Prizes);
 
-                return id;
+                if (rollback)
+                    await transaction!.RollbackAsync();
+                else if (transaction != null)
+                    await transaction.CommitAsync();
+
+                return row.Id;
             }
-            catch (Exception)
+            catch
             {
+                if (transaction != null)
+                    await transaction.RollbackAsync();
+
                 throw;
             }
         }
 
         public async Task<int> UpdateAsync(Tournament tournament, bool rollback = false)
         {
+            IDbContextTransaction? transaction = null;
+
             try
             {
+                using NonoRivalsEntities dc = new NonoRivalsEntities(options);
+
+                if (rollback)
+                    transaction = await dc.Database.BeginTransactionAsync();
+
                 tblTournament row = Map<Tournament, tblTournament>(tournament);
 
                 row.TournamentStatusId = await _statusManager.GetStatusIdAsync(tournament.Status);
 
-                int results = await base.UpdateAsync(row, null, rollback);
+                dc.Set<tblTournament>().Update(row);
+                int results = await dc.SaveChangesAsync();
 
-                if (tournament.Prizes != null)
-                    await _prizeSplitManager.ReplaceTournamentSplitsAsync(tournament.Id, tournament.Prizes, rollback);
+                if (tournament.Prizes != null && tournament.Prizes.Count > 0)
+                    results += await _prizeSplitManager.ReplaceTournamentSplitsAsync(dc, tournament.Id, tournament.Prizes);
+
+                if (rollback)
+                    await transaction!.RollbackAsync();
+                else if (transaction != null)
+                    await transaction.CommitAsync();
 
                 return results;
             }
-            catch (Exception)
+            catch
             {
+                if (transaction != null)
+                    await transaction.RollbackAsync();
+
                 throw;
             }
         }
@@ -79,9 +120,7 @@ namespace NonoRivals.BL
                     Tournament model = Map<tblTournament, Tournament>(t);
 
                     model.Status = _statusManager.ParseStatus(t.Status);
-
                     model.PlayerIds = t.Players?.Select(p => p.Id).ToList() ?? new List<Guid>();
-
                     model.Prizes = await _prizeSplitManager.LoadByTournamentIdAsync(t.Id);
 
                     rows.Add(model);
@@ -89,7 +128,7 @@ namespace NonoRivals.BL
 
                 return rows;
             }
-            catch (Exception)
+            catch
             {
                 throw;
             }
@@ -118,7 +157,7 @@ namespace NonoRivals.BL
 
                 return model;
             }
-            catch (Exception)
+            catch
             {
                 throw;
             }
