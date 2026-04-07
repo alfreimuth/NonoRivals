@@ -53,6 +53,9 @@ body {
     --btn-hover-bg: rgba(0, 0, 0, 0.06);
     --btn-press-bg: rgba(0, 0, 0, 0.10);
 }
+img{
+    max-width: 25vw;
+}
 
 body {
     font-family: var(--font-body);
