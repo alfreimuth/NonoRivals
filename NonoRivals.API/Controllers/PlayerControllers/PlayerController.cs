@@ -33,14 +33,13 @@ namespace NonoRivals.API.Controllers
 
             if (response == null)
             {
-                logger.LogWarning("Authentication unsuccessful for {UserId}", model.PlayerId);
+                logger.LogWarning("Authentication unsuccessful for {PlayerId}", model.PlayerId);
                 return BadRequest(new { message = "Username or password is incorrect" });
             }
-            logger.LogWarning("Authentication successful for {UserId}", model.PlayerId);
+            logger.LogWarning("Authentication successful for {PlayerId}", model.PlayerId);
             return Ok(response);
         }
 
-        [Microsoft.AspNetCore.Authorization.Authorize]
         [HttpGet("GetAll")]
         public IActionResult GetAll()
         {

@@ -45,8 +45,7 @@ namespace NonoRivals.UI
                     loggedInUser = new Player
                     {
                         Id = Guid.Parse(values["id"]),
-                        Username = values["Username"],
-                        PlayerId = values["PlayerId"],
+                        Username = values["Username"]
                     };
 
                 }

@@ -88,7 +88,7 @@ namespace NonoRivals.BL
         {
             try
             {
-                if (!string.IsNullOrEmpty(user.PlayerId))
+                if (!string.IsNullOrEmpty(user.Username))
                 {
                     if (!string.IsNullOrEmpty(user.password))
                     {

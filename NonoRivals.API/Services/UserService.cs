@@ -41,7 +41,7 @@ namespace NonoRivals.API.Services
             var user = new PlayerManager(dbOptions)
                             .LoadAsync()
                             .Result
-                            .SingleOrDefault(x => x.PlayerId == model.PlayerId
+                            .SingleOrDefault(x => x.Username == model.PlayerId
                                             && x.password == PlayerManager.GetHash(model.Password));
 
             // return null if user not found

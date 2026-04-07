@@ -11,8 +11,7 @@
         public AuthenticateResponse(NonoRivals.BL.Models.Players.Player user, string token)
         {
             Id = user.Id;
-            UserName = user.Username;
-            PlayerId = user.Id.ToString();
+            PlayerId = user.Username;
             Token = token;
         }
     }

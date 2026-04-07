@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using NonoRivals.PL.Data;
+using NonoRivals.API.Services;
+using NonoRivals.API.Helpers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +16,12 @@ builder.Services.AddSwaggerGen();
 var connectionString = builder.Configuration.GetConnectionString("NonoRivalsConnection");
 builder.Services.AddDbContext<NonoRivalsEntities>(options =>
     options.UseSqlServer(connectionString));
+
+// Add AppSettings configuration
+builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSettings"));
+
+// Add application services
+builder.Services.AddScoped<IUserService, UserService>();
 
 // Add CORS to allow UI to call this API
 builder.Services.AddCors(options =>
