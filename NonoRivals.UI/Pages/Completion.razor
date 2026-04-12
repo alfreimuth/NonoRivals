@@ -1,5 +1,326 @@
-﻿<h3>Finished!</h3>
+﻿@page "/completion"
+@using Microsoft.AspNetCore.Components
+@inject NavigationManager NavigationManager
+
+<div class="completion-page">
+    <div class="completion-shell">
+        <div class="completion-card">
+            <div class="completion-badge">Puzzle Complete</div>
+
+            <h1 class="completion-title">Finished!</h1>
+
+            <div class="completion-score">
+                You Just Claimed <span>@Score Points</span>!
+            </div>
+
+            <p class="completion-subtitle">Play Again or Check Your Rank?</p>
+
+            <div class="completion-actions">
+                <button type="button" class="completion-action-card" @onclick="HandlePlayAgain">
+                    <div class="completion-icon-grid" aria-hidden="true">
+                        @for (int i = 0; i < 16; i++)
+                        {
+                            <span></span>
+                        }
+                    </div>
+
+                    <div class="completion-action-title">@Size x @Size</div>
+                    <div class="completion-action-text">@BasePoints Points</div>
+                    <div class="completion-action-hint">Play Again</div>
+                </button>
+
+                <button type="button" class="completion-action-card" @onclick="HandleGoHome">
+                    <div class="completion-icon-home" aria-hidden="true">
+                        <div class="completion-icon-home-roof"></div>
+                        <div class="completion-icon-home-body">
+                            <div class="completion-icon-home-door"></div>
+                        </div>
+                    </div>
+
+                    <div class="completion-action-title">Home</div>
+                    <div class="completion-action-text">Choose a new size</div>
+                    <div class="completion-action-hint">Check Your Rank</div>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .completion-page {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 24px;
+        color: var(--ui-text);
+    }
+
+    .completion-shell {
+        width: 100%;
+        max-width: 760px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .completion-card {
+        width: 100%;
+        max-width: 560px;
+        padding: 28px 24px 24px 24px;
+        border-radius: 24px;
+        color: var(--ui-text);
+        background: var(--card-bg, var(--ui-bg));
+        border: 2px solid var(--card-border);
+        box-shadow: var(--card-shadow);
+        text-align: center;
+    }
+
+    .completion-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 2px solid var(--btn-border);
+        background: var(--btn-bg);
+        color: var(--btn-text);
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        margin-bottom: 14px;
+    }
+
+    .completion-title {
+        margin: 0;
+        font-family: var(--font-ui);
+        font-size: clamp(2.8rem, 6vw, 4.8rem);
+        line-height: 1;
+        font-weight: 700;
+    }
+
+    .completion-score {
+        margin-top: 18px;
+        font-family: var(--font-ui);
+        font-size: clamp(1.5rem, 3vw, 2.35rem);
+        font-weight: 700;
+        line-height: 1.15;
+    }
+
+        .completion-score span {
+            color: var(--cell-active);
+        }
+
+    .completion-subtitle {
+        margin: 18px 0 0 0;
+        font-family: var(--font-ui);
+        font-size: 1.15rem;
+        opacity: 0.92;
+    }
+
+    .completion-actions {
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .completion-action-card {
+        appearance: none;
+        border: 2px solid var(--btn-border);
+        background: var(--btn-bg);
+        color: var(--btn-text);
+        border-radius: 26px;
+        min-height: 250px;
+        padding: 20px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: var(--card-shadow);
+    }
+
+        .completion-action-card:hover {
+            transform: translateY(-2px);
+            background: var(--btn-hover-bg);
+        }
+
+        .completion-action-card:active {
+            transform: translateY(0);
+            background: var(--btn-press-bg);
+        }
+
+        .completion-action-card:focus-visible {
+            outline: 3px solid var(--input-focus);
+            outline-offset: 3px;
+        }
+
+    .completion-action-card--home {
+        background: var(--card-bg, var(--ui-bg));
+        color: var(--ui-text);
+        border-color: var(--card-border);
+    }
+
+        .completion-action-card--home:hover {
+            background: var(--btn-hover-bg);
+            color: var(--btn-text);
+            border-color: var(--btn-border);
+        }
+
+        .completion-action-card--home:active {
+            background: var(--btn-press-bg);
+            color: var(--btn-text);
+            border-color: var(--btn-border);
+        }
+
+    .completion-action-title {
+        font-family: var(--font-ui);
+        font-size: 1.9rem;
+        font-weight: 700;
+        line-height: 1.05;
+        text-align: center;
+    }
+
+    .completion-action-text {
+        font-family: var(--font-ui);
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.15;
+        text-align: center;
+    }
+
+    .completion-action-hint {
+        margin-top: 4px;
+        font-family: var(--font-ui);
+        font-size: 0.95rem;
+        opacity: 0.85;
+        text-align: center;
+    }
+
+    .completion-icon-grid {
+        width: 88px;
+        height: 88px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        padding: 4px;
+        border-radius: 14px;
+        border: 2px solid currentColor;
+        background: transparent;
+        margin-bottom: 6px;
+        box-sizing: border-box;
+    }
+
+        .completion-icon-grid span {
+            display: block;
+            border-radius: 4px;
+            border: 1px solid currentColor;
+            box-sizing: border-box;
+        }
+
+    .completion-icon-home {
+        width: 90px;
+        height: 82px;
+        position: relative;
+        margin-bottom: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .completion-icon-home-roof {
+        width: 0;
+        height: 0;
+        border-left: 34px solid transparent;
+        border-right: 34px solid transparent;
+        border-bottom: 30px solid currentColor;
+        margin-bottom: -1px;
+    }
+
+    .completion-icon-home-body {
+        width: 60px;
+        height: 42px;
+        border: 2px solid currentColor;
+        border-radius: 6px;
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 2px;
+        box-sizing: border-box;
+        background: transparent;
+    }
+
+    .completion-icon-home-door {
+        width: 16px;
+        height: 22px;
+        border: 2px solid currentColor;
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+        box-sizing: border-box;
+    }
+
+    @@media (max-width: 640px) {
+        .completion-card {
+            max-width: 420px;
+            padding: 22px 18px 18px 18px;
+            border-radius: 20px;
+        }
+
+        .completion-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .completion-action-card {
+            min-height: 190px;
+        }
+    }
+</style>
 
 @code {
+    [SupplyParameterFromQuery(Name = "size")]
+    public int? QuerySize { get; set; }
 
+    [SupplyParameterFromQuery(Name = "score")]
+    public int? QueryScore { get; set; }
+
+    private int Size => NormalizeSize(QuerySize);
+    private int Score => QueryScore.GetValueOrDefault();
+
+    private int BasePoints => Size switch
+    {
+        10 => 10,
+        15 => 60,
+        20 => 180,
+        30 => 450,
+        _ => 10
+    };
+
+    private void HandlePlayAgain()
+    {
+        NavigationManager.NavigateTo($"/gameboard?apiSize={Size}");
+    }
+
+    private void HandleGoHome()
+    {
+        NavigationManager.NavigateTo("/mainscreen");
+    }
+
+    private static int NormalizeSize(int? raw)
+    {
+        int v = raw ?? 10;
+
+        return v switch
+        {
+            10 => 10,
+            15 => 15,
+            20 => 20,
+            30 => 30,
+            _ => 10
+        };
+    }
 }

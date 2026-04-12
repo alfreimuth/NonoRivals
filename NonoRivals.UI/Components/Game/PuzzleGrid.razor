@@ -36,11 +36,10 @@
     [Parameter] public InputMode Mode { get; set; } = InputMode.Fill;
 
     [Parameter] public EventCallback<(int row, int col, InputMode mode)> OnGridInput { get; set; }
+    [Parameter] public EventCallback OnMistake { get; set; }
+    [Parameter] public EventCallback OnPuzzleCompleted { get; set; }
 
     [Parameter] public HashSet<int> SolutionFilled { get; set; } = new();
-
-    // Notify GameBoard when a mistake happens
-    [Parameter] public EventCallback OnMistake { get; set; }
 
     public enum InputMode { Fill, MarkX }
     public enum CellState { Empty, Filled, MarkX }
@@ -55,6 +54,7 @@
     private readonly Dictionary<(int row, int col), bool> _errorFlash = new();
 
     private bool isPointerDown = false;
+    private bool completionRaised = false;
 
     private int activeRow = 0;
     private int activeCol = 0;
@@ -63,6 +63,9 @@
     private bool dragAxisLocked = false;
     private bool dragIsVertical = true;
     private int lastDragLen = 0;
+
+    private int dragAccPxX = 0;
+    private int dragAccPxY = 0;
 
     private ElementReference gridRef;
 
@@ -107,10 +110,9 @@
         dragAxisLocked = false;
         lastDragLen = 0;
 
-        // Focus for arrow key painting
         await gridRef.FocusAsync();
 
-        ApplyAt(activeRow, activeCol);
+        await ApplyAt(activeRow, activeCol);
     }
 
     private Task HandlePointerUp()
@@ -121,7 +123,6 @@
         return Task.CompletedTask;
     }
 
-    // Mouse drag snapping
     private void HandlePointerMove(MouseEventArgs e)
     {
         if (!isPointerDown) return;
@@ -138,12 +139,10 @@
             dragIsVertical = Math.Abs(dyPx) >= Math.Abs(dxPx);
             dragAxisLocked = true;
         }
+
         int stepPx = CellSizePx + 2;
         AccumulateDrag(dxPx, dyPx, stepPx);
     }
-
-    private int dragAccPxX = 0;
-    private int dragAccPxY = 0;
 
     private void AccumulateDrag(int dxPx, int dyPx, int stepPx)
     {
@@ -162,7 +161,7 @@
 
             if (steps != 0)
             {
-                ApplyLineSteps(verticalSteps: steps, horizontalSteps: 0);
+                _ = ApplyLineSteps(verticalSteps: steps, horizontalSteps: 0);
             }
         }
         else
@@ -175,12 +174,12 @@
 
             if (steps != 0)
             {
-                ApplyLineSteps(verticalSteps: 0, horizontalSteps: steps);
+                _ = ApplyLineSteps(verticalSteps: 0, horizontalSteps: steps);
             }
         }
     }
 
-    private void ApplyLineSteps(int verticalSteps, int horizontalSteps)
+    private async Task ApplyLineSteps(int verticalSteps, int horizontalSteps)
     {
         int newRow = activeRow + verticalSteps;
         int newCol = activeCol + horizontalSteps;
@@ -203,11 +202,11 @@
             c += dc;
             activeRow = r;
             activeCol = c;
-            ApplyAt(activeRow, activeCol);
+            await ApplyAt(activeRow, activeCol);
         }
     }
 
-    private void HandleGridKeyDown(KeyboardEventArgs e)
+    private async Task HandleGridKeyDown(KeyboardEventArgs e)
     {
         if (!isPointerDown)
             return;
@@ -233,10 +232,10 @@
         activeRow = newRow;
         activeCol = newCol;
 
-        ApplyAt(activeRow, activeCol);
+        await ApplyAt(activeRow, activeCol);
     }
 
-    private async void ApplyAt(int row, int col)
+    private async Task ApplyAt(int row, int col)
     {
         bool shouldBeFilled = SolutionFilled.Contains(row * Columns + col);
 
@@ -258,6 +257,14 @@
 
         if (OnGridInput.HasDelegate)
             await OnGridInput.InvokeAsync((row, col, Mode));
+
+        if (!completionRaised && _cells.Count == Rows * Columns)
+        {
+            completionRaised = true;
+
+            if (OnPuzzleCompleted.HasDelegate)
+                await OnPuzzleCompleted.InvokeAsync();
+        }
 
         StateHasChanged();
     }
