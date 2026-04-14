@@ -2507,8 +2507,8 @@ namespace NonoRivals.PL.Migrations
 
             migrationBuilder.InsertData(
                 table: "tblPuzzleStorages",
-                columns: new[] { "Id", "PlayerId" },
-                values: new object[] { new Guid("3fab89aa-1c55-45f1-adac-012b1dbef896"), new Guid("71f19065-ef2a-479e-96ff-b10be30c9d16") });
+                columns: new[] { "Id", "PlayerId", "PuzzleId" },
+                values: new object[] { new Guid("2524df3e-768f-4914-ac42-a5ba5760a70e"), new Guid("9a130e12-54b4-4c6d-95e4-729aa3abd8a2"), new Guid("c64a6c63-d4e0-41e6-9aa7-1f230954a1db") });
 
             migrationBuilder.InsertData(
                 table: "tblSubscriptions",

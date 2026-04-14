@@ -445,16 +445,18 @@ namespace NonoRivals.PL.Data
                 .WithOne(p => p.PuzzleStorage)
                 .HasForeignKey<tblPuzzleStorage>(e => e.PlayerId)
                  .OnDelete(DeleteBehavior.Restrict);
-                entity.HasMany(e => e.Puzzles)
+                entity.HasOne(e => e.Puzzle)
                 .WithOne(p => p.PuzzleStorage)
-                .HasForeignKey(p => p.PuzzleStorageId).OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey<tblPuzzleStorage>(e => e.PuzzleId)
+                 .OnDelete(DeleteBehavior.Restrict);
             });
             List<tblPuzzleStorage> puzzleStorages = new()
             {
                 new tblPuzzleStorage
                 {
                     Id = puzzleStorageId[0],
-                    PlayerId = playerId[0]
+                    PlayerId = playerId[0],
+                    PuzzleId = puzzleId[0]
                 }
             };
             modelBuilder.Entity<tblPuzzleStorage>().HasData(puzzleStorages);

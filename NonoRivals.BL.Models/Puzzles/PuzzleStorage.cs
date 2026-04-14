@@ -2,8 +2,8 @@
 {
     public class PuzzleStorage
     {
-        public Guid UserId { get; set; }
+        public Guid Id { get; set; }
+        public Guid PlayerId { get; set; }
         public Guid PuzzleId { get; set; }
-        public List<Puzzle>? Puzzles { get; set; }
     }
 }
