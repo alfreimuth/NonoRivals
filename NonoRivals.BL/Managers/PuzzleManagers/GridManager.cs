@@ -2,7 +2,7 @@
 using NonoRivals.BL.Models.Puzzles;
 namespace NonoRivals.BL.Managers.PuzzleManagers
 {
-    public class GridManager
+    public class GridManager //: GenericManager<tblGrid>
     {
         private readonly CellManager _cellManager = new CellManager();
         private readonly Random _random = new Random();

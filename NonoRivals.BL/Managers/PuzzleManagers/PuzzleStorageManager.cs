@@ -5,6 +5,7 @@ namespace NonoRivals.BL.Managers.PuzzleManagers
 {
     public class PuzzleStorageManager : GenericManager<tblPuzzleStorage>
     {
+        public PuzzleStorageManager(DbContextOptions<NonoRivalsEntities> options, ILogger logger) : base(options, logger) { }
         public async Task<Guid> InsertAsync(PuzzleStorage puzzlestorage, bool rollback = false)
         {
             try
