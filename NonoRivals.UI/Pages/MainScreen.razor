@@ -218,13 +218,13 @@
         UIStateService.OnChange += HandleStateChanged;
         Leaderboard = DefaultLeaderboard.ToList();
 
-        if (CurrentPlayerService.CurrentPlayer is null)
-        {
-            Nav.NavigateTo("/");
-            return;
-        }
+        // if (CurrentPlayerService.CurrentPlayer is null)
+        // {
+        //     Nav.NavigateTo("/");
+        //     return;
+        // }
 
-        PlayerName = CurrentPlayerService.CurrentPlayer.Username;
+        //PlayerName = CurrentPlayerService.CurrentPlayer.Username;
 
         UpdateSuspensionModalState();
         StartSuspensionTimer();

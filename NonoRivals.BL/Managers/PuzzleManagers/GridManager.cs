@@ -22,8 +22,8 @@ namespace NonoRivals.BL.Managers.PuzzleManagers
                 Cells = new Cell[GridSize, GridSize],
             };
 
-            // Generate random pattern with 30-40% fill rate for balanced puzzles
-            double fillProbability = _random.NextDouble() * 0.1 + 0.3; // Between 30% and 40%
+            // Generate random pattern
+            double fillProbability = _random.NextDouble() * 0.3 + 0.5; 
 
             for (int r = 0; r < GridSize; r++)
             {

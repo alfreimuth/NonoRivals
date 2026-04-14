@@ -10,6 +10,7 @@ namespace NonoRivals.PL.Entities
     {
         public Guid Id { get; set; }
         public Guid PlayerId { get; set; }
+        public Guid PuzzleId { get; set; }
         public virtual ICollection<tblPuzzle> Puzzles { get; set; }
         public virtual tblPlayer Player { get; set; }
     }

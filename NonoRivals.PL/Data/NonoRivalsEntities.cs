@@ -1,10 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using NonoRivals.PL.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
-using NonoRivals.PL.Entities;
 
 
 namespace NonoRivals.PL.Data
@@ -329,7 +330,7 @@ namespace NonoRivals.PL.Data
                     Id = playerId[0],
                     Username = "Alpha",
                     Email = "alpha@test.com",
-                    password = "hashed",
+                    password = GetHash("hashed"),
                     BirthDate = new DateOnly(2000,1,1),
                     Age = 25,
                     Zip = 90210,
@@ -704,6 +705,13 @@ namespace NonoRivals.PL.Data
 
             };
             modelBuilder.Entity<tblZipBracket>().HasData(zipBrackets);
+        }
+
+        private static string GetHash(string password)
+        {
+            var hasher = SHA1.Create();
+            var hashbytes = Encoding.UTF8.GetBytes(password);
+            return Convert.ToBase64String(hasher.ComputeHash(hashbytes));
         }
     }
 }

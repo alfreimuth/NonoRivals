@@ -156,13 +156,13 @@
 
     protected override Task OnInitializedAsync()
     {
-        if (CurrentPlayerService.CurrentPlayer is null)
-        {
-            Nav.NavigateTo("/");
-            return Task.CompletedTask;
-        }
+        // if (CurrentPlayerService.CurrentPlayer is null)
+        // {
+        //     Nav.NavigateTo("/");
+        //     return Task.CompletedTask;
+        // }
 
-        PlayerName = CurrentPlayerService.CurrentPlayer.Username;
+        //PlayerName = CurrentPlayerService.CurrentPlayer.Username;
 
         try
         {
