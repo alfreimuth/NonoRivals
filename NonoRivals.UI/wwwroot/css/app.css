@@ -2,8 +2,8 @@
 @import url("./design-tokens.css");
 
 /* Themes */
-@import url("./themes/light-theme.css");
-@import url("./themes/dark-theme.css");
+@import url("./themes/light-theme.css?v=2");
+@import url("./themes/dark-theme.css?v=3");
 @import url("./themes/classic-theme.css");
 @import url("./themes/cozy-theme.css");
 @import url("./themes/neon-theme.css");
@@ -22,9 +22,12 @@ html, body {
 
 body {
     margin: 0;
-    background: var(--ui-bg);
+    background-color: var(--ui-bg);
     background-image: var(--ui-bg-texture, none);
-    background-repeat: repeat;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    font-family: var(--font-body);
     background-attachment: fixed;
     color: var(--ui-text);
 }
@@ -53,12 +56,9 @@ body {
     --btn-hover-bg: rgba(0, 0, 0, 0.06);
     --btn-press-bg: rgba(0, 0, 0, 0.10);
 }
-img{
-    max-width: 25vw;
-}
 
-body {
-    font-family: var(--font-body);
+img {
+    max-width: 25vw;
 }
 
 /* Base page container */
@@ -437,4 +437,17 @@ body {
     border: 3px solid transparent;
     border-image: linear-gradient(90deg, var(--neon-frame-cyan), var(--neon-frame-magenta), var(--neon-frame-blue)) 1;
     box-shadow: 0 0 18px rgba(0, 229, 255, 0.25), 0 0 28px rgba(255, 61, 242, 0.20), 0 0 40px rgba(60, 140, 255, 0.18);
+}
+
+.ui-panel {
+    width: fit-content;
+    max-width: 90vw;
+    margin: 0 auto;
+    padding: 18px 22px 22px 22px;
+    border-radius: 18px;
+    background: var(--panel-bg);
+    border: 2px solid var(--panel-border);
+    box-shadow: var(--panel-shadow);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }

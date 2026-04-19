@@ -14,84 +14,133 @@
 <div tabindex="0"
      @onkeydown="HandleKeyDown"
      @onkeydown:preventDefault="true"
-     style="min-height: 100vh; display: flex; justify-content: flex-start; align-items: center; flex-direction: column; padding-top: 24px; gap: 16px; outline: none;">
+     style="min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 24px 16px; outline: none;">
 
-    <h1 style="margin: 0;">NonoRivals</h1>
+    <div style="width: min(1220px, 96vw);
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding: 22px 26px 26px 26px;
+        border-radius: 24px;
+        background: var(--panel-bg, var(--card-bg));
+        border: 2px solid var(--panel-border, var(--card-border));
+        box-shadow: var(--panel-shadow, var(--card-shadow));
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);">
 
-    @if (isLoading)
-    {
-        <div style="padding: 40px; text-align: center;">
-            <p>Loading puzzle...</p>
-        </div>
-    }
-    else if (errorMessage != null)
-    {
-        <div style="padding: 40px; text-align: center; color: red;">
-            <p>Error: @errorMessage</p>
-            <button @onclick="LoadPuzzle">Try Again</button>
-        </div>
-    }
-    else if (puzzleLoaded)
-    {
-        <ScoreDisplay GridSize="@size"
-                      BasePoints="@BasePoints"
-                      CurrentScore="@CurrentScore"
-                      Mistakes="@mistakes" />
+        <h1 style="margin: 0;">NonoRivals</h1>
 
-        <div style="display:inline-block;">
-            <div style="display:flex; align-items:flex-end; gap:4px; margin-bottom:4px;">
-                <div style="width:@(GetRowCluePanelWidth())px;"></div>
-
-                <div style="margin-left:@(gridInsetPx)px;">
-                    <ClueDisplay Columns="@size"
-                                 CellSizePx="@cellSizePx"
-                                 GridGapPx="@gridGapPx"
-                                 ColumnClues="@columnClues"
-                                 Mode="Column" />
-                </div>
+        @if (isLoading)
+        {
+            <div style="padding: 40px; text-align: center;">
+                <p>Loading puzzle...</p>
             </div>
+        }
+        else if (errorMessage != null)
+        {
+            <div style="padding: 40px; text-align: center; color: red;">
+                <p>Error: @errorMessage</p>
+                <button @onclick="LoadPuzzle">Try Again</button>
+            </div>
+        }
+        else if (puzzleLoaded)
+        {
+            <ScoreDisplay GridSize="@size"
+                          BasePoints="@BasePoints"
+                          CurrentScore="@CurrentScore"
+                          Mistakes="@mistakes" />
 
-            <div style="display:flex; align-items:flex-start; gap:4px;">
-                <div style="margin-top:@(gridInsetPx)px;">
-                    <ClueDisplay Rows="@size"
-                                 CellSizePx="@cellSizePx"
-                                 GridGapPx="@gridGapPx"
-                                 RowClues="@rowClues"
-                                 Mode="Row" />
+            <div style="display:inline-block;">
+                <div style="display:flex; align-items:flex-end; gap:4px; margin-bottom:4px;">
+                    <div style="width:@(GetRowCluePanelWidth())px;"></div>
+
+                    <div style="margin-left:@(gridInsetPx)px;">
+                        <ClueDisplay Columns="@size"
+                                     CellSizePx="@cellSizePx"
+                                     GridGapPx="@gridGapPx"
+                                     ColumnClues="@columnClues"
+                                     Mode="Column" />
+                    </div>
                 </div>
 
-                <PuzzleGrid @key="puzzleGridKey"
-                            Rows="@size"
-                            Columns="@size"
-                            CellSizePx="@cellSizePx"
-                            Mode="@mode"
-                            SolutionFilled="@solutionFilled"
-                            OnGridInput="@HandleGridInput"
-                            OnMistake="@HandleMistake"
-                            OnPuzzleCompleted="@HandlePuzzleCompleted" />
-            </div>
-        </div>
-
-        <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:8px;">
-            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-                <ControlButtons Mode="@mode" OnModeChanged="@HandleModeChanged" />
-
-                <button @onclick="GoHome"
-                        type="button"
-                        style="display:flex; align-items:center; gap:10px; padding:10px 16px; min-height:46px; border-radius:12px; border:2px solid var(--btn-border); background:var(--btn-bg); color:var(--btn-text); font-family:var(--font-ui); font-size:18px; cursor:pointer;">
-                    <div style="width:26px; height:22px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; flex:0 0 auto;">
-                        <div style="width:0; height:0; border-left:13px solid transparent; border-right:13px solid transparent; border-bottom:12px solid currentColor; margin-bottom:-1px;"></div>
-                        <div style="width:22px; height:14px; border:2px solid currentColor; border-radius:4px; position:relative; display:flex; align-items:flex-end; justify-content:center; box-sizing:border-box;">
-                            <div style="width:6px; height:8px; border:2px solid currentColor; border-bottom:none; border-radius:4px 4px 0 0; box-sizing:border-box;"></div>
-                        </div>
+                <div style="display:flex; align-items:flex-start; gap:4px;">
+                    <div style="margin-top:@(gridInsetPx)px;">
+                        <ClueDisplay Rows="@size"
+                                     CellSizePx="@cellSizePx"
+                                     GridGapPx="@gridGapPx"
+                                     RowClues="@rowClues"
+                                     Mode="Row" />
                     </div>
 
-                    <span>Home</span>
-                </button>
+                    <PuzzleGrid @key="puzzleGridKey"
+                                Rows="@size"
+                                Columns="@size"
+                                CellSizePx="@cellSizePx"
+                                Mode="@mode"
+                                SolutionFilled="@solutionFilled"
+                                OnGridInput="@HandleGridInput"
+                                OnMistake="@HandleMistake"
+                                OnPuzzleCompleted="@HandlePuzzleCompleted" />
+                </div>
             </div>
-        </div>
-    }
 
+            <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:8px;">
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                    <ControlButtons Mode="@mode" OnModeChanged="@HandleModeChanged" />
+
+                    <button @onclick="GoHome"
+                            type="button"
+                            style="display:flex;
+                        align-items:center;
+                        gap:10px;
+                        padding:10px 16px;
+                        min-height:46px;
+                        border-radius:12px;
+                        border:2px solid var(--btn-border);
+                        background:var(--btn-bg);
+                        color:var(--btn-text);
+                        font-family:var(--font-ui);
+                        font-size:18px;
+                        cursor:pointer;">
+                        <div style="width:26px;
+                            height:22px;
+                            position:relative;
+                            display:flex;
+                            flex-direction:column;
+                            align-items:center;
+                            justify-content:flex-end;
+                            flex:0 0 auto;">
+                            <div style="width:0;
+                            height:0;
+                            border-left:13px solid transparent;
+                            border-right:13px solid transparent;
+                            border-bottom:12px solid currentColor;
+                            margin-bottom:-1px;"></div>
+                            <div style="width:22px;
+                                height:14px;
+                                border:2px solid currentColor;
+                                border-radius:4px;
+                                position:relative;
+                                display:flex;
+                                align-items:flex-end;
+                                justify-content:center;
+                                box-sizing:border-box;">
+                                <div style="width:6px;
+                                height:8px;
+                                border:2px solid currentColor;
+                                border-bottom:none;
+                                border-radius:4px 4px 0 0;
+                                box-sizing:border-box;"></div>
+                            </div>
+                        </div>
+
+                        <span>Home</span>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
 </div>
 
 @code {
