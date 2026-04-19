@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="wwwroot\images\ChatGPT Image Apr 16, 2026, 04_35_54 PM.png" />
+    <None Include="wwwroot\images\ocean-bg.png" />
     <None Include="wwwroot\images\logo.png" />
     <None Include="wwwroot\images\Screenshot 2026-04-16 163649.png" />
     <None Include="wwwroot\images\Screenshot 2026-04-16 163825.png" />
