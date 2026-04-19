@@ -37,6 +37,7 @@ body {
     --page-max-width: 1100px;
     --radius-lg: 14px;
     --radius-md: 10px;
+    --points-highlight: var(--ui-text);
     /* Typography */
     --font-ui: ui-serif, Georgia, "Times New Roman", Times, serif;
     --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -443,11 +444,11 @@ img {
     width: fit-content;
     max-width: 90vw;
     margin: 0 auto;
-    padding: 18px 22px 22px 22px;
+    padding: 14px 18px 18px 18px;
     border-radius: 18px;
     background: var(--panel-bg);
-    border: 2px solid var(--panel-border);
+    border: 1px solid var(--panel-border);
     box-shadow: var(--panel-shadow);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }

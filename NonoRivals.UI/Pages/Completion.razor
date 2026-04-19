@@ -53,7 +53,7 @@
         justify-content: center;
         align-items: center;
         padding: 24px;
-        color: var(--ui-text);
+        color: inherit;
     }
 
     .completion-shell {
@@ -66,13 +66,14 @@
 
     .completion-card {
         width: 100%;
-        max-width: 560px;
+        max-width: 520px;
         padding: 28px 24px 24px 24px;
         border-radius: 24px;
-        color: var(--ui-text);
-        background: var(--card-bg, var(--ui-bg));
-        border: 2px solid var(--card-border);
-        box-shadow: var(--card-shadow);
+        color: inherit;
+        border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+        background: color-mix(in srgb, currentColor 6%, transparent);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px color-mix(in srgb, currentColor 10%, transparent), inset 0 1px 0 color-mix(in srgb, currentColor 20%, transparent);
         text-align: center;
     }
 
@@ -80,12 +81,11 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 7px 14px;
+        padding: 6px 12px;
         border-radius: 999px;
-        border: 2px solid var(--btn-border);
-        background: var(--btn-bg);
-        color: var(--btn-text);
-        font-size: 0.95rem;
+        border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+        background: color-mix(in srgb, currentColor 8%, transparent);
+        font-size: 0.9rem;
         font-weight: 700;
         letter-spacing: 0.02em;
         margin-bottom: 14px;
@@ -93,139 +93,135 @@
 
     .completion-title {
         margin: 0;
-        font-family: var(--font-ui);
-        font-size: clamp(2.8rem, 6vw, 4.8rem);
+        font-size: clamp(2.4rem, 5vw, 4rem);
         line-height: 1;
-        font-weight: 700;
+        font-weight: 900;
     }
 
     .completion-score {
-        margin-top: 18px;
-        font-family: var(--font-ui);
-        font-size: clamp(1.5rem, 3vw, 2.35rem);
+        margin-top: 16px;
+        font-size: clamp(1.2rem, 2.4vw, 2rem);
         font-weight: 700;
-        line-height: 1.15;
+        line-height: 1.2;
     }
 
         .completion-score span {
-            color: var(--cell-active);
+            font-weight: 900;
+            color: var(--btn-bg);
         }
 
+    /* Theme-specific score readability fixes */
+    html[data-theme="light"] .completion-score span {
+        color: #8fdcff;
+    }
+
+    html[data-theme="dark"] .completion-score span {
+        color: #ffffff;
+    }
+
+    html[data-theme="classic"] .completion-score span {
+        color: var(--btn-bg);
+    }
+
+    html[data-theme="cozy"] .completion-score span {
+        color: #ffe8f1;
+    }
+
+    html[data-theme="neon"] .completion-score span {
+        color: #2de9ff;
+        text-shadow: 0 0 8px rgba(45, 233, 255, 0.35);
+    }
+
     .completion-subtitle {
-        margin: 18px 0 0 0;
-        font-family: var(--font-ui);
-        font-size: 1.15rem;
-        opacity: 0.92;
+        margin: 14px 0 0 0;
+        font-size: 1.05rem;
+        opacity: 0.9;
     }
 
     .completion-actions {
-        margin-top: 28px;
+        margin-top: 24px;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
+        gap: 18px;
     }
 
     .completion-action-card {
         appearance: none;
-        border: 2px solid var(--btn-border);
-        background: var(--btn-bg);
-        color: var(--btn-text);
-        border-radius: 26px;
-        min-height: 250px;
-        padding: 20px 16px;
+        border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+        background: color-mix(in srgb, currentColor 7%, transparent);
+        color: inherit;
+        border-radius: 22px;
+        min-height: 220px;
+        padding: 18px 16px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 10px;
         cursor: pointer;
-        transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-        box-shadow: var(--card-shadow);
+        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 18%, transparent);
     }
 
         .completion-action-card:hover {
             transform: translateY(-2px);
-            background: var(--btn-hover-bg);
+            border-color: color-mix(in srgb, currentColor 50%, transparent);
+            background: color-mix(in srgb, currentColor 11%, transparent);
+            box-shadow: 0 10px 24px color-mix(in srgb, currentColor 10%, transparent), inset 0 1px 0 color-mix(in srgb, currentColor 22%, transparent);
         }
 
         .completion-action-card:active {
             transform: translateY(0);
-            background: var(--btn-press-bg);
         }
 
         .completion-action-card:focus-visible {
-            outline: 3px solid var(--input-focus);
+            outline: 2px solid currentColor;
             outline-offset: 3px;
         }
 
-    .completion-action-card--home {
-        background: var(--card-bg, var(--ui-bg));
-        color: var(--ui-text);
-        border-color: var(--card-border);
-    }
-
-        .completion-action-card--home:hover {
-            background: var(--btn-hover-bg);
-            color: var(--btn-text);
-            border-color: var(--btn-border);
-        }
-
-        .completion-action-card--home:active {
-            background: var(--btn-press-bg);
-            color: var(--btn-text);
-            border-color: var(--btn-border);
-        }
-
     .completion-action-title {
-        font-family: var(--font-ui);
-        font-size: 1.9rem;
-        font-weight: 700;
-        line-height: 1.05;
-        text-align: center;
+        font-size: 1.8rem;
+        font-weight: 900;
+        line-height: 1;
     }
 
     .completion-action-text {
-        font-family: var(--font-ui);
-        font-size: 1rem;
+        font-size: 1.1rem;
         font-weight: 700;
-        line-height: 1.15;
-        text-align: center;
+        opacity: 0.95;
+        line-height: 1.1;
     }
 
     .completion-action-hint {
-        margin-top: 4px;
-        font-family: var(--font-ui);
+        margin-top: 2px;
         font-size: 0.95rem;
-        opacity: 0.85;
-        text-align: center;
+        opacity: 0.75;
     }
 
     .completion-icon-grid {
-        width: 88px;
-        height: 88px;
+        width: 72px;
+        height: 72px;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 5px;
+        gap: 4px;
         padding: 4px;
         border-radius: 14px;
-        border: 2px solid currentColor;
-        background: transparent;
-        margin-bottom: 6px;
-        box-sizing: border-box;
+        border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+        background: color-mix(in srgb, currentColor 5%, transparent);
+        margin-bottom: 4px;
     }
 
         .completion-icon-grid span {
-            display: block;
-            border-radius: 4px;
-            border: 1px solid currentColor;
-            box-sizing: border-box;
+            border-radius: 3px;
+            border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+            background: color-mix(in srgb, currentColor 8%, transparent);
         }
 
     .completion-icon-home {
-        width: 90px;
-        height: 82px;
+        width: 78px;
+        height: 72px;
         position: relative;
-        margin-bottom: 6px;
+        margin-bottom: 4px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -235,33 +231,34 @@
     .completion-icon-home-roof {
         width: 0;
         height: 0;
-        border-left: 34px solid transparent;
-        border-right: 34px solid transparent;
-        border-bottom: 30px solid currentColor;
+        border-left: 32px solid transparent;
+        border-right: 32px solid transparent;
+        border-bottom: 28px solid currentColor;
+        opacity: 0.9;
         margin-bottom: -1px;
     }
 
     .completion-icon-home-body {
-        width: 60px;
-        height: 42px;
+        width: 56px;
+        height: 38px;
         border: 2px solid currentColor;
         border-radius: 6px;
         position: relative;
+        background: color-mix(in srgb, currentColor 7%, transparent);
         display: flex;
         align-items: flex-end;
         justify-content: center;
         padding-bottom: 2px;
         box-sizing: border-box;
-        background: transparent;
     }
 
     .completion-icon-home-door {
-        width: 16px;
-        height: 22px;
+        width: 14px;
+        height: 20px;
         border: 2px solid currentColor;
         border-bottom: none;
         border-radius: 6px 6px 0 0;
-        box-sizing: border-box;
+        opacity: 0.9;
     }
 
     @@media (max-width: 640px) {
@@ -276,7 +273,7 @@
         }
 
         .completion-action-card {
-            min-height: 190px;
+            min-height: 180px;
         }
     }
 </style>

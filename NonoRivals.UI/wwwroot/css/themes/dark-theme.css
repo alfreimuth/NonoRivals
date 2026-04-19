@@ -4,6 +4,7 @@
     --ui-bg-texture: linear-gradient(rgba(15, 18, 22, 0.75), rgba(15, 18, 22, 0.75)), url("/images/Screenshot%202026-04-16%20163649.png");
     /* Text */
     --ui-text: #f2f2f2;
+    --points-highlight: #ffffff;
     /* Game surfaces */
     --grid-bg: #1e2228;
     /* Cells */

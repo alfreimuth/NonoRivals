@@ -36,4 +36,5 @@
     --neon-frame-cyan: rgba(0, 229, 255, 0.95);
     --neon-frame-magenta: rgba(255, 61, 242, 0.95);
     --neon-frame-blue: rgba(60, 140, 255, 0.85);
+    --points-highlight: #00f0ff;
 }

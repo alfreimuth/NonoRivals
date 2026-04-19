@@ -13,6 +13,7 @@
     --cell-active: #7c5cff;
     /* Feedback */
     --error-flash: #ff4d6d;
+    --points-highlight: #ffe4ea;
     /* Cards / UI chrome */
     --card-bg: rgba(255, 255, 255, 0.68);
     --card-border: rgba(43, 43, 51, 0.22);

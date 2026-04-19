@@ -19,7 +19,7 @@
                     class="profile-theme-preview @(IsSelected(Light) ? "profile-theme-preview--selected" : "")"
                     style="@GetThemePreviewStyle(Light)"
                     @onclick="SelectLight">
-                <div class="profile-theme-preview__name">Light</div>
+                <div class="profile-theme-preview__name">Ocean</div>
                 <div class="profile-theme-preview__sample">Aa</div>
             </button>
 
@@ -245,7 +245,7 @@
         switch (themeKey)
         {
             case Light:
-                return "background:#f4f4f6;color:#111111;border-color:#d4d4d8;";
+                return "background:linear-gradient(180deg,#1a4e63 0%,#245f74 45%,#0f3040 100%);color:#e6f4ff;border-color:#8fd8ff;box-shadow:inset 0 0 18px rgba(92,200,255,0.16);";
 
             case Dark:
                 return "background:#17181c;color:#f3f4f6;border-color:#343741;";
@@ -260,7 +260,7 @@
                 return "background:linear-gradient(135deg,#071a2f 0%,#10144a 60%,#250a3a 100%);color:#8ff7ff;border-color:#00b7ff;box-shadow:inset 0 0 18px rgba(0,183,255,0.16);";
 
             default:
-                return "background:#f4f4f6;color:#111111;border-color:#d4d4d8;";
+                return "background:linear-gradient(180deg,#1a4e63 0%,#245f74 45%,#0f3040 100%);color:#e6f4ff;border-color:#8fd8ff;box-shadow:inset 0 0 18px rgba(92,200,255,0.16);";
         }
     }
 }

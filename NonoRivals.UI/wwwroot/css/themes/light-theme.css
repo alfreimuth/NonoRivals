@@ -25,4 +25,5 @@
     --panel-bg: rgba(10, 40, 55, 0.40);
     --panel-border: rgba(180, 220, 255, 0.28);
     --panel-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    --points-highlight: #5cc8ff;
 }
