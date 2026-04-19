@@ -1,6 +1,7 @@
 ﻿:root[data-theme="cozy"] {
-    /* Pastel background */
+    /* Background */
     --ui-bg: #f8d9e6;
+    --ui-bg-texture: linear-gradient(rgba(248, 217, 230, 0.38), rgba(248, 217, 230, 0.38)), url("/images/Screenshot 2026-04-16 163825.png");
     --ui-text: #2b2b33;
     /* Game surfaces */
     --grid-bg: #cbbfd6;
@@ -13,18 +14,18 @@
     /* Feedback */
     --error-flash: #ff4d6d;
     /* Cards / UI chrome */
-    --card-bg: rgba(255, 255, 255, 0.60);
+    --card-bg: rgba(255, 255, 255, 0.68);
     --card-border: rgba(43, 43, 51, 0.22);
     --card-shadow: 0 10px 30px rgba(43, 43, 51, 0.14);
     /* Inputs */
-    --input-bg: rgba(255, 255, 255, 0.70);
+    --input-bg: rgba(255, 255, 255, 0.74);
     --input-text: var(--ui-text);
     --input-border: rgba(43, 43, 51, 0.28);
     --input-focus: rgba(124, 92, 255, 0.80);
     /* Buttons */
-    --btn-bg: rgba(255, 255, 255, 0.55);
+    --btn-bg: rgba(255, 255, 255, 0.62);
     --btn-text: var(--ui-text);
     --btn-border: rgba(43, 43, 51, 0.28);
-    --btn-hover-bg: rgba(255, 255, 255, 0.72);
-    --btn-press-bg: rgba(255, 255, 255, 0.82);
+    --btn-hover-bg: rgba(255, 255, 255, 0.78);
+    --btn-press-bg: rgba(255, 255, 255, 0.86);
 }

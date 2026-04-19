@@ -102,9 +102,17 @@
         return 13;
     }
 
+    private int GetClueStepPx()
+    {
+        if (CellSizePx <= 16) return 10;
+        if (CellSizePx <= 22) return 12;
+        if (CellSizePx <= 28) return 14;
+        return 16;
+    }
+
     private string GetRowContainerStyle()
     {
-        int width = (MaxRowClueWidth * CellSizePx) + ((MaxRowClueWidth - 1) * GridGapPx);
+        int width = (MaxRowClueWidth * GetClueStepPx()) + 12;
 
         return
             "display:flex;" +
@@ -117,7 +125,7 @@
     private string GetColumnContainerStyle()
     {
         int width = (Columns * CellSizePx) + ((Columns - 1) * GridGapPx);
-        int height = (MaxColumnClueHeight * CellSizePx) + ((MaxColumnClueHeight - 1) * GridGapPx);
+        int height = (MaxColumnClueHeight * GetClueStepPx()) + 8;
 
         return
             "display:flex;" +
@@ -140,7 +148,7 @@
     private string GetSharedRowBoxStyle()
     {
         int fontSize = GetClueFontSize();
-        int width = (MaxRowClueWidth * CellSizePx) + ((MaxRowClueWidth - 1) * GridGapPx);
+        int width = (MaxRowClueWidth * GetClueStepPx()) + 12;
 
         return
             "width:" + width + "px;" +
@@ -149,20 +157,21 @@
             "display:flex;" +
             "align-items:center;" +
             "justify-content:flex-end;" +
-            "gap:6px;" +
+            "gap:4px;" +
             "padding:0 6px;" +
             "border:2px solid currentColor;" +
             "font-size:" + fontSize + "px;" +
             "font-weight:700;" +
             "line-height:1;" +
             "color:inherit;" +
-            "background:transparent;";
+            "background:transparent;" +
+            "white-space:nowrap;";
     }
 
     private string GetSharedColumnBoxStyle()
     {
         int fontSize = GetClueFontSize();
-        int height = (MaxColumnClueHeight * CellSizePx) + ((MaxColumnClueHeight - 1) * GridGapPx);
+        int height = (MaxColumnClueHeight * GetClueStepPx()) + 8;
 
         return
             "width:" + CellSizePx + "px;" +
@@ -172,7 +181,7 @@
             "flex-direction:column;" +
             "align-items:center;" +
             "justify-content:flex-end;" +
-            "gap:2px;" +
+            "gap:1px;" +
             "padding:4px 0;" +
             "border:2px solid currentColor;" +
             "font-size:" + fontSize + "px;" +
