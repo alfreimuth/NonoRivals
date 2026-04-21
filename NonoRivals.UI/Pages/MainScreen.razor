@@ -5,6 +5,9 @@
 @inject NavigationManager Nav
 @inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 @inject NonoRivals.UI.Services.UIStateService UIStateService
+@inject NonoRivals.BL.LeaderboardManager LeaderboardManager
+@inject NonoRivals.BL.PlayerManager PlayerManager
+@inject NonoRivals.BL.TournamentManager TournamentManager
 @implements IDisposable
 
 <div style="position:fixed; left:12px; bottom:12px; z-index:1000; display:flex; flex-direction:column; gap:8px; width:190px;">
@@ -136,6 +139,7 @@
 
     private PeriodicTimer? SuspensionTimer;
     private CancellationTokenSource? TimerCancellationSource;
+    private Guid CurrentTournamentId;
 
     private sealed class LeaderRow
     {
@@ -173,11 +177,71 @@
         }
     }
 
-    protected override void OnInitialized()
+    private async Task LoadLeaderboardAsync()
+    {
+        IsLeaderboardLoading = true;
+        HasLeaderboardError = false;
+
+        try
+        {
+            var rows = await LeaderboardManager.LoadAsync(tournamentId: CurrentTournamentId);
+
+            Leaderboard = new List<LeaderRow>();
+
+            foreach (var (row, index) in rows
+                .OrderByDescending(r => r.Score)
+                .Select((r, i) => (r, i)))
+            {
+                var player = await PlayerManager.LoadByIdAsync(row.PlayerId);
+
+                Leaderboard.Add(new LeaderRow
+                {
+                    Place = index + 1,
+                    Name = player?.Username ?? "Unknown",
+                    Points = row.Score
+                });
+            }
+        }
+        catch
+        {
+            HasLeaderboardError = true;
+        }
+        finally
+        {
+            IsLeaderboardLoading = false;
+        }
+    }
+    private async Task LoadTournamentForPlayerAsync()
+    {
+        var player = CurrentPlayerService.CurrentPlayer;
+
+        if (player == null)
+        {
+            Nav.NavigateTo("/");
+            return;
+        }
+
+        // Determine which bracket to use
+        Guid? bracketId = player.AgeBracketId ?? player.ZipBracketId;
+
+        if (bracketId == null)
+            throw new Exception("Player has no age or zip bracket assigned.");
+
+        // Load tournaments for this bracket
+        var tournaments = await TournamentManager.LoadAsync(bracketId);
+
+        if (tournaments.Count == 0)
+            throw new Exception("No tournaments found for player's bracket.");
+
+        // Pick the first (or active) tournament
+        CurrentTournamentId = tournaments.First().Id;
+    }
+
+    protected override async Task OnInitializedAsync()
     {
         UIStateService.OnChange += HandleStateChanged;
-        Leaderboard = DefaultLeaderboard.ToList();
-
+        await LoadTournamentForPlayerAsync();
+        await LoadLeaderboardAsync();
         // if (CurrentPlayerService.CurrentPlayer is null)
         // {
         //     Nav.NavigateTo("/");

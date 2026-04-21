@@ -1,5 +1,10 @@
 @page "/login"
+
 @inject NavigationManager Nav
+@inject NonoRivals.BL.PlayerManager PlayerManager
+@inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
+
+@using NonoRivals.BL.Models.Players
 
 <div class="page page--center">
     <section class="card card--auth" aria-label="Welcome back">
@@ -14,17 +19,12 @@
         <div class="auth__form">
             <label class="field">
                 <span class="field__label">Username</span>
-                <input class="input"
-                       autocomplete="username"
-                       @bind="username" />
+                <input class="input" autocomplete="username" @bind="username" />
             </label>
 
             <label class="field">
                 <span class="field__label">Password</span>
-                <input class="input"
-                       type="password"
-                       autocomplete="current-password"
-                       @bind="password" />
+                <input class="input" type="password" autocomplete="current-password" @bind="password" />
             </label>
 
             <div class="auth__actions">
@@ -36,6 +36,11 @@
                     Sign Up
                 </button>
             </div>
+
+            @if (LoginError != null)
+            {
+                <p style="color:red; margin-top:10px;">@LoginError</p>
+            }
         </div>
     </section>
 </div>
@@ -43,9 +48,31 @@
 @code {
     private string username = "";
     private string password = "";
+    private string? LoginError;
 
-    private void Go()
+    private async Task Go()
     {
+        LoginError = null;
+
+        // Load BL Player models
+        var players = await PlayerManager.LoadAsync(p => p.Username == username);
+        var player = players.FirstOrDefault();
+
+        if (player == null)
+        {
+            LoginError = "User not found.";
+            return;
+        }
+
+        if (player.password != password)
+        {
+            LoginError = "Incorrect password.";
+            return;
+        }
+
+        // Store BL Player in CurrentPlayerService
+        CurrentPlayerService.SetPlayer(player);
+
         Nav.NavigateTo("/mainscreen");
     }
 
