@@ -13,7 +13,9 @@ namespace NonoRivals.BL
         private readonly TournamentStatusManager _statusManager;
         private readonly PrizeSplitManager _prizeSplitManager;
 
-        public TournamentManager(DbContextOptions<NonoRivalsEntities> options, ILogger logger)
+        public TournamentManager(
+            DbContextOptions<NonoRivalsEntities> options,
+            ILogger<TournamentManager> logger) 
             : base(options, logger)
         {
             _statusManager = new TournamentStatusManager(options, logger);
@@ -97,7 +99,7 @@ namespace NonoRivals.BL
             }
         }
 
-        public async Task<List<Tournament>> LoadAsync(Guid? ageZipBracketId = null)
+        public async Task<List<Tournament>> LoadAsync(Tournament tournament, bool rollback = false)
         {
             try
             {
@@ -108,24 +110,6 @@ namespace NonoRivals.BL
                     t => t.Status,
                     t => t.Players
                 ];
-
-                Expression<Func<tblTournament, bool>>? filter = null;
-                if (ageZipBracketId != null)
-                    filter = t => t.AgeZipBracketId == ageZipBracketId;
-
-                var entities = await base.LoadAsync(filter, includeProperties);
-
-                foreach (var t in entities)
-                {
-                    Tournament model = Map<tblTournament, Tournament>(t);
-
-                    model.Status = _statusManager.ParseStatus(t.Status);
-                    model.PlayerIds = t.Players?.Select(p => p.Id).ToList() ?? new List<Guid>();
-                    model.Prizes = await _prizeSplitManager.LoadByTournamentIdAsync(t.Id);
-
-                    rows.Add(model);
-                }
-
                 return rows;
             }
             catch
