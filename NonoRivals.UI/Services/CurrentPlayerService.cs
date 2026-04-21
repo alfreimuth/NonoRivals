@@ -1,21 +1,16 @@
 ﻿using NonoRivals.BL.Models.Players;
-
-namespace NonoRivals.UI.Services
+namespace NonoRivals.UI.Services;
+public class CurrentPlayerService
 {
-    public class CurrentPlayerService
+    private Player? _currentPlayer;
+
+    public void SetPlayer(Player player)
     {
-        public Player? CurrentPlayer { get; private set; }
+        _currentPlayer = player;
+    }
 
-        public bool IsLoggedIn => CurrentPlayer != null;
-
-        public void SetPlayer(Player player)
-        {
-            CurrentPlayer = player;
-        }
-
-        public void Clear()
-        {
-            CurrentPlayer = null;
-        }
+    public Task<Player?> GetCurrentPlayerAsync()
+    {
+        return Task.FromResult(_currentPlayer);
     }
 }
