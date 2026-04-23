@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace NonoRivals.BL.Managers.PuzzleManagers
 {
-    public class PuzzleManager : GenericManager<tblPuzzle>
+    public class PuzzleManager(int Size) //: GenericManager<tblPuzzle>
     {
         private readonly GridManager _gridManager;
         private readonly ClueManager _clueManager;
@@ -50,17 +50,22 @@ namespace NonoRivals.BL.Managers.PuzzleManagers
             return puzzle;
         }
 
+        //public async Task<List<Puzzle>> LoadAsync()
+        //{
+        //    try
+        //    {
+        //        List<Puzzle> rows = new();
+        //        (await base.LoadAsync())
+        //            .ForEach(e => rows.Add(Map<tblPuzzle, Puzzle>(e)));
+        //        return rows;
+        //    }
+        //    catch (Exception)
+        //    {
 
-        // DB LOAD ALL
-        public async Task<List<Puzzle>> LoadAsync()
-        {
-            var rows = new List<Puzzle>();
+        //        throw;
+        //    }
 
-            (await base.LoadAsync())
-                .ForEach(e => rows.Add(Map<tblPuzzle, Puzzle>(e)));
 
-            return rows;
-        }
-        
+        //}
     }
 }

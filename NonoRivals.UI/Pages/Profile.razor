@@ -1,12 +1,19 @@
 ﻿@page "/profile"
 @inject NavigationManager Nav
+
+@using NonoRivals.UI.Components.Player
 @inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 @inject NonoRivals.UI.Services.ThemeService ThemeService
 
 <div class="page page--center">
     <section class="card card--auth card--profile" aria-label="Profile">
         <header class="profile__header">
-            <div class="profile__avatar" aria-label="Player profile picture"></div>
+            <div class="profile__avatar" aria-label="Player profile picture">
+                <img src="images/logo.png"
+                     alt="Player avatar"
+                     style="width:100%; height:100%; border-radius:999px; object-fit:cover; display:block;" />
+            </div>
+
 
             <div class="profile__titles">
                 <h1 class="auth__title profile__title">@PlayerName</h1>

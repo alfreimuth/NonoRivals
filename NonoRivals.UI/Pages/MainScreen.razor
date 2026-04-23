@@ -18,6 +18,7 @@
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetEmptyLeaderboardState">Dev: Board Empty</button>
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetErrorLeaderboardState">Dev: Board Error</button>
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetLoadingLeaderboardState">Dev: Board Loading</button>
+    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="Understood">Dev: Pop-up</button>
     <button type="button" class="btn btn--primary" style="font-size:14px;" @onclick="ToggleSuspensionForTesting">
         @(IsSuspended ? "Dev: Unsuspend" : "Dev: Suspend")
     </button>
@@ -30,7 +31,10 @@
             <div class="main__flex-container" style="display: flex; gap: 24px; align-items: stretch; width: 100%;">                
                 <div class="main__left-col" style="flex: 1; display: flex; flex-direction: column; gap: 20px;">
                     <div class="main__player">
-                        <PlayerInfoCard PlayerName="@PlayerName" Rank="@Rank" LeagueName="@CurrentLeagueName" />
+                        <PlayerInfoCard PlayerName="@PlayerName" 
+                                        Rank="@Rank" 
+                                        LeagueName="@CurrentLeagueName"
+                                        ProfilePictureUrl="@CurrentPlayerProfilePictureUrl" />
                         <div class="main__tips">
                             <div>Need A Refresh? Try a Practice Board!</div>
                             <div>Relearn Some Helpful Strategies Too!</div>
@@ -84,11 +88,7 @@
 
             </div>
 
-            <div class="main__bottom" style="margin-top: 20px; display: flex; justify-content: center;">
-                <button type="button" class="btn btn--ghost main__settings" @onclick="GoProfile" disabled="@IsSuspended">
-                    Settings
-                </button>
-            </div>
+            
         </div>
     </section>
 </div>
@@ -130,12 +130,26 @@
     </FooterContent>
 </Modal>
 
+<UnderstoodModal Open="@ShowUnderstoodModal"
+                 OpenChanged="HandleUnderstoodModalChanged"
+                 Title="@UnderstoodModalTitle"
+                 OnUnderstood="HandleUnderstoodConfirmed">
+    @((MarkupString)UnderstoodModalMessage)
+</UnderstoodModal>
+
 @code {
     private string PlayerName = "";
     private int Rank = 2;
     private string CurrentLeagueName = "";
+    private string? CurrentPlayerProfilePictureUrl = "";
 
     private bool ShowSuspensionModal;
+    private bool ShowUnderstoodModal;
+    private string UnderstoodModalTitle = "";
+    private string UnderstoodModalMessage = "";
+
+    // In your OnInitializedAsync or wherever you load player data:
+    //CurrentPlayerProfilePictureUrl = currentPlayer?.ProfilePictureUrl;
 
     private bool IsLeaderboardLoading;
     private bool HasLeaderboardError;
@@ -326,15 +340,9 @@
         //Nav.NavigateTo($"/gameboard?apiSize={difficulty}");
     }
 
-    private void GoProfile()
+    private void Understood()
     {
-        if (IsSuspended)
-        {
-            UpdateSuspensionModalState();
-            return;
-        }
-
-        Nav.NavigateTo("/profile");
+        ShowUnderstoodNotification("Success", "Your settings have been saved successfully!");
     }
 
     private void ToggleSuspensionForTesting()
@@ -492,6 +500,25 @@
             }
         }
     };
+
+    private void ShowUnderstoodNotification(string title, string message)
+    {
+        UnderstoodModalTitle = title;
+        UnderstoodModalMessage = message;
+        ShowUnderstoodModal = true;
+    }
+
+    private Task HandleUnderstoodModalChanged(bool open)
+    {
+        ShowUnderstoodModal = open;
+        return Task.CompletedTask;
+    }
+
+    private void HandleUnderstoodConfirmed()
+    {
+        // Handle any post-understood actions here if needed
+        StateHasChanged();
+    }
 
     public void Dispose()
     {
