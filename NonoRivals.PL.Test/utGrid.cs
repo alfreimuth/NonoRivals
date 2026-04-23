@@ -29,7 +29,7 @@ namespace NonoRivals.PL.Test
         public void UpdateTest()
         {
             var item = base.LoadTest().FirstOrDefault();
-            item.DifficultyId = dc.tblDifficulties.OrderBy(i => i.Id).Last()!.Id;
+            item.DifficultyId = dc.tblDifficulties.OrderBy(i => i.Id).Last()!.Ids;
 
             int result = UpdateTest(item!);
             Assert.IsTrue(result > 0);

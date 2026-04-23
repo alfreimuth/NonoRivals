@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using NonoRivals.PL.Entities;
 using System.Linq.Expressions;
 
-namespace NonoRivals.BL
+namespace NonoRivals.BL.Managers    
 {
     public class LeaderboardManager : GenericManager<tblLeaderboard>
     {

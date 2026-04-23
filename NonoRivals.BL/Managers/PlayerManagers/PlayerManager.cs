@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using NonoRivals.PL.Entities;
 using NonoRivals.BL.Models.Players;
 
-namespace NonoRivals.BL
+namespace NonoRivals.BL.Managers
 {
     public class LoginFailureException : Exception
     {

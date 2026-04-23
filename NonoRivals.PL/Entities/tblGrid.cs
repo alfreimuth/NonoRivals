@@ -10,7 +10,7 @@ namespace NonoRivals.PL.Entities
     public partial class tblGrid : IEntity
     {
         public Guid Id { get; set; }
-        public Guid DifficultyId { get; set; }        
+        public int DifficultyId { get; set; }        
         public virtual ICollection<tblCell> Cells { get; set; }
         public virtual tblDifficulty Difficulty { get; set; }
 

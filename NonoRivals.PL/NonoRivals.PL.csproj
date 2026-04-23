@@ -46,4 +46,8 @@
     <Folder Include="Migrations\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\NonoRivals.BL.Models\NonoRivals.BL.Models.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -38,7 +38,7 @@ namespace NonoRivals.PL.Test
         [TestMethod]
         public void DeleteTest()
         {
-            var entity = base.LoadTest().FirstOrDefault(p => !dc.tblGrids.Any(w => w.DifficultyId == p.Id));
+            var entity = base.LoadTest().FirstOrDefault(p => !dc.tblGrids.Any(w => w.DifficultyId == p.Ids));
             int result = DeleteTest(entity);
             Assert.AreNotEqual(0, result);
             //Cannot be deleted due to foreign key constraints with tblGrid.

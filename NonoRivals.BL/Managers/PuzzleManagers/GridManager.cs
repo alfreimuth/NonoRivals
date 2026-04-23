@@ -1,41 +1,52 @@
-﻿
+﻿using NonoRivals.BL;
+using NonoRivals.BL.Managers.PuzzleManagers;
 using NonoRivals.BL.Models.Puzzles;
-namespace NonoRivals.BL.Managers.PuzzleManagers
+
+public class GridManager : GenericManager<tblGrid>
 {
-    public class GridManager //: GenericManager<tblGrid>
+    private readonly CellManager _cellManager = new CellManager();
+    private readonly Random _random = new Random();
+
+    private int GridSize;
+
+    public GridManager(DbContextOptions<NonoRivalsEntities> options)
+        : base(options)
     {
-        private readonly CellManager _cellManager = new CellManager();
-        private readonly Random _random = new Random();
+    }
 
-        private int GridSize;
+    public GridManager(int gridSize)
+    {
+        GridSize = gridSize;
+    }
 
-        //Need a field to define size of Grid based on what the player clicks (10x10, 15x15, etc.)
-        public GridManager(int GridSize)
+    public Grid CreateGrid()
+    {
+        var grid = new Grid
         {
-            this.GridSize = GridSize;
-        }
+            Cells = new Cell[GridSize, GridSize]
+        };
 
-        public Grid CreateGrid()
+        double fillProbability = _random.NextDouble() * 0.3 + 0.5;
+
+        for (int r = 0; r < GridSize; r++)
         {
-            var grid = new Grid()
+            for (int c = 0; c < GridSize; c++)
             {
-                Cells = new Cell[GridSize, GridSize],
-            };
-
-            // Generate random pattern
-            double fillProbability = _random.NextDouble() * 0.3 + 0.5; 
-
-            for (int r = 0; r < GridSize; r++)
-            {
-                for (int c = 0; c < GridSize; c++)
-                {
-                    // Randomly decide if cell should be filled
-                    int value = _random.NextDouble() < fillProbability ? 1 : 0;
-                    grid.Cells[r, c] = _cellManager.CreateCell(r, c, value);
-                }
+                int value = _random.NextDouble() < fillProbability ? 1 : 0;
+                grid.Cells[r, c] = _cellManager.CreateCell(r, c, value);
             }
-
-            return grid;
         }
+
+        return grid;
+    }
+
+    public async Task<Guid> InsertAsync(Grid grid, Difficulty difficulty, bool rollback = false)
+    {
+        tblGrid entity = Map<Grid, tblGrid>(grid);
+
+        entity.Id = Guid.NewGuid();
+        entity.DifficultyId = (int)difficulty;
+
+        return await base.InsertAsync(entity, null, rollback);
     }
 }

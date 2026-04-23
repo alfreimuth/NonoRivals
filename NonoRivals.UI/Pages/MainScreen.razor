@@ -2,12 +2,15 @@
 @using Microsoft.AspNetCore.Components
 @using NonoRivals.UI.Components.Player
 @using NonoRivals.UI.Components.Shared
+@using NonoRivals.BL.Managers.PuzzleManagers
+@using NonoRivals.BL.Models.Puzzles
 @inject NavigationManager Nav
 @inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 @inject NonoRivals.UI.Services.UIStateService UIStateService
-@inject NonoRivals.BL.LeaderboardManager LeaderboardManager
-@inject NonoRivals.BL.PlayerManager PlayerManager
-@inject NonoRivals.BL.TournamentManager TournamentManager
+@inject NonoRivals.BL.Managers.LeaderboardManager LeaderboardManager
+@inject NonoRivals.BL.Managers.PlayerManager PlayerManager
+@inject NonoRivals.BL.Managers.TournamentManager TournamentManager
+@inject NonoRivals.BL.Managers.PuzzleManagers.PuzzleManager PuzzleManager
 @implements IDisposable
 
 <div style="position:fixed; left:12px; bottom:12px; z-index:1000; display:flex; flex-direction:column; gap:8px; width:190px;">
@@ -35,18 +38,18 @@
                     </div>
 
                     <div class="main__ten">
-                        <button type="button" class="size-card" style="width:100%;" @onclick="() => StartPuzzle(10)" disabled="@IsSuspended">
+                        <button type="button" class="size-card" style="width:100%;" @onclick="() => StartPuzzle(Difficulty.Practice)" disabled="@IsSuspended">
                             <div class="size-card__grid size-card__grid--10" aria-hidden="true">@MiniGrid(10)</div>
                             <div class="size-card__title">10 X 10</div>
-                            <div class="size-card__subtitle">@GetDifficultyLabel(10)</div>
+                            <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Practice)</div>
                             <div class="size-card__subtitle">@GetBasePointsLabel(10)</div>
                         </button>
                     </div>
 
-                    <button type="button" class="size-card" style="width:100%;" @onclick="() => StartPuzzle(15)" disabled="@IsSuspended">
+                    <button type="button" class="size-card" style="width:100%;" @onclick="() => StartPuzzle(Difficulty.Easy)" disabled="@IsSuspended">
                         <div class="size-card__grid size-card__grid--15">@MiniGrid(15)</div>
                         <div class="size-card__title">15 X 15</div>
-                        <div class="size-card__subtitle">@GetDifficultyLabel(15)</div>
+                        <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Easy)</div>
                         <div class="size-card__subtitle">@GetBasePointsLabel(15)</div>
                     </button>
                 </div>
@@ -64,16 +67,16 @@
                         </div>
                     </div>                 
                     <div style="display: flex; gap: 12px;">
-                        <button type="button" class="size-card" style="flex: 1;" @onclick="() => StartPuzzle(20)" disabled="@IsSuspended">
+                        <button type="button" class="size-card" style="flex: 1;" @onclick="() => StartPuzzle(Difficulty.Normal)" disabled="@IsSuspended">
                             <div class="size-card__grid size-card__grid--20">@MiniGrid(20)</div>
                             <div class="size-card__title">20 X 20</div>
-                            <div class="size-card__subtitle">@GetDifficultyLabel(20)</div>
+                            <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Normal)</div>
                             <div class="size-card__subtitle">@GetBasePointsLabel(20)</div>
                         </button>
-                        <button type="button" class="size-card" style="flex: 1;" @onclick="() => StartPuzzle(30)" disabled="@IsSuspended">
+                        <button type="button" class="size-card" style="flex: 1;" @onclick="() => StartPuzzle(Difficulty.Hard)" disabled="@IsSuspended">
                             <div class="size-card__grid size-card__grid--30">@MiniGrid(30)</div>
                             <div class="size-card__title">30 X 30</div>
-                            <div class="size-card__subtitle">@GetDifficultyLabel(30)</div>
+                            <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Hard)</div>
                             <div class="size-card__subtitle">@GetBasePointsLabel(30)</div>
                         </button>
                     </div>
@@ -140,7 +143,8 @@
     private PeriodicTimer? SuspensionTimer;
     private CancellationTokenSource? TimerCancellationSource;
     private Guid CurrentTournamentId;
-
+    [Inject]
+    public PuzzleStorageManager PuzzleStorageManager { get; set; } = default!;
     private sealed class LeaderRow
     {
         public int Place { get; set; }
@@ -299,16 +303,27 @@
         SetNormalLeaderboardState();
     }
 
-    private void StartPuzzle(int size)
+    private async Task StartPuzzle(Difficulty difficulty)
     {
+        var player = await CurrentPlayerService.GetCurrentPlayerAsync();
         if (IsSuspended)
         {
             UpdateSuspensionModalState();
             return;
         }
+        var puzzle = await PuzzleStorageManager.GetOrCreateAsync(player.Id, difficulty);
 
+        if (puzzle == null)
+        {
+            Console.WriteLine("Puzzle is null");
+            return;
+        }
+
+        Console.WriteLine($"Navigating to puzzle: {puzzle.Id}");
+
+        Nav.NavigateTo($"/puzzle/{puzzle.Id}");
         // Create a new puzzle from the API with the specified size
-        Nav.NavigateTo($"/gameboard?apiSize={size}");
+        //Nav.NavigateTo($"/gameboard?apiSize={difficulty}");
     }
 
     private void GoProfile()
@@ -402,18 +417,18 @@
         }
     }
 
-    private static string GetDifficultyLabel(int size)
+    private static string GetDifficultyLabel(Difficulty difficulty)
     {
-        switch (size)
+        switch (difficulty)
         {
-            case 10:
+            case Difficulty.Practice:
+                return "Practice";
+            case Difficulty.Easy:
                 return "Easy";
-            case 15:
-                return "Medium";
-            case 20:
+            case Difficulty.Normal:
+                return "Normal";
+            case Difficulty.Hard:
                 return "Hard";
-            case 30:
-                return "Expert";
             default:
                 return "Custom";
         }

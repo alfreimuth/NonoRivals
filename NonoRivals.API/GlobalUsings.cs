@@ -5,3 +5,4 @@ global using NonoRivals.PL.Data;
 global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.EntityFrameworkCore;
 global using NonoRivals.BL.Models.Tournaments;
+global using NonoRivals.BL.Managers;

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NonoRivals.BL.Models.Puzzles;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +12,10 @@ namespace NonoRivals.PL.Entities
         public Guid Id { get; set; }
         public Guid PlayerId { get; set; }
         public Guid PuzzleId { get; set; }
+
+        public int DifficultyId { get; set; }
+        public virtual tblDifficulty Difficulty { get; set; }
+        public bool IsActive { get; set; }
         public virtual tblPlayer Player { get; set; }
         public virtual tblPuzzle Puzzle { get; set;  }
     }

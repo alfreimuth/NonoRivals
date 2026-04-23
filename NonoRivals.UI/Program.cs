@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NonoRivals.BL;
+using NonoRivals.BL.Managers.PuzzleManagers;
 using NonoRivals.PL.Data;
 using NonoRivals.PL.Entities;
 using NonoRivals.UI;
@@ -17,6 +18,7 @@ builder.Services.AddScoped<ThemeService>();
 builder.Services.AddScoped<LocalStorageService>();
 builder.Services.AddScoped<NavigationService>();
 builder.Services.AddScoped<UIStateService>();
+builder.Services.AddScoped<PuzzleStorageManager>();
 
 // HttpClient
 builder.Services.AddScoped(sp => new HttpClient
@@ -31,9 +33,12 @@ builder.Services.AddDbContext<NonoRivalsEntities>(options =>
 });
 
 // Managers (BL layer)
-builder.Services.AddScoped<PlayerManager>();
-builder.Services.AddScoped<LeaderboardManager>();
-builder.Services.AddScoped<TournamentManager>();
+builder.Services.AddScoped<NonoRivals.BL.Managers.PlayerManager>();
+builder.Services.AddScoped<NonoRivals.BL.Managers.LeaderboardManager>();
+builder.Services.AddScoped<NonoRivals.BL.Managers.TournamentManager>();
+builder.Services.AddScoped<PuzzleStorageManager>();
+builder.Services.AddScoped<PuzzleManager>();
+builder.Services.AddScoped<GridManager>();
 
 // UI / API Services
 builder.Services.AddScoped<CurrentPlayerService>();

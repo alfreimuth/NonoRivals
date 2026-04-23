@@ -192,7 +192,7 @@
             double e = mistakes;
             double w = BasePoints;
 
-            double multiplier = Math.Exp(-(e * e) * 39.0 / w);
+            double multiplier = Math.Pow((-1.0 / 3.914) * e, 3);
             double score = w * multiplier;
 
             int finalScore = (int)Math.Floor(score);

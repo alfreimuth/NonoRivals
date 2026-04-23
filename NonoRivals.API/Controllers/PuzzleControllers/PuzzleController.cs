@@ -18,6 +18,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
             _context = context;
             _logger = logger;
         }
+        
 
         /// <summary>
         /// Get a puzzle with all related grid and cell data
@@ -64,7 +65,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
                 var grid = await _context.tblGrids
                     .Include(g => g.Cells)
                     .Include(g => g.Difficulty)
-                    .Where(g => g.DifficultyId == difficulty.Id)
+                    .Where(g => g.DifficultyId == difficulty.Ids)
                     .OrderBy(x => EF.Functions.Random())
                     .FirstOrDefaultAsync();
 
@@ -97,6 +98,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
         [HttpPost("create/{gridSize}")]
         public ActionResult<PuzzleResponseDto> CreatePuzzle(int gridSize)
         {
+            
             try
             {
                 // Validate grid size
@@ -121,6 +123,27 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating puzzle");
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        public async Task<ActionResult<PuzzleResponseDto>> getPuzzleById(Guid puzzleId)
+        {
+            try
+            {
+                var puzzle = await _context.tblPuzzles
+                    .Include(p => p.Grid)
+                    .ThenInclude(g => g.Cells)
+                    .Include(p => p.Grid)
+                    .ThenInclude(g => g.Difficulty)
+                    .FirstOrDefaultAsync(p => p.Id == puzzleId);
+                if (puzzle == null)
+                    return NotFound($"Puzzle with id {puzzleId} not found");
+                var response = MapPuzzleToDto(puzzle);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving puzzle");
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }

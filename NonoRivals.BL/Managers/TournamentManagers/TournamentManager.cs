@@ -6,7 +6,7 @@ using NonoRivals.BL.Models.Tournaments;
 using NonoRivals.PL.Entities;
 using System.Linq.Expressions;
 
-namespace NonoRivals.BL
+namespace NonoRivals.BL.Managers
 {
     public class TournamentManager : GenericManager<tblTournament>
     {

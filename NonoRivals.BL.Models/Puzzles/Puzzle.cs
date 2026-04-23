@@ -11,6 +11,7 @@
         public bool IsChecked { get; set; } = false;
         public int PuzzleErrors { get; set; }
         public int PuzzleScore { get; set; }
+        public Difficulty Difficulty { get; set; }
         public Grid? Grid { get; set; }
         public List<Clue> RowClues { get; set; }
         public List<Clue> ColumnClues { get; set; }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using NonoRivals.BL.Models.Puzzles;
 using NonoRivals.PL.Entities;
 using System;
 using System.Collections.Generic;
@@ -221,15 +222,15 @@ namespace NonoRivals.PL.Data
             }
             modelBuilder.Entity<tblDifficulty>(entity =>
             {
-                entity.HasKey(e => e.Id);
+                entity.HasKey(e => e.Ids);
                 entity.Property(e => e.Name).IsRequired();
             });
             List<tblDifficulty> difficulties = new List<tblDifficulty>
             {
-                new tblDifficulty { Id = difficultyId[0], Name = "Practice" },
-                new tblDifficulty { Id = difficultyId[1], Name = "Easy" },
-                new tblDifficulty { Id = difficultyId[2], Name = "Medium" },
-                new tblDifficulty { Id = difficultyId[3], Name = "Hard" }
+                new tblDifficulty { Id = difficultyId[0], Ids = 1, Name = "Practice" },
+                new tblDifficulty { Id = difficultyId[1], Ids = 2, Name = "Easy" },
+                new tblDifficulty { Id = difficultyId[2], Ids = 3, Name = "Medium" },
+                new tblDifficulty { Id = difficultyId[3], Ids = 4, Name = "Hard" }
             };
             modelBuilder.Entity<tblDifficulty>().HasData(difficulties);
         }
@@ -272,19 +273,19 @@ namespace NonoRivals.PL.Data
                 new tblGrid
                 {
                     Id = gridId[0],
-                    DifficultyId = difficultyId[0] // Practice
+                    DifficultyId = 1 // Practice
 
                 },
                 new tblGrid
                     {
                         Id = gridId[1],
-                        DifficultyId = difficultyId[1] // Easy
+                        DifficultyId = 2 // Easy
     
                     },
                     new tblGrid
                     {
                         Id = gridId[2],
-                        DifficultyId = difficultyId[2] // Medium
+                        DifficultyId = 3 // Medium
     
                     }
             };
@@ -399,37 +400,34 @@ namespace NonoRivals.PL.Data
         }
         private void CreatePuzzle(ModelBuilder modelBuilder)
         {
-            for (int i = 0; i < puzzleId.Length; i++)
-            {
-                puzzleId[i] = Guid.NewGuid();
-            }
+            // ...
             modelBuilder.Entity<tblPuzzle>(entity =>
             {
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.PuzzleErrors).IsRequired();
                 entity.Property(e => e.PuzzleScore).IsRequired();
                 entity.Property(e => e.IsChecked).IsRequired();
-                entity.Property(e => e.PuzzleScore).IsRequired();
                 entity.HasOne(e => e.Grid)
-                .WithOne()
-                .HasForeignKey<tblPuzzle>(p => p.GridId);
-                // RowClues/ColumnClues are not mapped as relationships to tblClue (tblClue belongs to Grid)
+                    .WithOne()
+                    .HasForeignKey<tblPuzzle>(p => p.GridId);
                 entity.Ignore(e => e.RowClues);
                 entity.Ignore(e => e.ColumnClues);
-
+                // NO PuzzleStorageId here
             });
+
             List<tblPuzzle> puzzles = new()
-            {
-                new tblPuzzle
-                {
-                    Id = puzzleId[0],
-                    GridId = gridId[0],
-                    PuzzleErrors = 0,
-                    PuzzleScore = 10,
-                    IsChecked = false,
-                    PuzzleStorageId = puzzleStorageId[0]
-                }
-            };
+    {
+        new tblPuzzle
+        {
+            Id = puzzleId[0],
+            GridId = gridId[0],
+            PuzzleErrors = 0,
+            PuzzleScore = 10,
+            IsChecked = false,
+            DifficultyId = 1
+            // NO PuzzleStorageId
+        }
+    };
             modelBuilder.Entity<tblPuzzle>().HasData(puzzles);
         }
         private void CreatePuzzleStorage(ModelBuilder modelBuilder)
@@ -456,7 +454,8 @@ namespace NonoRivals.PL.Data
                 {
                     Id = puzzleStorageId[0],
                     PlayerId = playerId[0],
-                    PuzzleId = puzzleId[0]
+                    PuzzleId = puzzleId[0],
+                    DifficultyId = 1,
                 }
             };
             modelBuilder.Entity<tblPuzzleStorage>().HasData(puzzleStorages);
