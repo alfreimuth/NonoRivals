@@ -1,0 +1,47 @@
+@using Microsoft.AspNetCore.Components
+
+<Modal Open="@Open"
+       OpenChanged="HandleOpenChanged"
+       Title="@Title"
+       CloseOnBackdrop="false">
+    <ChildContent>
+        <div class="modal__content">
+            @ChildContent
+        </div>
+    </ChildContent>
+
+    <FooterContent>
+        <div class="modal__footer">
+            <button type="button"
+                    class="btn btn--primary"
+                    @onclick="HandleUnderstood">
+                Understood
+            </button>
+        </div>
+    </FooterContent>
+</Modal>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter] public string Title { get; set; } = "Notice";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public EventCallback OnUnderstood { get; set; }
+
+    private async Task HandleOpenChanged(bool open)
+    {
+        Open = open;
+        await OpenChanged.InvokeAsync(open);
+    }
+
+    private async Task HandleUnderstood()
+    {
+        Open = false;
+        await OpenChanged.InvokeAsync(false);
+        
+        if (OnUnderstood.HasDelegate)
+            await OnUnderstood.InvokeAsync();
+    }
+}

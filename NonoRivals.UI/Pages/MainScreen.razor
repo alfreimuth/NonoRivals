@@ -15,6 +15,7 @@
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetEmptyLeaderboardState">Dev: Board Empty</button>
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetErrorLeaderboardState">Dev: Board Error</button>
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetLoadingLeaderboardState">Dev: Board Loading</button>
+    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="Understood">Dev: Pop-up</button>
     <button type="button" class="btn btn--primary" style="font-size:14px;" @onclick="ToggleSuspensionForTesting">
         @(IsSuspended ? "Dev: Unsuspend" : "Dev: Suspend")
     </button>
@@ -84,11 +85,7 @@
 
             </div>
 
-            <div class="main__bottom" style="margin-top: 20px; display: flex; justify-content: center;">
-                <button type="button" class="btn btn--ghost main__settings" @onclick="GoProfile" disabled="@IsSuspended">
-                    Settings
-                </button>
-            </div>
+            
         </div>
     </section>
 </div>
@@ -130,16 +127,26 @@
     </FooterContent>
 </Modal>
 
+<UnderstoodModal Open="@ShowUnderstoodModal"
+                 OpenChanged="HandleUnderstoodModalChanged"
+                 Title="@UnderstoodModalTitle"
+                 OnUnderstood="HandleUnderstoodConfirmed">
+    @((MarkupString)UnderstoodModalMessage)
+</UnderstoodModal>
+
 @code {
     private string PlayerName = "";
     private int Rank = 2;
     private string CurrentLeagueName = "";
     private string? CurrentPlayerProfilePictureUrl = "";
 
+    private bool ShowSuspensionModal;
+    private bool ShowUnderstoodModal;
+    private string UnderstoodModalTitle = "";
+    private string UnderstoodModalMessage = "";
+
     // In your OnInitializedAsync or wherever you load player data:
     //CurrentPlayerProfilePictureUrl = currentPlayer?.ProfilePictureUrl;
-
-    private bool ShowSuspensionModal;
 
     private bool IsLeaderboardLoading;
     private bool HasLeaderboardError;
@@ -318,15 +325,9 @@
         Nav.NavigateTo($"/gameboard?apiSize={size}");
     }
 
-    private void GoProfile()
+    private void Understood()
     {
-        if (IsSuspended)
-        {
-            UpdateSuspensionModalState();
-            return;
-        }
-
-        Nav.NavigateTo("/profile");
+        ShowUnderstoodNotification("Success", "Your settings have been saved successfully!");
     }
 
     private void ToggleSuspensionForTesting()
@@ -484,6 +485,25 @@
             }
         }
     };
+
+    private void ShowUnderstoodNotification(string title, string message)
+    {
+        UnderstoodModalTitle = title;
+        UnderstoodModalMessage = message;
+        ShowUnderstoodModal = true;
+    }
+
+    private Task HandleUnderstoodModalChanged(bool open)
+    {
+        ShowUnderstoodModal = open;
+        return Task.CompletedTask;
+    }
+
+    private void HandleUnderstoodConfirmed()
+    {
+        // Handle any post-understood actions here if needed
+        StateHasChanged();
+    }
 
     public void Dispose()
     {
