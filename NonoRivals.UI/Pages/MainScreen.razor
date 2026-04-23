@@ -27,7 +27,10 @@
             <div class="main__flex-container" style="display: flex; gap: 24px; align-items: stretch; width: 100%;">                
                 <div class="main__left-col" style="flex: 1; display: flex; flex-direction: column; gap: 20px;">
                     <div class="main__player">
-                        <PlayerInfoCard PlayerName="@PlayerName" Rank="@Rank" LeagueName="@CurrentLeagueName" />
+                        <PlayerInfoCard PlayerName="@PlayerName" 
+                                        Rank="@Rank" 
+                                        LeagueName="@CurrentLeagueName"
+                                        ProfilePictureUrl="@CurrentPlayerProfilePictureUrl" />
                         <div class="main__tips">
                             <div>Need A Refresh? Try a Practice Board!</div>
                             <div>Relearn Some Helpful Strategies Too!</div>
@@ -131,6 +134,10 @@
     private string PlayerName = "";
     private int Rank = 2;
     private string CurrentLeagueName = "";
+    private string? CurrentPlayerProfilePictureUrl = "";
+
+    // In your OnInitializedAsync or wherever you load player data:
+    //CurrentPlayerProfilePictureUrl = currentPlayer?.ProfilePictureUrl;
 
     private bool ShowSuspensionModal;
 

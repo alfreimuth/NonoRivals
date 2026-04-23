@@ -1,9 +1,22 @@
 ﻿@using Microsoft.AspNetCore.Components
 
+@inject NonoRivals.UI.Services.UIStateService UIStateService
+@inject NavigationManager Nav
+
 <div style="display:flex; align-items:center; gap:14px; color:inherit;">
-    <div aria-label="Player profile picture"
-         style="width:52px; height:52px; border:2px solid currentColor; border-radius:999px; flex:0 0 auto; opacity:0.9;">
-    </div>
+    <button type="button" 
+            @onclick="GoProfile" 
+            style="width:52px; height:52px; border:2px solid currentColor; border-radius:999px; flex:0 0 auto; opacity:0.9; background:transparent; padding:0; cursor:pointer;">
+        @if (!string.IsNullOrEmpty(ProfilePictureUrl))
+        {
+            <img src="@ProfilePictureUrl"
+                 alt="Player avatar"
+                 style="width:100%; height:100%; border-radius:999px; object-fit:cover; display:block;" />
+        }
+        <img src="images/logo.png" 
+             alt="Player avatar"
+             style="width:100%; height:100%; border-radius:999px; object-fit:cover; display:block;" />
+    </button>
 
     <div style="display:flex; flex-direction:column; gap:6px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -29,4 +42,31 @@
     [Parameter] public string PlayerName { get; set; } = "";
     [Parameter] public int Rank { get; set; }
     [Parameter] public string LeagueName { get; set; } = "";
+    [Parameter] public string? ProfilePictureUrl { get; set; }
+
+    private bool ShowSuspensionModal;
+
+    // private bool IsSuspended
+    // {
+    //     get
+    //     {
+    //         return UIStateService.IsSuspended;
+    //     }
+    // }
+
+    private void UpdateSuspensionModalState()
+    {
+        ShowSuspensionModal = UIStateService.IsSuspended && !UIStateService.SuspensionModalDismissed;
+    }
+
+    private void GoProfile()
+    {
+        // if (IsSuspended)
+        // {
+        //     UpdateSuspensionModalState();
+        //     return;
+        // }
+
+        Nav.NavigateTo("/profile");
+    }
 }
