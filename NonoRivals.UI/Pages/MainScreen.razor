@@ -354,12 +354,12 @@
             return;
         }
 
-        var puzzle = await PuzzleStorageManager.GetOrCreateAsync(player.Id, difficulty);
+        var storage = await PuzzleStorageManager.GetOrCreateAsync(player.Id, difficulty);
 
-        if (puzzle == null)
+        if (storage == null || storage.PuzzleId == Guid.Empty)
             return;
 
-        Nav.NavigateTo($"/puzzle/{puzzle.Id}");
+        Nav.NavigateTo($"/gameboard/{storage.PuzzleId}");
     }
 
     private void GoToLogin()

@@ -17,7 +17,7 @@ namespace NonoRivals.PL.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.3")
+                .HasAnnotation("ProductVersion", "10.0.7")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -45,175 +45,175 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("dab8bb1a-de0a-42ff-bc79-8d4a5afcc612"),
+                            Id = new Guid("6ef7033a-72f5-4f92-bed3-173c9abc31d8"),
                             MaxAge = 4,
                             MinAge = 0,
                             Name = "0-4"
                         },
                         new
                         {
-                            Id = new Guid("e936978d-d547-41c5-bf0e-256a7a303de9"),
+                            Id = new Guid("782b4f7a-7f42-454d-805f-b357a8375a3d"),
                             MaxAge = 8,
                             MinAge = 5,
                             Name = "5-8"
                         },
                         new
                         {
-                            Id = new Guid("55f65379-cf73-4d42-bfd3-e2a88b7fbe0c"),
+                            Id = new Guid("3ea0c0d8-e856-4462-8039-91891290c19b"),
                             MaxAge = 12,
                             MinAge = 9,
                             Name = "9-12"
                         },
                         new
                         {
-                            Id = new Guid("756ca325-1437-4ccb-8e05-7c0facd85d2d"),
+                            Id = new Guid("49fe9471-2d10-4c8f-8c7f-ba8829047ef7"),
                             MaxAge = 16,
                             MinAge = 13,
                             Name = "13-16"
                         },
                         new
                         {
-                            Id = new Guid("6b11923c-f71b-4745-a9c1-f27d9f65aa38"),
+                            Id = new Guid("a96d62b3-08e9-47be-80dd-41158c1655b0"),
                             MaxAge = 20,
                             MinAge = 17,
                             Name = "17-20"
                         },
                         new
                         {
-                            Id = new Guid("65eb4909-5f5b-4196-ad15-5bc6563210f2"),
+                            Id = new Guid("076cad3f-465e-4e1a-812a-62e3017acf12"),
                             MaxAge = 24,
                             MinAge = 21,
                             Name = "21-24"
                         },
                         new
                         {
-                            Id = new Guid("91a0f196-c449-4d91-81a0-29fb01e7532b"),
+                            Id = new Guid("7b453bc8-588b-437d-9c64-73d8084c2a15"),
                             MaxAge = 28,
                             MinAge = 25,
                             Name = "25-28"
                         },
                         new
                         {
-                            Id = new Guid("dcf1394c-b5c6-48f0-b56e-341f4eb59f87"),
+                            Id = new Guid("b14a8a7d-6796-45ed-9887-8e819fb58944"),
                             MaxAge = 32,
                             MinAge = 29,
                             Name = "29-32"
                         },
                         new
                         {
-                            Id = new Guid("c9f38571-ff9f-4a8b-98ef-472e107a6d80"),
+                            Id = new Guid("39425327-d4ee-452b-aa02-da1f1d59c932"),
                             MaxAge = 36,
                             MinAge = 33,
                             Name = "33-36"
                         },
                         new
                         {
-                            Id = new Guid("1da31b28-1685-465c-be32-e80c6d92e847"),
+                            Id = new Guid("b593f309-8bf1-4832-ba6e-45812b9af0bd"),
                             MaxAge = 40,
                             MinAge = 37,
                             Name = "37-40"
                         },
                         new
                         {
-                            Id = new Guid("119dad18-2c91-4711-a0a9-6064bd89cd49"),
+                            Id = new Guid("27ded111-4152-4457-96e2-904c67415146"),
                             MaxAge = 44,
                             MinAge = 41,
                             Name = "41-44"
                         },
                         new
                         {
-                            Id = new Guid("c1cfb7e0-d62e-4abf-9c28-bf352db09f53"),
+                            Id = new Guid("ca827d58-c1a1-4d3a-814a-4e486cf92edf"),
                             MaxAge = 48,
                             MinAge = 45,
                             Name = "45-48"
                         },
                         new
                         {
-                            Id = new Guid("6b636bc6-d1ea-4f43-81af-c3c4c5056938"),
+                            Id = new Guid("ca5e72b1-67e7-4747-9a5f-30528a923ef4"),
                             MaxAge = 52,
                             MinAge = 49,
                             Name = "49-52"
                         },
                         new
                         {
-                            Id = new Guid("2ccf2f7d-ebfa-4987-b9a8-80539b686b9b"),
+                            Id = new Guid("20267942-f10a-4cbb-957d-49ace6006df8"),
                             MaxAge = 56,
                             MinAge = 53,
                             Name = "53-56"
                         },
                         new
                         {
-                            Id = new Guid("0cae93dd-05d8-4b60-af2d-a7f4b117d7e0"),
+                            Id = new Guid("748423f9-1fe3-4f78-89f9-c96d5f5f6332"),
                             MaxAge = 60,
                             MinAge = 57,
                             Name = "57-60"
                         },
                         new
                         {
-                            Id = new Guid("1fd7c2eb-c0bf-40d4-aca0-6a9039b1ed98"),
+                            Id = new Guid("86083477-3bde-4250-9785-2f71a340da01"),
                             MaxAge = 64,
                             MinAge = 61,
                             Name = "61-64"
                         },
                         new
                         {
-                            Id = new Guid("22a74686-593b-4c46-b42a-f46e3a1468e9"),
+                            Id = new Guid("da548145-08e3-405a-9eda-7cfa12fe42c6"),
                             MaxAge = 68,
                             MinAge = 65,
                             Name = "65-68"
                         },
                         new
                         {
-                            Id = new Guid("b4894971-ea40-4a88-86ec-224b984d97db"),
+                            Id = new Guid("490d8863-0a3c-48cc-a392-f35782ae4872"),
                             MaxAge = 72,
                             MinAge = 69,
                             Name = "69-72"
                         },
                         new
                         {
-                            Id = new Guid("42b49326-a364-4e79-b5ef-1ab375c95031"),
+                            Id = new Guid("12fe454a-896d-4e5c-bc18-2001486cd773"),
                             MaxAge = 76,
                             MinAge = 73,
                             Name = "73-76"
                         },
                         new
                         {
-                            Id = new Guid("a454acd5-eb00-4259-b5e2-30d0934f11ed"),
+                            Id = new Guid("4231cdee-61d3-4e44-a57e-d3e58a86096e"),
                             MaxAge = 80,
                             MinAge = 77,
                             Name = "77-80"
                         },
                         new
                         {
-                            Id = new Guid("1a31929f-073e-498b-80c3-770050e68233"),
+                            Id = new Guid("65a30031-26f6-471f-97ba-20bd72a1a16b"),
                             MaxAge = 84,
                             MinAge = 81,
                             Name = "81-84"
                         },
                         new
                         {
-                            Id = new Guid("08f126c7-1067-45dd-8c41-e32209bc3321"),
+                            Id = new Guid("f8d0f977-bdd3-4d79-9ac0-13d366bce27a"),
                             MaxAge = 88,
                             MinAge = 85,
                             Name = "85-88"
                         },
                         new
                         {
-                            Id = new Guid("ba3993ad-ae01-4485-be24-2923992cb719"),
+                            Id = new Guid("02f26b53-4f79-4419-9cbe-a39822d17c17"),
                             MaxAge = 92,
                             MinAge = 89,
                             Name = "89-92"
                         },
                         new
                         {
-                            Id = new Guid("e3d116ff-fd82-42a5-83f2-0f1ca152d42f"),
+                            Id = new Guid("d464541e-f748-444b-8e93-1637d736c65c"),
                             MaxAge = 96,
                             MinAge = 93,
                             Name = "93-96"
                         },
                         new
                         {
-                            Id = new Guid("004cc58e-72b2-4e48-aa2d-d6317d3c4194"),
+                            Id = new Guid("6c804b70-71d7-4ea2-88ee-838896b8dee0"),
                             MaxAge = 100,
                             MinAge = 97,
                             Name = "97-100"
@@ -243,21 +243,21 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("e6a35cf9-d180-4fa3-8327-0066a4dfc504"),
-                            AgeBracketId = new Guid("55f65379-cf73-4d42-bfd3-e2a88b7fbe0c"),
-                            ZipBracketId = new Guid("36d9c23b-2d10-4c1e-a800-13376a2beaa7")
+                            Id = new Guid("260deeb4-dd32-437f-be07-c6517aa58add"),
+                            AgeBracketId = new Guid("3ea0c0d8-e856-4462-8039-91891290c19b"),
+                            ZipBracketId = new Guid("3f0d6061-2076-4e8e-8806-a55df553f061")
                         },
                         new
                         {
-                            Id = new Guid("04f011ce-403e-4223-b770-5f5405783f96"),
-                            AgeBracketId = new Guid("e936978d-d547-41c5-bf0e-256a7a303de9"),
-                            ZipBracketId = new Guid("5c0da1ec-3ae1-4647-842c-d871fd6ed950")
+                            Id = new Guid("47c107ca-9721-431b-92f7-e9449f54038f"),
+                            AgeBracketId = new Guid("782b4f7a-7f42-454d-805f-b357a8375a3d"),
+                            ZipBracketId = new Guid("15ac2e9f-f66b-4d10-bc27-8a5e1f21164e")
                         },
                         new
                         {
-                            Id = new Guid("b0adf53e-77a2-4eed-aaf8-7c82d8c85770"),
-                            AgeBracketId = new Guid("756ca325-1437-4ccb-8e05-7c0facd85d2d"),
-                            ZipBracketId = new Guid("143b9248-2d10-43bb-9ef8-5f73d41573df")
+                            Id = new Guid("95da1783-c1b7-461e-8b42-5e055aa8e98b"),
+                            AgeBracketId = new Guid("49fe9471-2d10-4c8f-8c7f-ba8829047ef7"),
+                            ZipBracketId = new Guid("7819feba-c427-44c9-998e-d43775d1db3a")
                         });
                 });
 
@@ -290,161 +290,161 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("e9fc6f4b-4e7c-4a35-96ff-b71f359e6fe6"),
+                            Id = new Guid("4d72fdbf-8fc6-49d7-a945-33c76374e669"),
                             ClueType = 0,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 0,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("bc31b0d4-a9b9-4a99-9375-027a4c58e377"),
+                            Id = new Guid("e85453b0-62ac-4a4e-ada4-0ac2d586f794"),
                             ClueType = 0,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 1,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("ef32f9a2-a736-42ef-ad06-4997070a209b"),
+                            Id = new Guid("6054a70d-5761-44a0-b4ed-a3501a018dc6"),
                             ClueType = 0,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 2,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("e6b39517-c16a-4437-95b5-585172fc96cf"),
+                            Id = new Guid("f4ad538f-5a15-42ef-bace-d92d4257e7ad"),
                             ClueType = 0,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 3,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("6c5f46f7-dd7b-481f-9ae4-e85708515a82"),
+                            Id = new Guid("a67bbf7e-5592-4422-b6ab-60808d2764e8"),
                             ClueType = 0,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 4,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("39d6fada-2a84-44d5-a43f-9716f93619ad"),
+                            Id = new Guid("1428d0bd-3f03-41b1-b814-6ff3e166f202"),
                             ClueType = 0,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 5,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("e405b745-4ace-4067-a3b0-6978bcc595a7"),
+                            Id = new Guid("b88da154-8d7e-401f-877c-d0284b872879"),
                             ClueType = 0,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 6,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("c4753558-b7fd-4d89-91e1-210150ea01cd"),
+                            Id = new Guid("9cb55ca8-53a8-4e83-af4b-ed5ea3b81d24"),
                             ClueType = 0,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 7,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("039e5aaa-80e5-45eb-b7d5-5ec40677bdf2"),
+                            Id = new Guid("296a54f1-1fa2-488c-8d26-b4324d255159"),
                             ClueType = 0,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 8,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("9761d8ad-6e35-4638-874a-d2cdbc2ebf8c"),
+                            Id = new Guid("0b38ca2e-0319-4960-bf89-cd67072b17d0"),
                             ClueType = 0,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 9,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("296d79a1-8e0e-49b7-b287-25cc524969fb"),
+                            Id = new Guid("c1e0f9a0-ad32-4c01-85a2-af5d80a8f171"),
                             ClueType = 1,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 0,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("40730966-20e2-495c-abcf-40baa2a048a1"),
+                            Id = new Guid("264a4dc8-3bb7-47e7-b81a-0f6a8e34437a"),
                             ClueType = 1,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 1,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("8cd98e98-4f9e-4b03-bf98-5dd1368431ff"),
+                            Id = new Guid("d9e171fe-9011-4938-9cc0-b42f76fc35d8"),
                             ClueType = 1,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 2,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("938e16c8-c5d8-43b0-8e85-80c846fd20b4"),
+                            Id = new Guid("966684be-0a9c-46d8-b331-80d8d3ba0f08"),
                             ClueType = 1,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 3,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("5295e785-0b4a-4ccd-8e74-7d14ec2d27bf"),
+                            Id = new Guid("6c919cb9-bd22-4fa5-a4b1-004834969bb6"),
                             ClueType = 1,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 4,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("5ae8809e-70cc-4410-919a-222363601687"),
+                            Id = new Guid("5b1e8227-9165-467d-8792-cc60805a39f9"),
                             ClueType = 1,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 5,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("f2756fa7-fa3a-423e-81b0-051046f448a3"),
+                            Id = new Guid("7a935242-fe1e-4e5c-abda-a95197812bf7"),
                             ClueType = 1,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 6,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("962e6b12-7b9b-4a46-b840-271f26785a40"),
+                            Id = new Guid("551d9306-d3b3-4c74-85ff-de75a5d71574"),
                             ClueType = 1,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 7,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("a858fb42-eb3f-43a0-b2b0-b39430bcecbf"),
+                            Id = new Guid("8475ddb8-7e69-44e8-98e9-2870a76f84e3"),
                             ClueType = 1,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 8,
                             Values = "1"
                         },
                         new
                         {
-                            Id = new Guid("4f7a3ac0-9c8e-4b9e-a1a8-146e623a3998"),
+                            Id = new Guid("d1fb2b99-5af1-4d24-a63f-0d6e6fa27f26"),
                             ClueType = 1,
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             Index = 9,
                             Values = "1"
                         });
@@ -452,37 +452,46 @@ namespace NonoRivals.PL.Migrations
 
             modelBuilder.Entity("NonoRivals.PL.Entities.tblDifficulty", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Ids")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Ids"));
+
+                    b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("Id");
+                    b.HasKey("Ids");
 
                     b.ToTable("tblDifficulties");
 
                     b.HasData(
                         new
                         {
-                            Id = new Guid("d9516485-79c9-4729-90cc-6e7f7a723c0e"),
+                            Ids = 1,
+                            Id = new Guid("c2fe3a4a-1bf4-4485-b508-e50b94a1f7aa"),
                             Name = "Practice"
                         },
                         new
                         {
-                            Id = new Guid("03cf1dc3-ee6f-4a4e-8191-5918fc0ed999"),
+                            Ids = 2,
+                            Id = new Guid("4720d9be-5449-4a49-ba8e-b5f7248f452b"),
                             Name = "Easy"
                         },
                         new
                         {
-                            Id = new Guid("4dde5536-01c2-4c80-bf7f-79b5a13f4754"),
+                            Ids = 3,
+                            Id = new Guid("766a3ef0-512c-4ef4-83ce-76cb3dbc77ec"),
                             Name = "Medium"
                         },
                         new
                         {
-                            Id = new Guid("043cdd23-77a4-4f98-a05c-018299e3baeb"),
+                            Ids = 4,
+                            Id = new Guid("b5c6950f-1d6e-473b-b7fe-8eb3f0bdd5f3"),
                             Name = "Hard"
                         });
                 });
@@ -493,8 +502,8 @@ namespace NonoRivals.PL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("DifficultyId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("DifficultyId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -505,18 +514,18 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
-                            DifficultyId = new Guid("d9516485-79c9-4729-90cc-6e7f7a723c0e")
+                            Id = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
+                            DifficultyId = 1
                         },
                         new
                         {
-                            Id = new Guid("615ccef0-8f83-44ae-b6cf-06f2a41b6c95"),
-                            DifficultyId = new Guid("03cf1dc3-ee6f-4a4e-8191-5918fc0ed999")
+                            Id = new Guid("5e3b5ce8-8962-4968-9349-a37b8347ed7a"),
+                            DifficultyId = 2
                         },
                         new
                         {
-                            Id = new Guid("4aefb14b-2016-4c0c-a16c-9e328a0152ed"),
-                            DifficultyId = new Guid("4dde5536-01c2-4c80-bf7f-79b5a13f4754")
+                            Id = new Guid("8aec3c85-ab92-4e7a-939d-01367768973b"),
+                            DifficultyId = 3
                         });
                 });
 
@@ -607,47 +616,50 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("9a130e12-54b4-4c6d-95e4-729aa3abd8a2"),
+                            Id = new Guid("4d12e950-6cc7-46b9-ae65-cbe2c7a1840f"),
                             Age = 26,
-                            AgeBracketId = new Guid("91a0f196-c449-4d91-81a0-29fb01e7532b"),
-                            AgeZipBracketId = new Guid("e6a35cf9-d180-4fa3-8327-0066a4dfc504"),
+                            AgeBracketId = new Guid("7b453bc8-588b-437d-9c64-73d8084c2a15"),
+                            AgeZipBracketId = new Guid("260deeb4-dd32-437f-be07-c6517aa58add"),
                             BirthDate = new DateOnly(2000, 1, 1),
-                            CurrentTournamentScore = 150,
+                            CurrentTournamentScore = 0,
                             Email = "alpha@test.com",
                             ThemeId = 4,
+                            TournamentId = new Guid("d85e6fc7-4b45-4203-9e63-32f365678b1a"),
                             Username = "Alpha",
                             Zip = 90210,
-                            ZipBracketId = new Guid("36d9c23b-2d10-4c1e-a800-13376a2beaa7"),
+                            ZipBracketId = new Guid("3f0d6061-2076-4e8e-8806-a55df553f061"),
                             password = "YxhVOJnarilBcYwCUIru6TivGhw="
                         },
                         new
                         {
-                            Id = new Guid("5db7908a-3545-4d98-b837-bc7a6e51bac0"),
+                            Id = new Guid("a339ae75-faf4-4ab9-9b10-88ba40b13de1"),
                             Age = 15,
-                            AgeBracketId = new Guid("756ca325-1437-4ccb-8e05-7c0facd85d2d"),
-                            AgeZipBracketId = new Guid("04f011ce-403e-4223-b770-5f5405783f96"),
+                            AgeBracketId = new Guid("49fe9471-2d10-4c8f-8c7f-ba8829047ef7"),
+                            AgeZipBracketId = new Guid("260deeb4-dd32-437f-be07-c6517aa58add"),
                             BirthDate = new DateOnly(2010, 5, 1),
-                            CurrentTournamentScore = 90,
+                            CurrentTournamentScore = 0,
                             Email = "bravo@test.com",
                             ThemeId = 1,
+                            TournamentId = new Guid("d85e6fc7-4b45-4203-9e63-32f365678b1a"),
                             Username = "Bravo",
                             Zip = 15000,
-                            ZipBracketId = new Guid("5c0da1ec-3ae1-4647-842c-d871fd6ed950"),
+                            ZipBracketId = new Guid("15ac2e9f-f66b-4d10-bc27-8a5e1f21164e"),
                             password = "hashed"
                         },
                         new
                         {
-                            Id = new Guid("195277d9-dc03-4524-9582-5a304a125a02"),
+                            Id = new Guid("b2c47965-af33-4833-8299-c965b45d0c00"),
                             Age = 40,
-                            AgeBracketId = new Guid("65eb4909-5f5b-4196-ad15-5bc6563210f2"),
-                            AgeZipBracketId = new Guid("b0adf53e-77a2-4eed-aaf8-7c82d8c85770"),
+                            AgeBracketId = new Guid("076cad3f-465e-4e1a-812a-62e3017acf12"),
+                            AgeZipBracketId = new Guid("260deeb4-dd32-437f-be07-c6517aa58add"),
                             BirthDate = new DateOnly(1985, 10, 1),
-                            CurrentTournamentScore = 120,
+                            CurrentTournamentScore = 0,
                             Email = "charlie@test.com",
                             ThemeId = 2,
+                            TournamentId = new Guid("d85e6fc7-4b45-4203-9e63-32f365678b1a"),
                             Username = "Charlie",
                             Zip = 10001,
-                            ZipBracketId = new Guid("143b9248-2d10-43bb-9ef8-5f73d41573df"),
+                            ZipBracketId = new Guid("7819feba-c427-44c9-998e-d43775d1db3a"),
                             password = "hashed"
                         });
                 });
@@ -676,24 +688,24 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("ac3bb03f-5af6-4ef0-ab97-ca6d932fcc74"),
+                            Id = new Guid("1cce8ffc-6748-4323-926c-e92c3d9175fe"),
                             Percent = 45m,
                             Place = 1,
-                            TournamentId = new Guid("7f7e4853-8db0-44a8-80e8-ca73bae93222")
+                            TournamentId = new Guid("d85e6fc7-4b45-4203-9e63-32f365678b1a")
                         },
                         new
                         {
-                            Id = new Guid("f1723d01-d60e-4c26-a317-881baf6d463f"),
+                            Id = new Guid("94dfddd1-b89b-48b2-91a3-d1473381af24"),
                             Percent = 10m,
                             Place = 2,
-                            TournamentId = new Guid("7f7e4853-8db0-44a8-80e8-ca73bae93222")
+                            TournamentId = new Guid("d85e6fc7-4b45-4203-9e63-32f365678b1a")
                         },
                         new
                         {
-                            Id = new Guid("4c62d01d-f094-4078-a55b-5e87462009c0"),
+                            Id = new Guid("8aca7457-e201-4f4c-948f-d2fb5da8edfd"),
                             Percent = 5m,
                             Place = 3,
-                            TournamentId = new Guid("7f7e4853-8db0-44a8-80e8-ca73bae93222")
+                            TournamentId = new Guid("d85e6fc7-4b45-4203-9e63-32f365678b1a")
                         });
                 });
 
@@ -702,6 +714,9 @@ namespace NonoRivals.PL.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("DifficultyId")
+                        .HasColumnType("int");
 
                     b.Property<Guid>("GridId")
                         .HasColumnType("uniqueidentifier");
@@ -720,22 +735,23 @@ namespace NonoRivals.PL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DifficultyId");
+
                     b.HasIndex("GridId")
                         .IsUnique();
-
-                    b.HasIndex("PuzzleStorageId");
 
                     b.ToTable("tblPuzzles");
 
                     b.HasData(
                         new
                         {
-                            Id = new Guid("c64a6c63-d4e0-41e6-9aa7-1f230954a1db"),
-                            GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                            Id = new Guid("2e95349a-e86c-4f84-9fd7-de36ba84ef7f"),
+                            DifficultyId = 1,
+                            GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                             IsChecked = false,
                             PuzzleErrors = 0,
                             PuzzleScore = 10,
-                            PuzzleStorageId = new Guid("2524df3e-768f-4914-ac42-a5ba5760a70e")
+                            PuzzleStorageId = new Guid("00000000-0000-0000-0000-000000000000")
                         });
                 });
 
@@ -745,6 +761,26 @@ namespace NonoRivals.PL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("CurrentScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DifficultyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FilledCells")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MarkedCells")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Mistakes")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("PlayerId")
                         .HasColumnType("uniqueidentifier");
 
@@ -753,17 +789,29 @@ namespace NonoRivals.PL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PlayerId")
+                    b.HasIndex("DifficultyId");
+
+                    b.HasIndex("PuzzleId")
                         .IsUnique();
+
+                    b.HasIndex("PlayerId", "DifficultyId")
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1");
 
                     b.ToTable("tblPuzzleStorages");
 
                     b.HasData(
                         new
                         {
-                            Id = new Guid("2524df3e-768f-4914-ac42-a5ba5760a70e"),
-                            PlayerId = new Guid("9a130e12-54b4-4c6d-95e4-729aa3abd8a2"),
-                            PuzzleId = new Guid("00000000-0000-0000-0000-000000000000")
+                            Id = new Guid("885258cd-4b7f-4526-94de-52c4c2698b50"),
+                            CurrentScore = 0,
+                            DifficultyId = 1,
+                            FilledCells = "",
+                            IsActive = true,
+                            MarkedCells = "",
+                            Mistakes = 0,
+                            PlayerId = new Guid("4d12e950-6cc7-46b9-ae65-cbe2c7a1840f"),
+                            PuzzleId = new Guid("2e95349a-e86c-4f84-9fd7-de36ba84ef7f")
                         });
                 });
 
@@ -806,12 +854,12 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("3eaed2a9-a267-498c-8660-a68311da4bf4"),
+                            Id = new Guid("f832443c-a980-4707-a6f1-8bab5b365b32"),
                             AutoRenew = true,
-                            CreatedOn = new DateTime(2026, 4, 14, 3, 5, 52, 622, DateTimeKind.Utc).AddTicks(6212),
-                            PlayerId = new Guid("9a130e12-54b4-4c6d-95e4-729aa3abd8a2"),
-                            StartDate = new DateTime(2026, 3, 13, 22, 5, 52, 622, DateTimeKind.Local).AddTicks(6723),
-                            SubscriptionStatusId = new Guid("29aa5b3f-bfcc-4572-8890-01d227d0a514")
+                            CreatedOn = new DateTime(2026, 4, 28, 19, 5, 46, 957, DateTimeKind.Utc).AddTicks(7799),
+                            PlayerId = new Guid("4d12e950-6cc7-46b9-ae65-cbe2c7a1840f"),
+                            StartDate = new DateTime(2026, 3, 28, 14, 5, 46, 957, DateTimeKind.Local).AddTicks(9070),
+                            SubscriptionStatusId = new Guid("15c33302-85bc-496f-9d89-9c1603d7b2da")
                         });
                 });
 
@@ -832,27 +880,27 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("b692c50c-704c-4583-bc0a-484e3267847d"),
+                            Id = new Guid("0e4337b3-a9cc-4ad6-b0ac-41329a777ad6"),
                             Description = "HoldingForTournament"
                         },
                         new
                         {
-                            Id = new Guid("29aa5b3f-bfcc-4572-8890-01d227d0a514"),
+                            Id = new Guid("15c33302-85bc-496f-9d89-9c1603d7b2da"),
                             Description = "Active"
                         },
                         new
                         {
-                            Id = new Guid("9f0f3b1c-3108-4ea7-8f81-a87b9058e68a"),
+                            Id = new Guid("76ef0552-65f5-4737-a94b-0c06a5941c61"),
                             Description = "Suspended"
                         },
                         new
                         {
-                            Id = new Guid("92b3e8ce-ecff-452a-a164-2d5af700d29e"),
+                            Id = new Guid("4d973d33-4a6e-4d90-9ae9-eedbfc74cb77"),
                             Description = "Cancelled"
                         },
                         new
                         {
-                            Id = new Guid("31c85287-2d05-4322-85e0-aea470bf349c"),
+                            Id = new Guid("6d6dd5bf-c543-4304-93a9-dad6079dd70a"),
                             Description = "Inactive"
                         });
                 });
@@ -890,12 +938,12 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("e2f1e05b-bc64-4b2f-89c5-dd7dc391ae3b"),
+                            Id = new Guid("350f75ee-13db-442c-9065-87b6f244da3b"),
                             DidCheat = false,
-                            EndTime = new DateTime(2026, 4, 13, 22, 5, 52, 636, DateTimeKind.Local).AddTicks(9883),
-                            PlayerId = new Guid("9a130e12-54b4-4c6d-95e4-729aa3abd8a2"),
-                            PuzzleId = new Guid("c64a6c63-d4e0-41e6-9aa7-1f230954a1db"),
-                            StartTime = new DateTime(2026, 4, 13, 22, 0, 52, 636, DateTimeKind.Local).AddTicks(9623)
+                            EndTime = new DateTime(2026, 4, 28, 14, 5, 46, 970, DateTimeKind.Local).AddTicks(455),
+                            PlayerId = new Guid("4d12e950-6cc7-46b9-ae65-cbe2c7a1840f"),
+                            PuzzleId = new Guid("2e95349a-e86c-4f84-9fd7-de36ba84ef7f"),
+                            StartTime = new DateTime(2026, 4, 28, 14, 0, 46, 969, DateTimeKind.Local).AddTicks(9782)
                         });
                 });
 
@@ -940,39 +988,39 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("7f7e4853-8db0-44a8-80e8-ca73bae93222"),
-                            AgeZipBracketId = new Guid("e6a35cf9-d180-4fa3-8327-0066a4dfc504"),
-                            CreatedOn = new DateTime(2026, 4, 13, 22, 5, 52, 587, DateTimeKind.Local).AddTicks(5369),
-                            EndDate = new DateTime(2026, 4, 27, 22, 5, 52, 589, DateTimeKind.Local).AddTicks(8734),
-                            MaxPlayers = 10000000,
+                            Id = new Guid("d85e6fc7-4b45-4203-9e63-32f365678b1a"),
+                            AgeZipBracketId = new Guid("260deeb4-dd32-437f-be07-c6517aa58add"),
+                            CreatedOn = new DateTime(2026, 4, 28, 14, 5, 46, 874, DateTimeKind.Local).AddTicks(1225),
+                            EndDate = new DateTime(2026, 5, 12, 14, 5, 46, 877, DateTimeKind.Local).AddTicks(8617),
+                            MaxPlayers = 10,
                             PoolValue = 0m,
-                            StartDate = new DateTime(2026, 4, 13, 22, 5, 52, 589, DateTimeKind.Local).AddTicks(8487),
+                            StartDate = new DateTime(2026, 4, 28, 14, 5, 46, 877, DateTimeKind.Local).AddTicks(7962),
                             TAZBNumber = 0,
-                            TournamentStatusId = new Guid("b4fdc335-6482-429b-962b-c37249889b79")
+                            TournamentStatusId = new Guid("e6ff1677-b60e-4177-8961-f9bdf69aa7aa")
                         },
                         new
                         {
-                            Id = new Guid("32005054-f445-496f-a7ed-db0ecd952994"),
-                            AgeZipBracketId = new Guid("04f011ce-403e-4223-b770-5f5405783f96"),
-                            CreatedOn = new DateTime(2026, 4, 13, 22, 5, 52, 589, DateTimeKind.Local).AddTicks(9330),
-                            EndDate = new DateTime(2026, 4, 27, 22, 5, 52, 589, DateTimeKind.Local).AddTicks(9336),
+                            Id = new Guid("4a56cddc-5207-486a-909d-7aa2a781d37d"),
+                            AgeZipBracketId = new Guid("47c107ca-9721-431b-92f7-e9449f54038f"),
+                            CreatedOn = new DateTime(2026, 4, 28, 14, 5, 46, 878, DateTimeKind.Local).AddTicks(156),
+                            EndDate = new DateTime(2026, 5, 12, 14, 5, 46, 878, DateTimeKind.Local).AddTicks(169),
                             MaxPlayers = 10,
                             PoolValue = 70m,
-                            StartDate = new DateTime(2026, 4, 13, 22, 5, 52, 589, DateTimeKind.Local).AddTicks(9334),
+                            StartDate = new DateTime(2026, 4, 28, 14, 5, 46, 878, DateTimeKind.Local).AddTicks(166),
                             TAZBNumber = 0,
-                            TournamentStatusId = new Guid("b4fdc335-6482-429b-962b-c37249889b79")
+                            TournamentStatusId = new Guid("e6ff1677-b60e-4177-8961-f9bdf69aa7aa")
                         },
                         new
                         {
-                            Id = new Guid("07f3c443-58e5-4a27-9411-6a5b6ccd0e8d"),
-                            AgeZipBracketId = new Guid("04f011ce-403e-4223-b770-5f5405783f96"),
-                            CreatedOn = new DateTime(2026, 4, 13, 22, 5, 52, 589, DateTimeKind.Local).AddTicks(9339),
-                            EndDate = new DateTime(2026, 4, 27, 22, 5, 52, 589, DateTimeKind.Local).AddTicks(9341),
+                            Id = new Guid("5b469143-1118-4e7a-997f-dfbc1ba3f346"),
+                            AgeZipBracketId = new Guid("47c107ca-9721-431b-92f7-e9449f54038f"),
+                            CreatedOn = new DateTime(2026, 4, 28, 14, 5, 46, 878, DateTimeKind.Local).AddTicks(174),
+                            EndDate = new DateTime(2026, 5, 12, 14, 5, 46, 878, DateTimeKind.Local).AddTicks(178),
                             MaxPlayers = 10,
                             PoolValue = 70m,
-                            StartDate = new DateTime(2026, 4, 13, 22, 5, 52, 589, DateTimeKind.Local).AddTicks(9340),
+                            StartDate = new DateTime(2026, 4, 28, 14, 5, 46, 878, DateTimeKind.Local).AddTicks(176),
                             TAZBNumber = 0,
-                            TournamentStatusId = new Guid("b4fdc335-6482-429b-962b-c37249889b79")
+                            TournamentStatusId = new Guid("e6ff1677-b60e-4177-8961-f9bdf69aa7aa")
                         });
                 });
 
@@ -993,22 +1041,22 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("4ad2dd5a-751a-4792-83d1-ff052c086c99"),
+                            Id = new Guid("50cbdb8e-0312-4d98-906d-813e6cd4f83c"),
                             Description = "Open"
                         },
                         new
                         {
-                            Id = new Guid("b4fdc335-6482-429b-962b-c37249889b79"),
+                            Id = new Guid("e6ff1677-b60e-4177-8961-f9bdf69aa7aa"),
                             Description = "Active"
                         },
                         new
                         {
-                            Id = new Guid("2b9b92f8-d27c-44d9-8373-c5396e1eb79c"),
+                            Id = new Guid("ee20eed9-b30d-4e04-8b59-ddcd6e385f4b"),
                             Description = "Completed"
                         },
                         new
                         {
-                            Id = new Guid("7bf5c535-4620-4e96-a18a-33a816cccc5c"),
+                            Id = new Guid("b5f3f47a-a5c4-4a64-96c1-f332f4717693"),
                             Description = "Cancelled"
                         });
                 });
@@ -1044,21 +1092,21 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("03628696-5ec5-4ef4-b579-30638a9ad6b7"),
+                            Id = new Guid("dfcc1234-080d-4572-bda2-7a1b172f0da1"),
                             Balance = 100.0,
-                            LastUpdated = new DateTime(2026, 4, 13, 22, 5, 52, 620, DateTimeKind.Local).AddTicks(8076),
+                            LastUpdated = new DateTime(2026, 4, 28, 14, 5, 46, 955, DateTimeKind.Local).AddTicks(712),
                             LifetimeEarnings = 500.0,
                             PendingEarnings = 20.0,
-                            PlayerId = new Guid("9a130e12-54b4-4c6d-95e4-729aa3abd8a2")
+                            PlayerId = new Guid("4d12e950-6cc7-46b9-ae65-cbe2c7a1840f")
                         },
                         new
                         {
-                            Id = new Guid("febdd172-9745-4ec2-b1e1-99e707c198f1"),
+                            Id = new Guid("d330d587-d29c-495a-8cff-5b4b9d0a5227"),
                             Balance = 50.0,
-                            LastUpdated = new DateTime(2026, 4, 13, 22, 5, 52, 620, DateTimeKind.Local).AddTicks(8331),
+                            LastUpdated = new DateTime(2026, 4, 28, 14, 5, 46, 955, DateTimeKind.Local).AddTicks(1380),
                             LifetimeEarnings = 200.0,
                             PendingEarnings = 10.0,
-                            PlayerId = new Guid("5db7908a-3545-4d98-b837-bc7a6e51bac0")
+                            PlayerId = new Guid("a339ae75-faf4-4ab9-9b10-88ba40b13de1")
                         });
                 });
 
@@ -1085,84 +1133,84 @@ namespace NonoRivals.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("5c0da1ec-3ae1-4647-842c-d871fd6ed950"),
+                            Id = new Guid("15ac2e9f-f66b-4d10-bc27-8a5e1f21164e"),
                             Description = "10000-10099",
                             MaxZip = 10099,
                             MinZip = 10000
                         },
                         new
                         {
-                            Id = new Guid("143b9248-2d10-43bb-9ef8-5f73d41573df"),
+                            Id = new Guid("7819feba-c427-44c9-998e-d43775d1db3a"),
                             Description = "10100-10199",
                             MaxZip = 10199,
                             MinZip = 10100
                         },
                         new
                         {
-                            Id = new Guid("36d9c23b-2d10-4c1e-a800-13376a2beaa7"),
+                            Id = new Guid("3f0d6061-2076-4e8e-8806-a55df553f061"),
                             Description = "10200-10299",
                             MaxZip = 10299,
                             MinZip = 10200
                         },
                         new
                         {
-                            Id = new Guid("ec22c02e-a45b-4832-9e07-d940a2bcec26"),
+                            Id = new Guid("94016109-e097-433d-99e5-8c0fabb969cf"),
                             Description = "10300-10399",
                             MaxZip = 10399,
                             MinZip = 10300
                         },
                         new
                         {
-                            Id = new Guid("dfb78d4e-9888-46af-81da-ac627bf52e4d"),
+                            Id = new Guid("6ceb8b72-6ac9-46e9-a027-4d51a6fbeae4"),
                             Description = "10400-10499",
                             MaxZip = 10499,
                             MinZip = 10400
                         },
                         new
                         {
-                            Id = new Guid("ee017cce-c707-477e-b962-7ad36ac8b6f6"),
+                            Id = new Guid("9cfd8a1e-b24c-4ce7-81c4-db537f54685d"),
                             Description = "10500-10599",
                             MaxZip = 10599,
                             MinZip = 10500
                         },
                         new
                         {
-                            Id = new Guid("85abef5c-7631-4753-bae7-1a53f63c0de4"),
+                            Id = new Guid("f3405517-089b-42e1-b23c-a8e21f282c8d"),
                             Description = "10600-10699",
                             MaxZip = 10699,
                             MinZip = 10600
                         },
                         new
                         {
-                            Id = new Guid("ecfbb123-255c-4ba8-9ddc-e4f3126ecb51"),
+                            Id = new Guid("22105489-edde-4fb4-9fa3-02b88939fc88"),
                             Description = "10700-10799",
                             MaxZip = 10799,
                             MinZip = 10700
                         },
                         new
                         {
-                            Id = new Guid("62598a54-a958-4609-944e-5515489d6099"),
+                            Id = new Guid("c0977ab7-fe1e-43a1-b60e-5b98abb3e39c"),
                             Description = "10800-10899",
                             MaxZip = 10899,
                             MinZip = 10800
                         },
                         new
                         {
-                            Id = new Guid("dd0dd536-98b4-468e-a9e5-3924314c6980"),
+                            Id = new Guid("d93c9cb6-e47e-489e-b4f7-0b1eb77e699e"),
                             Description = "10900-10999",
                             MaxZip = 10999,
                             MinZip = 10900
                         },
                         new
                         {
-                            Id = new Guid("ad93cd7b-23ce-4dc9-b69e-eac3ac499f0f"),
+                            Id = new Guid("d9c7df4a-c10c-4abe-85d8-e6f815f22fa4"),
                             Description = "11000-11099",
                             MaxZip = 11099,
                             MinZip = 11000
                         },
                         new
                         {
-                            Id = new Guid("8a95a94e-5e87-4d61-a6e6-9254f517de36"),
+                            Id = new Guid("69c5bdd5-32ce-4d6d-aa8e-2738880c28be"),
                             Description = "11100-11199",
                             MaxZip = 11199,
                             MinZip = 11100
@@ -1232,700 +1280,700 @@ namespace NonoRivals.PL.Migrations
                             b1.HasData(
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 0,
                                     Column = 0,
                                     Value = 1
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 0,
                                     Column = 1,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 0,
                                     Column = 2,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 0,
                                     Column = 3,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 0,
                                     Column = 4,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 0,
                                     Column = 5,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 0,
                                     Column = 6,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 0,
                                     Column = 7,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 0,
                                     Column = 8,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 0,
                                     Column = 9,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 1,
                                     Column = 0,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 1,
                                     Column = 1,
                                     Value = 1
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 1,
                                     Column = 2,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 1,
                                     Column = 3,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 1,
                                     Column = 4,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 1,
                                     Column = 5,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 1,
                                     Column = 6,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 1,
                                     Column = 7,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 1,
                                     Column = 8,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 1,
                                     Column = 9,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 2,
                                     Column = 0,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 2,
                                     Column = 1,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 2,
                                     Column = 2,
                                     Value = 1
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 2,
                                     Column = 3,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 2,
                                     Column = 4,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 2,
                                     Column = 5,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 2,
                                     Column = 6,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 2,
                                     Column = 7,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 2,
                                     Column = 8,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 2,
                                     Column = 9,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 3,
                                     Column = 0,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 3,
                                     Column = 1,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 3,
                                     Column = 2,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 3,
                                     Column = 3,
                                     Value = 1
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 3,
                                     Column = 4,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 3,
                                     Column = 5,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 3,
                                     Column = 6,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 3,
                                     Column = 7,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 3,
                                     Column = 8,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 3,
                                     Column = 9,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 4,
                                     Column = 0,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 4,
                                     Column = 1,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 4,
                                     Column = 2,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 4,
                                     Column = 3,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 4,
                                     Column = 4,
                                     Value = 1
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 4,
                                     Column = 5,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 4,
                                     Column = 6,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 4,
                                     Column = 7,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 4,
                                     Column = 8,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 4,
                                     Column = 9,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 5,
                                     Column = 0,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 5,
                                     Column = 1,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 5,
                                     Column = 2,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 5,
                                     Column = 3,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 5,
                                     Column = 4,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 5,
                                     Column = 5,
                                     Value = 1
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 5,
                                     Column = 6,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 5,
                                     Column = 7,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 5,
                                     Column = 8,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 5,
                                     Column = 9,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 6,
                                     Column = 0,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 6,
                                     Column = 1,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 6,
                                     Column = 2,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 6,
                                     Column = 3,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 6,
                                     Column = 4,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 6,
                                     Column = 5,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 6,
                                     Column = 6,
                                     Value = 1
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 6,
                                     Column = 7,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 6,
                                     Column = 8,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 6,
                                     Column = 9,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 7,
                                     Column = 0,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 7,
                                     Column = 1,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 7,
                                     Column = 2,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 7,
                                     Column = 3,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 7,
                                     Column = 4,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 7,
                                     Column = 5,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 7,
                                     Column = 6,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 7,
                                     Column = 7,
                                     Value = 1
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 7,
                                     Column = 8,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 7,
                                     Column = 9,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 8,
                                     Column = 0,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 8,
                                     Column = 1,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 8,
                                     Column = 2,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 8,
                                     Column = 3,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 8,
                                     Column = 4,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 8,
                                     Column = 5,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 8,
                                     Column = 6,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 8,
                                     Column = 7,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 8,
                                     Column = 8,
                                     Value = 1
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 8,
                                     Column = 9,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 9,
                                     Column = 0,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 9,
                                     Column = 1,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 9,
                                     Column = 2,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 9,
                                     Column = 3,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 9,
                                     Column = 4,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 9,
                                     Column = 5,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 9,
                                     Column = 6,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 9,
                                     Column = 7,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 9,
                                     Column = 8,
                                     Value = 0
                                 },
                                 new
                                 {
-                                    GridId = new Guid("8e5cbc0d-33ce-46fe-bab5-d4e2fae2fc39"),
+                                    GridId = new Guid("8e0f3d19-b4fc-4709-90c1-01c1ce96198c"),
                                     Row = 9,
                                     Column = 9,
                                     Value = 1
@@ -1998,32 +2046,48 @@ namespace NonoRivals.PL.Migrations
 
             modelBuilder.Entity("NonoRivals.PL.Entities.tblPuzzle", b =>
                 {
+                    b.HasOne("NonoRivals.PL.Entities.tblDifficulty", "Difficulty")
+                        .WithMany()
+                        .HasForeignKey("DifficultyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("NonoRivals.PL.Entities.tblGrid", "Grid")
                         .WithOne()
                         .HasForeignKey("NonoRivals.PL.Entities.tblPuzzle", "GridId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("NonoRivals.PL.Entities.tblPuzzleStorage", "PuzzleStorage")
-                        .WithMany("Puzzles")
-                        .HasForeignKey("PuzzleStorageId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Difficulty");
 
                     b.Navigation("Grid");
-
-                    b.Navigation("PuzzleStorage");
                 });
 
             modelBuilder.Entity("NonoRivals.PL.Entities.tblPuzzleStorage", b =>
                 {
+                    b.HasOne("NonoRivals.PL.Entities.tblDifficulty", "Difficulty")
+                        .WithMany()
+                        .HasForeignKey("DifficultyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("NonoRivals.PL.Entities.tblPlayer", "Player")
-                        .WithOne("PuzzleStorage")
-                        .HasForeignKey("NonoRivals.PL.Entities.tblPuzzleStorage", "PlayerId")
+                        .WithMany("PuzzleStorages")
+                        .HasForeignKey("PlayerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("NonoRivals.PL.Entities.tblPuzzle", "Puzzle")
+                        .WithOne("PuzzleStorage")
+                        .HasForeignKey("NonoRivals.PL.Entities.tblPuzzleStorage", "PuzzleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Difficulty");
+
                     b.Navigation("Player");
+
+                    b.Navigation("Puzzle");
                 });
 
             modelBuilder.Entity("NonoRivals.PL.Entities.tblSubscription", b =>
@@ -2120,8 +2184,7 @@ namespace NonoRivals.PL.Migrations
 
             modelBuilder.Entity("NonoRivals.PL.Entities.tblPlayer", b =>
                 {
-                    b.Navigation("PuzzleStorage")
-                        .IsRequired();
+                    b.Navigation("PuzzleStorages");
 
                     b.Navigation("Subscription")
                         .IsRequired();
@@ -2134,13 +2197,11 @@ namespace NonoRivals.PL.Migrations
 
             modelBuilder.Entity("NonoRivals.PL.Entities.tblPuzzle", b =>
                 {
+                    b.Navigation("PuzzleStorage")
+                        .IsRequired();
+
                     b.Navigation("TelemetryEvent")
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("NonoRivals.PL.Entities.tblPuzzleStorage", b =>
-                {
-                    b.Navigation("Puzzles");
                 });
 
             modelBuilder.Entity("NonoRivals.PL.Entities.tblSubscriptionStatus", b =>

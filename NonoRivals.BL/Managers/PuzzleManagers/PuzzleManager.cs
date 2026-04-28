@@ -52,7 +52,15 @@ namespace NonoRivals.BL.Managers.PuzzleManagers
 
         public async Task<Guid> InsertAsync(tblPuzzle puzzle, bool rollback = false)
         {
-            return await base.InsertAsync(puzzle, null, rollback);
+            if (puzzle.Id == Guid.Empty)
+                puzzle.Id = Guid.NewGuid();
+
+            using var dc = new NonoRivalsEntities(options);
+
+            dc.tblPuzzles.Add(puzzle);
+            await dc.SaveChangesAsync();
+
+            return puzzle.Id;
         }
     }
 }

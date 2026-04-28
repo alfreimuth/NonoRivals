@@ -1,9 +1,28 @@
-﻿using NonoRivals.BL.Models.Puzzles;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using NonoRivals.BL.Models.Puzzles;
+using NonoRivals.PL.Data;
+using NonoRivals.PL.Entities;
+
 namespace NonoRivals.BL.Managers.PuzzleManagers
 {
-    public class ClueManager
+    public class ClueManager : GenericManager<tblClue>
     {
-        public List<Clue> CountClueValues(Cell[,] cells, bool byRow)
+        public ClueManager()
+        {
+        }
+
+        public ClueManager(DbContextOptions<NonoRivalsEntities> options)
+            : base(options)
+        {
+        }
+
+        public ClueManager(DbContextOptions<NonoRivalsEntities> options, ILogger logger)
+            : base(options, logger)
+        {
+        }
+
+        public List<Clue> CountClueValues(Cell[,] cells, bool byColumn)
         {
             int length = cells.GetLength(0);
             var clues = new List<Clue>();
@@ -15,19 +34,16 @@ namespace NonoRivals.BL.Managers.PuzzleManagers
 
                 for (int j = 0; j < length; j++)
                 {
-                    var cell = byRow ? cells[i, j] : cells[j, i];
+                    var cell = byColumn ? cells[j, i] : cells[i, j];
 
                     if (cell.Value == 1)
                     {
                         count++;
                     }
-                    else
+                    else if (count > 0)
                     {
-                        if (count > 0)
-                        {
-                            values.Add(count);
-                            count = 0;
-                        }
+                        values.Add(count);
+                        count = 0;
                     }
                 }
 
@@ -45,6 +61,34 @@ namespace NonoRivals.BL.Managers.PuzzleManagers
             }
 
             return clues;
+        }
+
+        public async Task<List<Clue>> LoadAsync()
+        {
+            var rows = await base.LoadAsync();
+
+            return rows.Select(e => new Clue
+            {
+                Id = e.Id,
+                GridId = e.GridId,
+                Index = e.Index,
+                ClueType = e.ClueType,
+                Values = e.Values
+            }).ToList();
+        }
+
+        public async Task<List<Clue>> LoadByGridIdAsync(Guid gridId)
+        {
+            var rows = await base.LoadAsync(c => c.GridId == gridId);
+
+            return rows.Select(e => new Clue
+            {
+                Id = e.Id,
+                GridId = e.GridId,
+                Index = e.Index,
+                ClueType = e.ClueType,
+                Values = e.Values
+            }).ToList();
         }
     }
 }

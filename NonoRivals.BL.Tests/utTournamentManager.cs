@@ -2,6 +2,7 @@
 using NonoRivals.BL.Models.Tournaments;
 using NonoRivals.BL.Models.Brackets;
 using NonoRivals.PL.Entities;
+using NonoRivals.BL.Managers;
 
 namespace NonoRivals.BL.Tests
 {
@@ -9,7 +10,7 @@ namespace NonoRivals.BL.Tests
     public class utTournamentManager : utBase<tblTournament>
     {
         private ILoggerFactory _loggerFactory = null!;
-        private ILogger _logger = null!;
+        private ILogger<TournamentManager> _logger = null!;
 
         [TestInitialize]
         public override void Initialize()

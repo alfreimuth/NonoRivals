@@ -41,9 +41,9 @@ namespace NonoRivals.PL.Entities
         public virtual tblZipBracket ZipBracket { get; set; }
         public virtual tblAgeZipBracket? AgeZipBracket { get; set; }
         public virtual tblWallet Wallet { get; set; }
+        public virtual ICollection<tblPuzzleStorage> PuzzleStorages { get; set; } = new List<tblPuzzleStorage>();
         public virtual tblTournament Tournament { get; set; }
         public virtual tblLeaderboard Leaderboard { get; set; }
-        public virtual tblPuzzleStorage PuzzleStorage { get; set; }
         public virtual ICollection<tblTelemeteryEvent> TelemetryEvents { get; set; }
         public virtual tblSubscription Subscription { get; set; }
     }

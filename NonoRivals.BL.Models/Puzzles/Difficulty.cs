@@ -2,10 +2,10 @@
 {
     public enum Difficulty
     {
-        Practice = 0,
-        Easy = 1,
-        Normal = 2,
-        Hard = 3
+        Practice = 1,
+        Easy = 2,
+        Normal = 3,
+        Hard = 4
     }
 
 }

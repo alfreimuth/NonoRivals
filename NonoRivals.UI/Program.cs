@@ -17,6 +17,7 @@ builder.Services
 builder.Services.AddScoped<ThemeService>();
 builder.Services.AddScoped<LocalStorageService>();
 builder.Services.AddScoped<NavigationService>();
+builder.Services.AddScoped<IPuzzleProgressService, PuzzleProgressService>();
 builder.Services.AddScoped<UIStateService>();
 builder.Services.AddScoped<PuzzleStorageManager>();
 

@@ -99,17 +99,66 @@ namespace NonoRivals.BL.Managers
             }
         }
 
-        public async Task<List<Tournament>> LoadAsync(Tournament tournament, bool rollback = false)
+        public async Task<List<Tournament>> LoadAsync()
         {
             try
             {
-                List<Tournament> rows = new();
-
                 Expression<Func<tblTournament, object>>[] includeProperties =
                 [
                     t => t.Status,
-                    t => t.Players
+            t => t.Players
                 ];
+
+                var entities = await base.LoadAsync(null, includeProperties);
+
+                List<Tournament> rows = new();
+
+                foreach (var entity in entities)
+                {
+                    var model = Map<tblTournament, Tournament>(entity);
+
+                    model.Status = _statusManager.ParseStatus(entity.Status);
+                    model.PlayerIds = entity.Players?.Select(p => p.Id).ToList() ?? new List<Guid>();
+                    model.Prizes = await _prizeSplitManager.LoadByTournamentIdAsync(entity.Id);
+
+                    rows.Add(model);
+                }
+
+                return rows;
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<List<Tournament>> LoadAsync(Guid ageZipBracketId)
+        {
+            try
+            {
+                Expression<Func<tblTournament, object>>[] includeProperties =
+                [
+                    t => t.Status,
+            t => t.Players
+                ];
+
+                var entities = await base.LoadAsync(
+                    t => t.AgeZipBracketId == ageZipBracketId,
+                    includeProperties);
+
+                List<Tournament> rows = new();
+
+                foreach (var entity in entities)
+                {
+                    var model = Map<tblTournament, Tournament>(entity);
+
+                    model.Status = _statusManager.ParseStatus(entity.Status);
+                    model.PlayerIds = entity.Players?.Select(p => p.Id).ToList() ?? new List<Guid>();
+                    model.Prizes = await _prizeSplitManager.LoadByTournamentIdAsync(entity.Id);
+
+                    rows.Add(model);
+                }
+
                 return rows;
             }
             catch

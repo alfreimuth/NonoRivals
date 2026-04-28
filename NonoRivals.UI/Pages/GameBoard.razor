@@ -8,6 +8,7 @@
 @using NonoRivals.UI.Services
 @using System.Net.Http.Json
 @inject IPuzzleService PuzzleService
+@inject IPuzzleProgressService PuzzleProgressService
 @inject HttpClient Http
 @inject NavigationManager NavigationManager
 
@@ -79,6 +80,8 @@
                                 CellSizePx="@cellSizePx"
                                 Mode="@mode"
                                 SolutionFilled="@solutionFilled"
+                                InitialFilledCells="@playerFilledCells"
+                                InitialMarkedCells="@playerMarkedCells"
                                 OnGridInput="@HandleGridInput"
                                 OnMistake="@HandleMistake"
                                 OnPuzzleCompleted="@HandlePuzzleCompleted" />
@@ -92,49 +95,17 @@
                     <button @onclick="GoHome"
                             type="button"
                             style="display:flex;
-                        align-items:center;
-                        gap:10px;
-                        padding:10px 16px;
-                        min-height:46px;
-                        border-radius:12px;
-                        border:2px solid var(--btn-border);
-                        background:var(--btn-bg);
-                        color:var(--btn-text);
-                        font-family:var(--font-ui);
-                        font-size:18px;
-                        cursor:pointer;">
-                        <div style="width:26px;
-                            height:22px;
-                            position:relative;
-                            display:flex;
-                            flex-direction:column;
                             align-items:center;
-                            justify-content:flex-end;
-                            flex:0 0 auto;">
-                            <div style="width:0;
-                            height:0;
-                            border-left:13px solid transparent;
-                            border-right:13px solid transparent;
-                            border-bottom:12px solid currentColor;
-                            margin-bottom:-1px;"></div>
-                            <div style="width:22px;
-                                height:14px;
-                                border:2px solid currentColor;
-                                border-radius:4px;
-                                position:relative;
-                                display:flex;
-                                align-items:flex-end;
-                                justify-content:center;
-                                box-sizing:border-box;">
-                                <div style="width:6px;
-                                height:8px;
-                                border:2px solid currentColor;
-                                border-bottom:none;
-                                border-radius:4px 4px 0 0;
-                                box-sizing:border-box;"></div>
-                            </div>
-                        </div>
-
+                            gap:10px;
+                            padding:10px 16px;
+                            min-height:46px;
+                            border-radius:12px;
+                            border:2px solid var(--btn-border);
+                            background:var(--btn-bg);
+                            color:var(--btn-text);
+                            font-family:var(--font-ui);
+                            font-size:18px;
+                            cursor:pointer;">
                         <span>Home</span>
                     </button>
                 </div>
@@ -157,6 +128,9 @@
     public int? QueryApiSize { get; set; }
 
     private int size = 10;
+    private HashSet<int> playerFilledCells = new();
+    private HashSet<int> playerMarkedCells = new();
+
     private int cellSizePx = 32;
     private int gridGapPx = 2;
     private int gridInsetPx = 8;
@@ -174,7 +148,6 @@
     private string? errorMessage;
     private bool puzzleLoaded = false;
     private bool puzzleFromApi = false;
-    private HashSet<(int row, int col)> playerMoves = new();
 
     private int BasePoints => size switch
     {
@@ -189,14 +162,8 @@
     {
         get
         {
-            double e = mistakes;
-            double w = BasePoints;
-
-            double multiplier = Math.Pow((-1.0 / 3.914) * e, 3);
-            double score = w * multiplier;
-
-            int finalScore = (int)Math.Floor(score);
-            return Math.Max(1, finalScore);
+            int score = BasePoints - mistakes;
+            return Math.Max(0, score);
         }
     }
 
@@ -210,10 +177,9 @@
         if (!puzzleFromApi && string.IsNullOrEmpty(PuzzleId) && string.IsNullOrEmpty(QueryDifficulty))
         {
             int requested = NormalizeSize(QuerySize);
+
             if (requested != size)
-            {
                 ApplySize(requested);
-            }
         }
     }
 
@@ -259,13 +225,20 @@
 
     private async Task ApplyApiPuzzleAsync()
     {
-        if (currentPuzzle == null) return;
+        if (currentPuzzle == null)
+            return;
 
         puzzleFromApi = true;
+
         size = currentPuzzle.GridSize;
+
+        if (size <= 0)
+            throw new Exception("Puzzle grid size is invalid.");
+
         cellSizePx = ComputeCellSizePx(size);
 
         solutionFilled = new HashSet<int>();
+
         foreach (var cell in currentPuzzle.Cells)
         {
             if (cell.Value == 1)
@@ -275,105 +248,54 @@
             }
         }
 
-        mistakes = 0;
         mode = PuzzleGrid.InputMode.Fill;
-        playerMoves.Clear();
-        puzzleGridKey++;
+
+        playerFilledCells.Clear();
+        playerMarkedCells.Clear();
+        mistakes = 0;
+
+        var savedProgress = await PuzzleProgressService.GetByPuzzleIdAsync(currentPuzzle.PuzzleId);
+
+        if (savedProgress != null)
+        {
+            playerFilledCells = ParseCells(savedProgress.FilledCells);
+            playerMarkedCells = ParseCells(savedProgress.MarkedCells);
+            mistakes = savedProgress.Mistakes;
+        }
 
         await LoadCluesAsync();
+
+        puzzleGridKey++;
         puzzleLoaded = true;
     }
 
-    private async Task LoadCluesAsync()
+    private Task LoadCluesAsync()
     {
+        if (size <= 0)
+        {
+            rowClues = new();
+            columnClues = new();
+            return Task.CompletedTask;
+        }
+
         var generated = GenerateCluesFromSolution(solutionFilled, size);
+
         rowClues = generated.rows;
         columnClues = generated.columns;
 
-        if (currentPuzzle?.GridId == null)
-        {
-            return;
-        }
-
-        try
-        {
-            var allClues = await Http.GetFromJsonAsync<List<ClueDto>>("api/clue");
-
-            if (allClues == null || allClues.Count == 0)
-            {
-                return;
-            }
-
-            var matchingGridClues = allClues
-                .Where(c => c.GridId == currentPuzzle.GridId.Value)
-                .ToList();
-
-            if (matchingGridClues.Count == 0)
-            {
-                return;
-            }
-
-            var grouped = matchingGridClues
-                .GroupBy(c => c.ClueType)
-                .Select(g => new
-                {
-                    ClueType = g.Key,
-                    Values = g.OrderBy(x => x.Index).Select(x => x.Values ?? new List<int> { 0 }).ToList()
-                })
-                .ToList();
-
-            if (grouped.Count < 2)
-            {
-                return;
-            }
-
-            for (int i = 0; i < grouped.Count; i++)
-            {
-                for (int j = 0; j < grouped.Count; j++)
-                {
-                    if (i == j) continue;
-
-                    var possibleRows = grouped[i].Values;
-                    var possibleColumns = grouped[j].Values;
-
-                    if (ClueSetsMatch(possibleRows, generated.rows) && ClueSetsMatch(possibleColumns, generated.columns))
-                    {
-                        rowClues = possibleRows;
-                        columnClues = possibleColumns;
-                        return;
-                    }
-                }
-            }
-        }
-        catch
-        {
-        }
+        return Task.CompletedTask;
     }
 
-    private static bool ClueSetsMatch(List<List<int>> left, List<List<int>> right)
+    private static HashSet<int> ParseCells(string? value)
     {
-        if (left.Count != right.Count)
-        {
-            return false;
-        }
+        if (string.IsNullOrWhiteSpace(value))
+            return new HashSet<int>();
 
-        for (int i = 0; i < left.Count; i++)
-        {
-            if (left[i].Count != right[i].Count)
-            {
-                return false;
-            }
-
-            for (int j = 0; j < left[i].Count; j++)
-            {
-                if (left[i][j] != right[i][j])
-                {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+        return value
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(x => int.TryParse(x, out int parsed) ? parsed : -1)
+            .Where(x => x >= 0)
+            .ToHashSet();
     }
 
     private static (List<List<int>> rows, List<List<int>> columns) GenerateCluesFromSolution(HashSet<int> filled, int gridSize)
@@ -402,14 +324,10 @@
             }
 
             if (count > 0)
-            {
                 clues.Add(count);
-            }
 
             if (clues.Count == 0)
-            {
                 clues.Add(0);
-            }
 
             rows.Add(clues);
         }
@@ -435,14 +353,10 @@
             }
 
             if (count > 0)
-            {
                 clues.Add(count);
-            }
 
             if (clues.Count == 0)
-            {
                 clues.Add(0);
-            }
 
             columns.Add(clues);
         }
@@ -477,13 +391,18 @@
         cellSizePx = ComputeCellSizePx(size);
 
         solutionFilled = GenerateCircleSolution(size);
+
         var generated = GenerateCluesFromSolution(solutionFilled, size);
+
         rowClues = generated.rows;
         columnClues = generated.columns;
 
         mistakes = 0;
         mode = PuzzleGrid.InputMode.Fill;
-        playerMoves.Clear();
+
+        playerFilledCells.Clear();
+        playerMarkedCells.Clear();
+
         puzzleGridKey++;
     }
 
@@ -526,37 +445,69 @@
     private async Task HandleMistake()
     {
         mistakes++;
+
+        await SaveProgressAsync();
+
         StateHasChanged();
-        await Task.CompletedTask;
     }
 
     private async Task HandleGridInput((int row, int col, PuzzleGrid.InputMode mode) input)
     {
-        playerMoves.Add((input.row, input.col));
+        int index = input.row * size + input.col;
+
+        if (input.mode == PuzzleGrid.InputMode.Fill)
+        {
+            playerFilledCells.Add(index);
+            playerMarkedCells.Remove(index);
+        }
+        else
+        {
+            playerMarkedCells.Add(index);
+            playerFilledCells.Remove(index);
+        }
+
+        await SaveProgressAsync();
+
         StateHasChanged();
-        await Task.CompletedTask;
     }
 
-    private Task HandlePuzzleCompleted()
+    private async Task SaveProgressAsync()
     {
+        if (currentPuzzle == null)
+            return;
+
+        await PuzzleProgressService.SaveProgressAsync(
+            currentPuzzle.PuzzleId,
+            playerFilledCells,
+            playerMarkedCells,
+            mistakes,
+            CurrentScore);
+    }
+
+    private async Task HandlePuzzleCompleted()
+    {
+        if (currentPuzzle != null)
+        {
+            await PuzzleProgressService.CompletePuzzleAsync(
+                currentPuzzle.PuzzleId,
+                CurrentScore);
+        }
+
         NavigationManager.NavigateTo($"/completion?size={size}&score={CurrentScore}");
-        return Task.CompletedTask;
     }
 
     private int GetRowCluePanelWidth()
     {
         if (rowClues == null || rowClues.Count == 0)
-        {
             return GetClueStepPx();
-        }
 
         int maxCount = rowClues.Max(r => r?.Count ?? 1);
+
         if (maxCount < 1)
-        {
             maxCount = 1;
-        }
 
         int clueStepPx = GetClueStepPx();
+
         return (maxCount * clueStepPx) + 12;
     }
 
@@ -570,6 +521,9 @@
 
     private static int ComputeCellSizePx(int gridSize)
     {
+        if (gridSize <= 0)
+            return 20;
+
         int targetGridPx = 600;
         int px = targetGridPx / gridSize;
 
@@ -600,21 +554,10 @@
                 double dist = Math.Sqrt(dx * dx + dy * dy);
 
                 if (dist >= rInner && dist <= rOuter)
-                {
                     set.Add(row * n + col);
-                }
             }
         }
 
         return set;
-    }
-
-    private sealed class ClueDto
-    {
-        public Guid Id { get; set; }
-        public Guid GridId { get; set; }
-        public int Index { get; set; }
-        public int ClueType { get; set; }
-        public List<int> Values { get; set; } = new();
     }
 }

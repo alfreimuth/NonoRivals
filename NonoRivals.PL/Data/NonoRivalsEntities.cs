@@ -332,14 +332,15 @@ namespace NonoRivals.PL.Data
                     Username = "Alpha",
                     Email = "alpha@test.com",
                     password = GetHash("hashed"),
-                    BirthDate = new DateOnly(2000,1,1),
+                    BirthDate = new DateOnly(2000, 1, 1),
                     Age = 25,
                     Zip = 90210,
-                    CurrentTournamentScore = 150,
+                    CurrentTournamentScore = 0,
                     ThemeId = 4,
                     AgeBracketId = ageBracketId[6],
                     ZipBracketId = zipBracketId[2],
-                    AgeZipBracketId = ageZipBracketId[0]
+                    AgeZipBracketId = ageZipBracketId[0],
+                    TournamentId = tournamentId[0]
                 },
                 new tblPlayer
                 {
@@ -347,14 +348,15 @@ namespace NonoRivals.PL.Data
                     Username = "Bravo",
                     Email = "bravo@test.com",
                     password = "hashed",
-                    BirthDate = new DateOnly(2010,5,1),
+                    BirthDate = new DateOnly(2010, 5, 1),
                     Age = 15,
                     Zip = 15000,
-                    CurrentTournamentScore = 90,
+                    CurrentTournamentScore = 0,
                     ThemeId = 1,
                     AgeBracketId = ageBracketId[3],
                     ZipBracketId = zipBracketId[0],
-                    AgeZipBracketId = ageZipBracketId[1]
+                    AgeZipBracketId = ageZipBracketId[0],
+                    TournamentId = tournamentId[0]
                 },
                 new tblPlayer
                 {
@@ -362,15 +364,15 @@ namespace NonoRivals.PL.Data
                     Username = "Charlie",
                     Email = "charlie@test.com",
                     password = "hashed",
-                    BirthDate = new DateOnly(1985,10,1),
+                    BirthDate = new DateOnly(1985, 10, 1),
                     Age = 38,
                     Zip = 10001,
-                    CurrentTournamentScore = 120,
+                    CurrentTournamentScore = 0,
                     ThemeId = 2,
                     AgeBracketId = ageBracketId[5],
                     ZipBracketId = zipBracketId[1],
-                    AgeZipBracketId = ageZipBracketId[2]
-
+                    AgeZipBracketId = ageZipBracketId[0],
+                    TournamentId = tournamentId[0]
                 }
             };
             modelBuilder.Entity<tblPlayer>().HasData(players);
@@ -443,29 +445,37 @@ namespace NonoRivals.PL.Data
             {
                 puzzleStorageId[i] = Guid.NewGuid();
             }
+
             modelBuilder.Entity<tblPuzzleStorage>(entity =>
             {
                 entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.DifficultyId).IsRequired();
+                entity.Property(e => e.IsActive).IsRequired();
+
                 entity.HasOne(e => e.Player)
-                .WithOne(p => p.PuzzleStorage)
-                .HasForeignKey<tblPuzzleStorage>(e => e.PlayerId)
-                 .OnDelete(DeleteBehavior.Restrict);
+                    .WithMany(p => p.PuzzleStorages)
+                    .HasForeignKey(e => e.PlayerId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 entity.HasOne(e => e.Puzzle)
-                .WithOne(p => p.PuzzleStorage)
-                .HasForeignKey<tblPuzzleStorage>(e => e.PuzzleId)
-                 .OnDelete(DeleteBehavior.Restrict);
+                    .WithOne(p => p.PuzzleStorage)
+                    .HasForeignKey<tblPuzzleStorage>(e => e.PuzzleId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(e => new { e.PlayerId, e.DifficultyId })
+                  .IsUnique()
+                  .HasFilter("[IsActive] = 1");
             });
-            List<tblPuzzleStorage> puzzleStorages = new()
+
+            modelBuilder.Entity<tblPuzzleStorage>().HasData(new tblPuzzleStorage
             {
-                new tblPuzzleStorage
-                {
-                    Id = puzzleStorageId[0],
-                    PlayerId = playerId[0],
-                    PuzzleId = puzzleId[0],
-                    DifficultyId = 1,
-                }
-            };
-            modelBuilder.Entity<tblPuzzleStorage>().HasData(puzzleStorages);
+                Id = puzzleStorageId[0],
+                PlayerId = playerId[0],
+                PuzzleId = puzzleId[0],
+                DifficultyId = 1,
+                IsActive = true
+            });
         }
         private void CreateSubscription(ModelBuilder modelBuilder)
         {
@@ -587,7 +597,7 @@ namespace NonoRivals.PL.Data
                 new tblTournament
                 {
                     Id = tournamentId[0],
-                    MaxPlayers = 10000000,
+                    MaxPlayers = 10,
                     PoolValue = 0,
                     AgeZipBracketId = ageZipBracketId[0],
                     CreatedOn = DateTime.Now,
