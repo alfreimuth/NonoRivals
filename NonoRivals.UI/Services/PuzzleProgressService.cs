@@ -1,5 +1,4 @@
 ﻿using System.Net.Http.Json;
-
 namespace NonoRivals.UI.Services
 {
     public interface IPuzzleProgressService
@@ -12,7 +11,7 @@ namespace NonoRivals.UI.Services
             int currentScore);
 
         Task<PuzzleStorageDto?> GetByPuzzleIdAsync(Guid puzzleId);
-        Task CompletePuzzleAsync(Guid puzzleId, int finalScore);
+        Task<bool> CompletePuzzleAsync(Guid puzzleId, int finalScore);
     }
 
     public class PuzzleProgressService : IPuzzleProgressService
@@ -24,17 +23,31 @@ namespace NonoRivals.UI.Services
             _httpClient = httpClient;
         }
 
-        public async Task CompletePuzzleAsync(Guid puzzleId, int finalScore)
+        public async Task<bool> CompletePuzzleAsync(Guid puzzleId, int finalScore)
         {
-            await _httpClient.PostAsJsonAsync("api/puzzlestorage/complete", new
+            try
             {
-                PuzzleId = puzzleId,
-                FinalScore = finalScore
-            });
+                var response = await _httpClient.PostAsJsonAsync(
+                    "api/puzzlestorage/complete",
+                    new
+                    {
+                        PuzzleId = puzzleId,
+                        FinalScore = finalScore
+                    });
+
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"CompletePuzzleAsync failed: {ex.Message}");
+                return false;
+            }
         }
+
         public async Task<PuzzleStorageDto?> GetByPuzzleIdAsync(Guid puzzleId)
         {
-            var response = await _httpClient.GetAsync($"api/puzzlestorage/by-puzzle/{puzzleId}");
+            var response = await _httpClient.GetAsync(
+                $"api/puzzlestorage/by-puzzle/{puzzleId}");
 
             if (!response.IsSuccessStatusCode)
                 return null;
@@ -43,11 +56,11 @@ namespace NonoRivals.UI.Services
         }
 
         public async Task SaveProgressAsync(
-            Guid puzzleId,
-            HashSet<int> filledCells,
-            HashSet<int> markedCells,
-            int mistakes,
-            int currentScore)
+    Guid puzzleId,
+    HashSet<int> filledCells,
+    HashSet<int> markedCells,
+    int mistakes,
+    int currentScore)
         {
             var request = new PuzzleProgressDto
             {
@@ -58,7 +71,9 @@ namespace NonoRivals.UI.Services
                 CurrentScore = currentScore
             };
 
-            var response = await _httpClient.PostAsJsonAsync("api/puzzlestorage/save-progress", request);
+            var response = await _httpClient.PostAsJsonAsync(
+                "api/puzzlestorage/save-progress",
+                request);
 
             response.EnsureSuccessStatusCode();
         }

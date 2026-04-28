@@ -484,16 +484,43 @@
             CurrentScore);
     }
 
+    private bool isCompleting = false;
+    private string? completionError;
+
     private async Task HandlePuzzleCompleted()
     {
-        if (currentPuzzle != null)
-        {
-            await PuzzleProgressService.CompletePuzzleAsync(
-                currentPuzzle.PuzzleId,
-                CurrentScore);
-        }
+        if (isCompleting)
+            return;
 
-        NavigationManager.NavigateTo($"/completion?size={size}&score={CurrentScore}");
+        isCompleting = true;
+        completionError = null;
+
+        try
+        {
+            bool success = true;
+
+            if (currentPuzzle != null)
+            {
+                success = await PuzzleProgressService.CompletePuzzleAsync(
+                    currentPuzzle.PuzzleId,
+                    CurrentScore);
+            }
+
+            if (!success)
+            {
+                completionError = "Failed to save score.";
+                isCompleting = false;
+                return;
+            }
+
+            NavigationManager.NavigateTo(
+                $"/completion?size={size}&score={CurrentScore}");
+        }
+        catch (Exception ex)
+        {
+            completionError = ex.Message;
+            isCompleting = false;
+        }
     }
 
     private int GetRowCluePanelWidth()

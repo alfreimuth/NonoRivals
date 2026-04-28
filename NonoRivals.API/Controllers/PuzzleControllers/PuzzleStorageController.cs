@@ -7,7 +7,7 @@ using NonoRivals.PL.Entities;
 
 namespace NonoRivals.API.Controllers.PuzzleControllers
 {
-    [Route("api/[controller]")]
+    [Route("api/puzzlestorage")]
     [ApiController]
     public class PuzzleStorageController : GenericController<PuzzleStorage, PuzzleStorageManager, NonoRivalsEntities>
     {
@@ -17,6 +17,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
             ILogger<PuzzleStorageController> logger,
             DbContextOptions<NonoRivalsEntities> options)
             : base(logger, options)
+
         {
             this.options = options;
         }

@@ -1,5 +1,6 @@
 ﻿@page "/profile"
 @inject NavigationManager Nav
+@inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 
 @using NonoRivals.UI.Components.Player
 @inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
@@ -152,7 +153,7 @@
 </style>
 
 @code {
-    private string PlayerName = "Player";
+    private string PlayerName = "";
     private const string Light = "light";
     private const string Dark = "dark";
     private const string Classic = "classic";
@@ -161,18 +162,20 @@
 
     private string SelectedTheme = Light;
 
-    protected override Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync()
     {
-        // if (CurrentPlayerService.CurrentPlayer is null)
-        // {
-        //     Nav.NavigateTo("/");
-        //     return Task.CompletedTask;
-        // }
-
-        //PlayerName = CurrentPlayerService.CurrentPlayer.Username;
-
         try
         {
+            var player = await CurrentPlayerService.GetCurrentPlayerAsync();
+
+            if (player == null)
+            {
+                Nav.NavigateTo("/");
+                return;
+            }
+
+            PlayerName = player.Username;
+
             if (!string.IsNullOrWhiteSpace(ThemeService.CurrentTheme))
             {
                 SelectedTheme = ThemeService.CurrentTheme;
@@ -182,8 +185,6 @@
         {
             SelectedTheme = Light;
         }
-
-        return Task.CompletedTask;
     }
 
     private bool IsSelected(string themeKey)
