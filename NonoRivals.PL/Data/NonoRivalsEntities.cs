@@ -77,10 +77,10 @@ namespace NonoRivals.PL.Data
             CreateLeaderboard(modelBuilder);
             CreatePlayer(modelBuilder);
             CreateGrid(modelBuilder);
+            CreatePuzzle(modelBuilder);
+            CreatePuzzleStorage(modelBuilder);
             CreateWallet(modelBuilder);
             CreateSubscription(modelBuilder);
-            CreatePuzzleStorage(modelBuilder);
-            CreatePuzzle(modelBuilder);
             CreateClue(modelBuilder);
             CreateTelemeteryEvent(modelBuilder);
         }
@@ -400,19 +400,26 @@ namespace NonoRivals.PL.Data
         }
         private void CreatePuzzle(ModelBuilder modelBuilder)
         {
-            // ...
+            for (int i = 0; i < puzzleId.Length; i++)
+            {
+                puzzleId[i] = Guid.NewGuid();
+            }
+
             modelBuilder.Entity<tblPuzzle>(entity =>
             {
                 entity.HasKey(e => e.Id);
+
                 entity.Property(e => e.PuzzleErrors).IsRequired();
                 entity.Property(e => e.PuzzleScore).IsRequired();
                 entity.Property(e => e.IsChecked).IsRequired();
+
                 entity.HasOne(e => e.Grid)
                     .WithOne()
-                    .HasForeignKey<tblPuzzle>(p => p.GridId);
+                    .HasForeignKey<tblPuzzle>(p => p.GridId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 entity.Ignore(e => e.RowClues);
                 entity.Ignore(e => e.ColumnClues);
-                // NO PuzzleStorageId here
             });
 
             List<tblPuzzle> puzzles = new()
@@ -425,9 +432,9 @@ namespace NonoRivals.PL.Data
             PuzzleScore = 10,
             IsChecked = false,
             DifficultyId = 1
-            // NO PuzzleStorageId
         }
     };
+
             modelBuilder.Entity<tblPuzzle>().HasData(puzzles);
         }
         private void CreatePuzzleStorage(ModelBuilder modelBuilder)

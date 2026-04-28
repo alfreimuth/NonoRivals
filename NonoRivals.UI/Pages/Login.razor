@@ -1,9 +1,8 @@
 @page "/login"
 
 @inject NavigationManager Nav
-@inject NonoRivals.BL.Managers.PlayerManager PlayerManager
+@inject NonoRivals.UI.Services.IPlayerService PlayerService
 @inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
-@using NonoRivals.BL.Models.Players
 
 <div class="page page--center">
     <section class="card card--auth" aria-label="Welcome back">
@@ -51,29 +50,22 @@
 
     private async Task Go()
     {
-        LoginError = null;
-
-        // Load BL Player models
-        var players = await PlayerManager.LoadAsync(p => p.Username == username);
-        var player = players.FirstOrDefault();
-
-        if (player == null)
+        try
         {
-            LoginError = "User not found.";
-            return;
-        }
+            LoginError = null;
 
-        if (player.password != password)
-        {
-            LoginError = "Incorrect password.";
-            return;
-        }
-        else
-        {
-            // Store BL Player in CurrentPlayerService
+            var auth = await PlayerService.AuthenticateAsync(username, password);
+
+            PlayerService.SetBearerToken(auth.Token);
+
+            var player = await PlayerService.GetPlayerAsync(auth.Id);
             CurrentPlayerService.SetPlayer(player);
 
-            Nav.NavigateTo("/mainscreen/");
+            Nav.NavigateTo("/mainscreen");
+        }
+        catch (Exception ex)
+        {
+            LoginError = $"Username or password is incorrect. {ex.Message}";
         }
     }
 

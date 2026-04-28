@@ -31,6 +31,9 @@ namespace NonoRivals.BL.Managers
         public async Task<Guid> InsertAsync(Player player, bool rollback = false)
         {
             tblPlayer row = Map<Player, tblPlayer>(player);
+
+            row.password = GetHash(player.password);
+
             return await base.InsertAsync(row, null, rollback);
         }
 

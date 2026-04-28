@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components
 @using NonoRivals.UI.Components.Player
 @using NonoRivals.UI.Components.Shared
+@using NonoRivals.BL.Models
 @using NonoRivals.BL.Managers.PuzzleManagers
 @using NonoRivals.BL.Models.Puzzles
 @inject NavigationManager Nav
@@ -10,11 +11,28 @@
 @inject NonoRivals.BL.Managers.LeaderboardManager LeaderboardManager
 @inject NonoRivals.BL.Managers.PlayerManager PlayerManager
 @inject NonoRivals.BL.Managers.TournamentManager TournamentManager
-@inject NonoRivals.BL.Managers.PuzzleManagers.PuzzleManager PuzzleManager
+@inject NonoRivals.BL.Managers.PuzzleManagers.PuzzleStorageManager PuzzleStorageManager
 @implements IDisposable
 
+@if (IsMissingPlayer)
+{
+    <div class="page page--center">
+        <section class="card card--auth">
+            <h2>Please log in first.</h2>
+
+            <button type="button"
+                    class="btn btn--primary"
+                    @onclick="GoToLogin">
+                Go to Login
+            </button>
+        </section>
+    </div>
+
+    return;
+}
+
 <div style="position:fixed; left:12px; bottom:12px; z-index:1000; display:flex; flex-direction:column; gap:8px; width:190px;">
-    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclicvk="SetNormalLeaderboardState">Dev: Board Normal</button>
+    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetNormalLeaderboardState">Dev: Board Normal</button>
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetEmptyLeaderboardState">Dev: Board Empty</button>
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetErrorLeaderboardState">Dev: Board Error</button>
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetLoadingLeaderboardState">Dev: Board Loading</button>
@@ -27,14 +45,15 @@
 <div class="page page--center">
     <section class="card card--main" aria-label="Main screen">
         <div class="main__layout">
+            <div class="main__flex-container" style="display: flex; gap: 24px; align-items: stretch; width: 100%;">
 
-            <div class="main__flex-container" style="display: flex; gap: 24px; align-items: stretch; width: 100%;">                
                 <div class="main__left-col" style="flex: 1; display: flex; flex-direction: column; gap: 20px;">
                     <div class="main__player">
-                        <PlayerInfoCard PlayerName="@PlayerName" 
-                                        Rank="@Rank" 
+                        <PlayerInfoCard PlayerName="@PlayerName"
+                                        Rank="@Rank"
                                         LeagueName="@CurrentLeagueName"
                                         ProfilePictureUrl="@CurrentPlayerProfilePictureUrl" />
+
                         <div class="main__tips">
                             <div>Need A Refresh? Try a Practice Board!</div>
                             <div>Relearn Some Helpful Strategies Too!</div>
@@ -42,7 +61,11 @@
                     </div>
 
                     <div class="main__ten">
-                        <button type="button" class="size-card" style="width:100%;" @onclick="() => StartPuzzle(Difficulty.Practice)" disabled="@IsSuspended">
+                        <button type="button"
+                                class="size-card"
+                                style="width:100%;"
+                                @onclick="() => StartPuzzle(Difficulty.Practice)"
+                                disabled="@IsSuspended">
                             <div class="size-card__grid size-card__grid--10" aria-hidden="true">@MiniGrid(10)</div>
                             <div class="size-card__title">10 X 10</div>
                             <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Practice)</div>
@@ -50,34 +73,66 @@
                         </button>
                     </div>
 
-                    <button type="button" class="size-card" style="width:100%;" @onclick="() => StartPuzzle(Difficulty.Easy)" disabled="@IsSuspended">
+                    <button type="button"
+                            class="size-card"
+                            style="width:100%;"
+                            @onclick="() => StartPuzzle(Difficulty.Easy)"
+                            disabled="@IsSuspended">
                         <div class="size-card__grid size-card__grid--15">@MiniGrid(15)</div>
                         <div class="size-card__title">15 X 15</div>
                         <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Easy)</div>
                         <div class="size-card__subtitle">@GetBasePointsLabel(15)</div>
                     </button>
                 </div>
-                <div class="main__right-col" style="flex: 2; display: flex; flex-direction: column; gap: 20px;">                    
+
+                <div class="main__right-col" style="flex: 2; display: flex; flex-direction: column; gap: 20px;">
                     <div class="main__leaderboard" aria-label="Leader board" style="flex: 1; display: flex; flex-direction: column; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 16px;">
                         <div class="main__leaderboard-title" style="margin-bottom: 12px; font-weight: bold;">Leader Board</div>
+
                         <div class="main__leaderboard-content" style="flex: 1; overflow-y: auto; max-height: 400px;">
-                            @foreach (var row in Leaderboard)
+                            @if (IsLeaderboardLoading)
                             {
-                                <div class="main__leaderboard-row" style="display: flex; justify-content: space-between; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">
-                                    <div class="main__lb-left">@($"{row.Place}. {row.Name}")</div>
-                                    <div class="main__lb-right" style="color: #ffd700;">@row.Points pts</div>
-                                </div>
+                                <div>Loading leaderboard...</div>
+                            }
+                            else if (HasLeaderboardError)
+                            {
+                                <div>Unable to load leaderboard.</div>
+                                <button type="button" class="btn btn--ghost" @onclick="RetryLeaderboardLoad">Retry</button>
+                            }
+                            else if (Leaderboard.Count == 0)
+                            {
+                                <div>No leaderboard data yet.</div>
+                            }
+                            else
+                            {
+                                @foreach (var row in Leaderboard)
+                                {
+                                    <div class="main__leaderboard-row" style="display: flex; justify-content: space-between; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <div class="main__lb-left">@($"{row.Place}. {row.Name}")</div>
+                                        <div class="main__lb-right" style="color: #ffd700;">@row.Points pts</div>
+                                    </div>
+                                }
                             }
                         </div>
-                    </div>                 
+                    </div>
+
                     <div style="display: flex; gap: 12px;">
-                        <button type="button" class="size-card" style="flex: 1;" @onclick="() => StartPuzzle(Difficulty.Normal)" disabled="@IsSuspended">
+                        <button type="button"
+                                class="size-card"
+                                style="flex: 1;"
+                                @onclick="() => StartPuzzle(Difficulty.Normal)"
+                                disabled="@IsSuspended">
                             <div class="size-card__grid size-card__grid--20">@MiniGrid(20)</div>
                             <div class="size-card__title">20 X 20</div>
                             <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Normal)</div>
                             <div class="size-card__subtitle">@GetBasePointsLabel(20)</div>
                         </button>
-                        <button type="button" class="size-card" style="flex: 1;" @onclick="() => StartPuzzle(Difficulty.Hard)" disabled="@IsSuspended">
+
+                        <button type="button"
+                                class="size-card"
+                                style="flex: 1;"
+                                @onclick="() => StartPuzzle(Difficulty.Hard)"
+                                disabled="@IsSuspended">
                             <div class="size-card__grid size-card__grid--30">@MiniGrid(30)</div>
                             <div class="size-card__title">30 X 30</div>
                             <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Hard)</div>
@@ -87,13 +142,9 @@
                 </div>
 
             </div>
-
-            
         </div>
     </section>
 </div>
-
-
 
 <Modal Open="@ShowSuspensionModal"
        OpenChanged="HandleSuspensionModalChanged"
@@ -143,13 +194,11 @@
     private string CurrentLeagueName = "";
     private string? CurrentPlayerProfilePictureUrl = "";
 
+    private bool IsMissingPlayer;
     private bool ShowSuspensionModal;
     private bool ShowUnderstoodModal;
     private string UnderstoodModalTitle = "";
     private string UnderstoodModalMessage = "";
-
-    // In your OnInitializedAsync or wherever you load player data:
-    //CurrentPlayerProfilePictureUrl = currentPlayer?.ProfilePictureUrl;
 
     private bool IsLeaderboardLoading;
     private bool HasLeaderboardError;
@@ -157,8 +206,7 @@
     private PeriodicTimer? SuspensionTimer;
     private CancellationTokenSource? TimerCancellationSource;
     private Guid CurrentTournamentId;
-    [Inject]
-    public PuzzleStorageManager PuzzleStorageManager { get; set; } = default!;
+
     private sealed class LeaderRow
     {
         public int Place { get; set; }
@@ -177,22 +225,53 @@
 
     private List<LeaderRow> Leaderboard = new();
 
-    private const string GameBoardRoute = "/gameboard";
+    private bool IsSuspended => UIStateService.IsSuspended;
 
-    private bool IsSuspended
+    private string SuspensionReason => UIStateService.SuspensionReason;
+
+    protected override async Task OnInitializedAsync()
     {
-        get
+        UIStateService.OnChange += HandleStateChanged;
+
+        await LoadTournamentForPlayerAsync();
+
+        if (IsMissingPlayer)
+            return;
+
+        await LoadLeaderboardAsync();
+
+        var player = await CurrentPlayerService.GetCurrentPlayerAsync();
+
+        if (player != null)
         {
-            return UIStateService.IsSuspended;
+            PlayerName = player.Username;
+
+            await LoadPlayerRankAsync(player.Id);
         }
+
+        UpdateSuspensionModalState();
+        StartSuspensionTimer();
     }
 
-    private string SuspensionReason
+    private async Task LoadTournamentForPlayerAsync()
     {
-        get
+        var player = await CurrentPlayerService.GetCurrentPlayerAsync();
+
+        if (player == null)
         {
-            return UIStateService.SuspensionReason;
+            IsMissingPlayer = true;
+            return;
         }
+
+        var tournaments = await TournamentManager.LoadAsync();
+
+        if (tournaments.Count == 0)
+        {
+            CurrentTournamentId = Guid.Empty;
+            return;
+        }
+
+        CurrentTournamentId = tournaments.First().Id;
     }
 
     private async Task LoadLeaderboardAsync()
@@ -202,23 +281,52 @@
 
         try
         {
-            var rows = await LeaderboardManager.LoadAsync(tournamentId: CurrentTournamentId);
-
             Leaderboard = new List<LeaderRow>();
 
-            foreach (var (row, index) in rows
-                .OrderByDescending(r => r.Score)
-                .Select((r, i) => (r, i)))
+            if (CurrentTournamentId == Guid.Empty)
             {
-                var player = await PlayerManager.LoadByIdAsync(row.PlayerId);
-
-                Leaderboard.Add(new LeaderRow
-                {
-                    Place = index + 1,
-                    Name = player?.Username ?? "Unknown",
-                    Points = row.Score
-                });
+                HasLeaderboardError = true;
+                return;
             }
+
+            var players = await PlayerManager.LoadAsync();
+            var leaderboardRows = await LeaderboardManager.LoadAsync(tournamentId: CurrentTournamentId);
+
+            foreach (var player in players)
+            {
+                var existingRow = leaderboardRows
+                    .FirstOrDefault(l => l.PlayerId == player.Id);
+
+                if (existingRow == null)
+                {
+                    var newRow = new NonoRivals.BL.Models.Tournaments.Leaderboard
+                    {
+                        Id = Guid.NewGuid(),
+                        PlayerId = player.Id,
+                        TournamentId = CurrentTournamentId,
+                        Score = 0
+                    };
+
+                    await LeaderboardManager.InsertAsync(newRow);
+
+                    leaderboardRows.Add(newRow);
+                }
+            }
+
+            Leaderboard = leaderboardRows
+                .OrderByDescending(l => l.Score)
+                .Select((row, index) =>
+                {
+                    var player = players.FirstOrDefault(p => p.Id == row.PlayerId);
+
+                    return new LeaderRow
+                    {
+                        Place = index + 1,
+                        Name = player?.Username ?? "Unknown",
+                        Points = row.Score
+                    };
+                })
+                .ToList();
         }
         catch
         {
@@ -229,53 +337,34 @@
             IsLeaderboardLoading = false;
         }
     }
-    private async Task LoadTournamentForPlayerAsync()
+
+    private async Task StartPuzzle(Difficulty difficulty)
     {
         var player = await CurrentPlayerService.GetCurrentPlayerAsync();
 
         if (player == null)
         {
-            Nav.NavigateTo("/");
+            IsMissingPlayer = true;
             return;
         }
 
-        // Determine which bracket to use
-        Guid? bracketId = player.AgeBracketId ?? player.ZipBracketId;
+        if (IsSuspended)
+        {
+            UpdateSuspensionModalState();
+            return;
+        }
 
-        if (bracketId == null)
-            throw new Exception("Player has no age or zip bracket assigned.");
+        var puzzle = await PuzzleStorageManager.GetOrCreateAsync(player.Id, difficulty);
 
-        // Load tournaments for this bracket
-        var tournaments = await TournamentManager.LoadAsync();
+        if (puzzle == null)
+            return;
 
-        if (tournaments.Count == 0)
-            throw new Exception("No tournaments found for player's bracket.");
-
-        // Pick the first (or active) tournament
-        CurrentTournamentId = tournaments.First().Id;
+        Nav.NavigateTo($"/puzzle/{puzzle.Id}");
     }
 
-    protected override async Task OnInitializedAsync()
+    private void GoToLogin()
     {
-        UIStateService.OnChange += HandleStateChanged;
-        await LoadTournamentForPlayerAsync();
-        await LoadLeaderboardAsync();
-        var player = await CurrentPlayerService.GetCurrentPlayerAsync();
-        if (player != null)
-        {
-            PlayerName = player.Username;   // or whatever your property is called
-                   
-        }
-        // if (CurrentPlayerService.CurrentPlayer is null)
-        // {
-        //     Nav.NavigateTo("/");
-        //     return;
-        // }
-
-        //PlayerName = CurrentPlayerService.CurrentPlayer.Username;
-
-        UpdateSuspensionModalState();
-        StartSuspensionTimer();
+        Nav.NavigateTo("/");
     }
 
     private void HandleStateChanged()
@@ -308,36 +397,15 @@
     {
         IsLeaderboardLoading = true;
         HasLeaderboardError = false;
+
         await Task.Delay(1400);
+
         SetNormalLeaderboardState();
     }
 
     private void RetryLeaderboardLoad()
     {
         SetNormalLeaderboardState();
-    }
-
-    private async Task StartPuzzle(Difficulty difficulty)
-    {
-        var player = await CurrentPlayerService.GetCurrentPlayerAsync();
-        if (IsSuspended)
-        {
-            UpdateSuspensionModalState();
-            return;
-        }
-        var puzzle = await PuzzleStorageManager.GetOrCreateAsync(player.Id, difficulty);
-
-        if (puzzle == null)
-        {
-            Console.WriteLine("Puzzle is null");
-            return;
-        }
-
-        Console.WriteLine($"Navigating to puzzle: {puzzle.Id}");
-
-        Nav.NavigateTo($"/puzzle/{puzzle.Id}");
-        // Create a new puzzle from the API with the specified size
-        //Nav.NavigateTo($"/gameboard?apiSize={difficulty}");
     }
 
     private void Understood()
@@ -386,11 +454,9 @@
         int minutes = remaining.Minutes;
         int seconds = remaining.Seconds;
 
-        return totalHours.ToString("00")
-            + ":"
-            + minutes.ToString("00")
-            + ":"
-            + seconds.ToString("00");
+        return totalHours.ToString("00") + ":" +
+               minutes.ToString("00") + ":" +
+               seconds.ToString("00");
     }
 
     private void StartSuspensionTimer()
@@ -404,18 +470,14 @@
     private async Task RunSuspensionTimerAsync(CancellationToken cancellationToken)
     {
         if (SuspensionTimer is null)
-        {
             return;
-        }
 
         try
         {
             while (await SuspensionTimer.WaitForNextTickAsync(cancellationToken))
             {
                 if (!IsSuspended)
-                {
                     ShowSuspensionModal = false;
-                }
 
                 await InvokeAsync(StateHasChanged);
             }
@@ -427,66 +489,39 @@
 
     private static string GetDifficultyLabel(Difficulty difficulty)
     {
-        switch (difficulty)
+        return difficulty switch
         {
-            case Difficulty.Practice:
-                return "Practice";
-            case Difficulty.Easy:
-                return "Easy";
-            case Difficulty.Normal:
-                return "Normal";
-            case Difficulty.Hard:
-                return "Hard";
-            default:
-                return "Custom";
-        }
+            Difficulty.Practice => "Practice",
+            Difficulty.Easy => "Easy",
+            Difficulty.Normal => "Normal",
+            Difficulty.Hard => "Hard",
+            _ => "Custom"
+        };
     }
 
     private static string GetBasePointsLabel(int size)
     {
-        int points;
-
-        switch (size)
+        int points = size switch
         {
-            case 10:
-                points = 10;
-                break;
-            case 15:
-                points = 60;
-                break;
-            case 20:
-                points = 180;
-                break;
-            case 30:
-                points = 450;
-                break;
-            default:
-                points = 10;
-                break;
-        }
+            10 => 10,
+            15 => 60,
+            20 => 180,
+            30 => 450,
+            _ => 10
+        };
 
-        return points.ToString() + " Points";
+        return points + " Points";
     }
 
     private RenderFragment MiniGrid(int size) => builder =>
     {
-        int n;
-
-        switch (size)
+        int n = size switch
         {
-            case 10:
-                n = 5;
-                break;
-            case 15:
-                n = 6;
-                break;
-            case 20:
-                n = 7;
-                break;
-            default:
-                n = 8;
-                break;
-        }
+            10 => 5,
+            15 => 6,
+            20 => 7,
+            _ => 8
+        };
 
         int seq = 0;
 
@@ -500,6 +535,24 @@
             }
         }
     };
+
+    private async Task LoadPlayerRankAsync(Guid playerId)
+    {
+        try
+        {
+            if (CurrentTournamentId == Guid.Empty)
+            {
+                Rank = 0;
+                return;
+            }
+
+            Rank = await LeaderboardManager.GetRankAsync(CurrentTournamentId, playerId);
+        }
+        catch
+        {
+            Rank = 0;
+        }
+    }
 
     private void ShowUnderstoodNotification(string title, string message)
     {
@@ -516,7 +569,6 @@
 
     private void HandleUnderstoodConfirmed()
     {
-        // Handle any post-understood actions here if needed
         StateHasChanged();
     }
 
@@ -524,17 +576,8 @@
     {
         UIStateService.OnChange -= HandleStateChanged;
 
-        if (TimerCancellationSource is not null)
-        {
-            TimerCancellationSource.Cancel();
-            TimerCancellationSource.Dispose();
-            TimerCancellationSource = null;
-        }
-
-        if (SuspensionTimer is not null)
-        {
-            SuspensionTimer.Dispose();
-            SuspensionTimer = null;
-        }
+        TimerCancellationSource?.Cancel();
+        TimerCancellationSource?.Dispose();
+        SuspensionTimer?.Dispose();
     }
 }

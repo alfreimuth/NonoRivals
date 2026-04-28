@@ -25,7 +25,21 @@ namespace NonoRivals.API.Controllers
             this.logger = logger;
         }
 
-
+        [HttpPost]
+        public async Task<IActionResult> Insert(Player player)
+        {
+            try
+            {
+                PlayerManager manager = new PlayerManager(options, logger);
+                Guid id = await manager.InsertAsync(player);
+                return Ok(id);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error creating player");
+                return StatusCode(500, ex.Message);
+            }
+        }
 
         [HttpPost("authenticate")]
         public IActionResult Authenticate(AuthenticateRequest model)
@@ -43,9 +57,9 @@ namespace NonoRivals.API.Controllers
         }
 
         [HttpGet("GetAll")]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            var users = _userService.GetAll();
+            var users = await _userService.GetAll();
             return Ok(users);
         }
     }

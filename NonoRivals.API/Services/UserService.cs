@@ -41,12 +41,12 @@ namespace NonoRivals.API.Services
             using var context = new NonoRivalsEntities(dbOptions);
 
             var dbPlayer = context.tblPlayers
-                .FirstOrDefault(p => p.Username == model.Username);
+                .FirstOrDefault(p => p.Username.ToLower() == model.Username.ToLower());
 
             if (dbPlayer == null)
                 return null;
 
-            if (dbPlayer.password != model.Password)
+            if (dbPlayer.password != PlayerManager.GetHash(model.Password))
                 return null;
 
             var player = new Player
