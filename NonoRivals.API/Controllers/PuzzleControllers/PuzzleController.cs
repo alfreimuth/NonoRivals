@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NonoRivals.BL.Managers.PuzzleManagers;
 using NonoRivals.PL.Data;
+using Microsoft.AspNetCore.Authorization;
 using NonoRivals.PL.Entities;
 
 namespace NonoRivals.API.Controllers.PuzzleControllers
@@ -94,34 +95,102 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
         /// <summary>
         /// Create a new puzzle grid and return it for play
         /// </summary>
+        [Authorize]
         [HttpPost("create/{gridSize}")]
-        public ActionResult<PuzzleResponseDto> CreatePuzzle(int gridSize)
+        public async Task<ActionResult<PuzzleResponseDto>> CreatePuzzle(int gridSize)
         {
             try
             {
-                // Validate grid size
                 if (gridSize < 5 || gridSize > 30)
-                    return BadRequest("Grid size must be between 5 and 30");
+                    return BadRequest("Grid size must be between 5 and 30.");
 
-                // Create grid using GridManager
+                var playerIdClaim = User.FindFirst("id")?.Value;
+                if (!Guid.TryParse(playerIdClaim, out var playerId))
+                    return Unauthorized("Invalid or missing player id in token.");
+
+                var playerExists = await _context.tblPlayers.AnyAsync(p => p.Id == playerId);
+                if (!playerExists)
+                    return Unauthorized("Player not found.");
+
+                var practiceDifficulty = await _context.tblDifficulties
+                    .FirstOrDefaultAsync(d => d.Name == "Practice");
+
+                if (practiceDifficulty == null)
+                    return StatusCode(StatusCodes.Status500InternalServerError, "Practice difficulty not found.");
+
                 var gridManager = new GridManager(gridSize);
                 var blGrid = gridManager.CreateGrid();
 
-                // Map BL Grid to response DTO
+                var puzzleStorage = new tblPuzzleStorage
+                {
+                    Id = Guid.NewGuid()
+                };
+
+                var grid = new tblGrid
+                {
+                    Id = Guid.NewGuid(),
+                    DifficultyId = practiceDifficulty.Id,
+                    Difficulty = practiceDifficulty,
+                    Cells = new List<tblCell>()
+                };
+
+                for (int row = 0; row < blGrid.Cells.GetLength(0); row++)
+                {
+                    for (int col = 0; col < blGrid.Cells.GetLength(1); col++)
+                    {
+                        var blCell = blGrid.Cells[row, col];
+
+                        grid.Cells.Add(new tblCell
+                        {
+                            Row = blCell.Row,
+                            Column = blCell.Column,
+                            Value = blCell.Value
+                        });
+                    }
+                }
+
+                var puzzle = new tblPuzzle
+                {
+                    Id = Guid.NewGuid(),
+                    PlayerId = playerId,
+                    PuzzleStorageId = puzzleStorage.Id,
+                    PuzzleStorage = puzzleStorage,
+                    GridId = grid.Id,
+                    Grid = grid,
+                    IsChecked = false,
+                    PuzzleErrors = 0,
+                    PuzzleScore = 0
+                };
+
+                _context.tblPuzzleStorages.Add(puzzleStorage);
+                _context.tblGrids.Add(grid);
+                _context.tblPuzzles.Add(puzzle);
+
+                await _context.SaveChangesAsync();
+
                 var response = new PuzzleResponseDto
                 {
-                    PuzzleId = Guid.NewGuid(),
+                    PuzzleId = puzzle.Id,
+                    GridId = grid.Id,
                     GridSize = gridSize,
-                    Difficulty = "Practice",
-                    Cells = MapCellsToDto(blGrid.Cells)
+                    Difficulty = practiceDifficulty.Name,
+                    Cells = grid.Cells.Select(c => new CellDto
+                    {
+                        Row = c.Row,
+                        Column = c.Column,
+                        Value = c.Value
+                    }).ToList(),
+                    IsChecked = puzzle.IsChecked,
+                    PuzzleErrors = puzzle.PuzzleErrors,
+                    PuzzleScore = puzzle.PuzzleScore
                 };
 
                 return Ok(response);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error creating puzzle");
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+                _logger.LogError(ex, "Error creating puzzle for grid size {GridSize}", gridSize);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while creating the puzzle.");
             }
         }
 
@@ -141,7 +210,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
             {
                 PuzzleId = puzzle.Id,
                 GridId = puzzle.GridId,
-                GridSize = (int)Math.Sqrt(cells.Count),
+                GridSize = cells.Count > 0 ? (int)Math.Sqrt(cells.Count) : 0,
                 Difficulty = puzzle.Grid?.Difficulty?.Name ?? "Unknown",
                 Cells = cells,
                 IsChecked = puzzle.IsChecked,

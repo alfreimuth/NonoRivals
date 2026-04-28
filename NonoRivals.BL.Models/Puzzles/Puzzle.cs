@@ -14,9 +14,10 @@
         public Grid? Grid { get; set; }
         public List<Clue> RowClues { get; set; }
         public List<Clue> ColumnClues { get; set; }
+        public Guid PlayerId { get; set; }
 
 
-       
+
 
     }
 }

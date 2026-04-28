@@ -23,6 +23,9 @@ namespace NonoRivals.PL.Entities
         public virtual tblPuzzleStorage PuzzleStorage { get; set; }
         public virtual tblTelemeteryEvent TelemetryEvent { get; set; }
 
+        public Guid PlayerId { get; set; }
+        public virtual tblPlayer Player { get; set; }
+
         public ICollection<tblClue> RowClues { get; set; }
         public ICollection<tblClue> ColumnClues { get; set; }
     }

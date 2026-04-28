@@ -9,9 +9,10 @@
   <ItemGroup>
     <ProjectReference Include="..\NonoRivals.BL.Models\NonoRivals.BL.Models.csproj" />
     <ProjectReference Include="..\NonoRivals.PL\NonoRivals.PL.csproj" />
-	<PackageReference Include="Azure.Identity" Version="1.17.1" />
-	<PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.4" />
-	<PackageReference Include="NuGet.Packaging" Version="7.3.0" />
+	<PackageReference Include="Azure.Identity" Version="1.21.0" />
+	<PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.0" />
+	<PackageReference Include="NuGet.Packaging" Version="7.3.1" />
+	<PackageReference Include="NuGet.Protocol" Version="7.3.1" />
   </ItemGroup>
 
 </Project>
