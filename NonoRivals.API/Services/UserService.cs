@@ -5,7 +5,6 @@ using NonoRivals.API.Helpers;
 using NonoRivals.API.Models;
 using NonoRivals.BL.Managers;
 using NonoRivals.BL.Models.Players;
-using NuGet.Common;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -71,13 +70,15 @@ namespace NonoRivals.API.Services
 
         public async Task<IEnumerable<Player>> GetAll()
         {
-            _users = new PlayerManager(dbOptions).LoadAsync().Result;
-            return _users;
+            PlayerManager manager = new PlayerManager(dbOptions, logger);
+            return await manager.LoadAsync();
         }
 
         public async Task<Player> GetById(Guid id)
         {
-            return new PlayerManager(dbOptions).LoadAsync().Result.FirstOrDefault(x => x.Id == id)!;
+            PlayerManager manager = new PlayerManager(dbOptions, logger);
+            var players = await manager.LoadAsync();
+            return players.FirstOrDefault(x => x.Id == id)!;
         }
 
         // helper methods

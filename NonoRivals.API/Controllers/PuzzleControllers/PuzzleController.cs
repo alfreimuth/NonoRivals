@@ -18,11 +18,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
             _context = context;
             _logger = logger;
         }
-        
 
-        /// <summary>
-        /// Get a puzzle with all related grid and cell data
-        /// </summary>
         [HttpGet("{puzzleId}")]
         public async Task<ActionResult<PuzzleResponseDto>> GetPuzzle(Guid puzzleId)
         {
@@ -30,16 +26,15 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
             {
                 var puzzle = await _context.tblPuzzles
                     .Include(p => p.Grid)
-                    .ThenInclude(g => g.Cells)
+                        .ThenInclude(g => g.Cells)
                     .Include(p => p.Grid)
-                    .ThenInclude(g => g.Difficulty)
+                        .ThenInclude(g => g.Difficulty)
                     .FirstOrDefaultAsync(p => p.Id == puzzleId);
 
                 if (puzzle == null)
                     return NotFound($"Puzzle with id {puzzleId} not found");
 
-                var response = MapPuzzleToDto(puzzle);
-                return Ok(response);
+                return Ok(MapPuzzleToDto(puzzle));
             }
             catch (Exception ex)
             {
@@ -48,9 +43,6 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
             }
         }
 
-        /// <summary>
-        /// Get a random puzzle by difficulty
-        /// </summary>
         [HttpGet("random/{difficultyName}")]
         public async Task<ActionResult<PuzzleResponseDto>> GetRandomPuzzle(string difficultyName)
         {
@@ -66,7 +58,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
                     .Include(g => g.Cells)
                     .Include(g => g.Difficulty)
                     .Where(g => g.DifficultyId == difficulty.Ids)
-                    .OrderBy(x => EF.Functions.Random())
+                    .OrderBy(g => EF.Functions.Random())
                     .FirstOrDefaultAsync();
 
                 if (grid == null)
@@ -82,8 +74,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
                     PuzzleScore = 0
                 };
 
-                var response = MapPuzzleToDto(puzzle);
-                return Ok(response);
+                return Ok(MapPuzzleToDto(puzzle));
             }
             catch (Exception ex)
             {
@@ -92,30 +83,26 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
             }
         }
 
-        /// <summary>
-        /// Create a new puzzle grid and return it for play
-        /// </summary>
         [HttpPost("create/{gridSize}")]
         public ActionResult<PuzzleResponseDto> CreatePuzzle(int gridSize)
         {
-            
             try
             {
-                // Validate grid size
                 if (gridSize < 5 || gridSize > 30)
                     return BadRequest("Grid size must be between 5 and 30");
 
-                // Create grid using GridManager
                 var gridManager = new GridManager(gridSize);
                 var blGrid = gridManager.CreateGrid();
 
-                // Map BL Grid to response DTO
                 var response = new PuzzleResponseDto
                 {
                     PuzzleId = Guid.NewGuid(),
                     GridSize = gridSize,
                     Difficulty = "Practice",
-                    Cells = MapCellsToDto(blGrid.Cells)
+                    Cells = MapCellsToDto(blGrid.Cells),
+                    IsChecked = false,
+                    PuzzleErrors = 0,
+                    PuzzleScore = 0
                 };
 
                 return Ok(response);
@@ -126,31 +113,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
-        public async Task<ActionResult<PuzzleResponseDto>> getPuzzleById(Guid puzzleId)
-        {
-            try
-            {
-                var puzzle = await _context.tblPuzzles
-                    .Include(p => p.Grid)
-                    .ThenInclude(g => g.Cells)
-                    .Include(p => p.Grid)
-                    .ThenInclude(g => g.Difficulty)
-                    .FirstOrDefaultAsync(p => p.Id == puzzleId);
-                if (puzzle == null)
-                    return NotFound($"Puzzle with id {puzzleId} not found");
-                var response = MapPuzzleToDto(puzzle);
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving puzzle");
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-            }
-        }
 
-        /// <summary>
-        /// Map database puzzle entity to DTO for UI consumption
-        /// </summary>
         private PuzzleResponseDto MapPuzzleToDto(tblPuzzle puzzle)
         {
             var cells = puzzle.Grid?.Cells?.Select(c => new CellDto
@@ -164,7 +127,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
             {
                 PuzzleId = puzzle.Id,
                 GridId = puzzle.GridId,
-                GridSize = (int)Math.Sqrt(cells.Count),
+                GridSize = cells.Count > 0 ? (int)Math.Sqrt(cells.Count) : 0,
                 Difficulty = puzzle.Grid?.Difficulty?.Name ?? "Unknown",
                 Cells = cells,
                 IsChecked = puzzle.IsChecked,
@@ -173,13 +136,10 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
             };
         }
 
-        /// <summary>
-        /// Map BL Grid cells (2D array) to flat DTO list
-        /// </summary>
         private List<CellDto> MapCellsToDto(object cellArray)
         {
             var cells = new List<CellDto>();
-            
+
             if (cellArray is not NonoRivals.BL.Models.Puzzles.Cell[,] grid)
                 return cells;
 
@@ -188,6 +148,7 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
                 for (int col = 0; col < grid.GetLength(1); col++)
                 {
                     var cell = grid[row, col];
+
                     cells.Add(new CellDto
                     {
                         Row = cell.Row,
@@ -201,9 +162,6 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
         }
     }
 
-    /// <summary>
-    /// DTO for puzzle response to UI
-    /// </summary>
     public class PuzzleResponseDto
     {
         public Guid PuzzleId { get; set; }
@@ -211,18 +169,15 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
         public int GridSize { get; set; }
         public string Difficulty { get; set; } = "Practice";
         public List<CellDto> Cells { get; set; } = new();
-        public bool IsChecked { get; set; } = false;
-        public int PuzzleErrors { get; set; } = 0;
-        public int PuzzleScore { get; set; } = 0;
+        public bool IsChecked { get; set; }
+        public int PuzzleErrors { get; set; }
+        public int PuzzleScore { get; set; }
     }
 
-    /// <summary>
-    /// DTO for individual cell
-    /// </summary>
     public class CellDto
     {
         public int Row { get; set; }
         public int Column { get; set; }
-        public int Value { get; set; } // 0 = empty, 1 = filled
+        public int Value { get; set; }
     }
 }

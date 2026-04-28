@@ -16,17 +16,17 @@
   </PropertyGroup>
 
     <ItemGroup>
-	    <PackageReference Include="Azure.Identity" Version="1.17.1" />
-	    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
-	    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.3" />
-	    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.3" />
-	    <PackageReference Include="MSTest.TestAdapter" Version="4.1.0" />
-	    <PackageReference Include="coverlet.collector" Version="8.0.0">
+	    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+	    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.5.1" />
+	    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.7" />
+	    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.7" />
+	    <PackageReference Include="MSTest.TestAdapter" Version="4.2.1" />
+	    <PackageReference Include="coverlet.collector" Version="10.0.0">
 		    <PrivateAssets>all</PrivateAssets>
 		    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	    </PackageReference>
-	    <PackageReference Include="MSTest.TestFramework" Version="4.1.0" />
-	    <PackageReference Include="NuGet.Packaging" Version="7.3.0" />
+	    <PackageReference Include="MSTest.TestFramework" Version="4.2.1" />
+	    <PackageReference Include="NuGet.Packaging" Version="7.3.1" />
     </ItemGroup>
 
   <ItemGroup>

@@ -1,26 +1,26 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using NonoRivals.BL.Models.Puzzles;
 using NonoRivals.PL.Entities;
-using System.Linq.Expressions;
 
 namespace NonoRivals.BL.Managers.PuzzleManagers
 {
-    public class PuzzleManager(int Size) //: GenericManager<tblPuzzle>
+    public class PuzzleManager : GenericManager<tblPuzzle>
     {
-        private readonly GridManager _gridManager;
         private readonly ClueManager _clueManager;
 
-        public PuzzleManager(DbContextOptions<NonoRivalsEntities> options)
-            : base(options)
+        public PuzzleManager(
+            DbContextOptions<NonoRivalsEntities> options,
+            ILogger<PuzzleManager> logger)
+            : base(options, logger)
         {
-            _gridManager = new GridManager(0); // size will be passed per call
             _clueManager = new ClueManager();
         }
+
         public static int ToId(Difficulty diff) => (int)diff;
 
         public static Difficulty ToEnum(int id) => (Difficulty)id;
 
-        // PURE GENERATION (no DB)
         public Puzzle CreatePuzzle(Difficulty difficulty)
         {
             int size = difficulty switch
@@ -36,8 +36,8 @@ namespace NonoRivals.BL.Managers.PuzzleManagers
 
             var puzzle = new Puzzle
             {
-                Id = Guid.NewGuid(),              // IMPORTANT
-                Difficulty = difficulty,         // OK for UI
+                Id = Guid.NewGuid(),
+                Difficulty = difficulty,
                 PuzzleErrors = 0,
                 PuzzleScore = 0,
                 IsChecked = false,
@@ -50,22 +50,9 @@ namespace NonoRivals.BL.Managers.PuzzleManagers
             return puzzle;
         }
 
-        //public async Task<List<Puzzle>> LoadAsync()
-        //{
-        //    try
-        //    {
-        //        List<Puzzle> rows = new();
-        //        (await base.LoadAsync())
-        //            .ForEach(e => rows.Add(Map<tblPuzzle, Puzzle>(e)));
-        //        return rows;
-        //    }
-        //    catch (Exception)
-        //    {
-
-        //        throw;
-        //    }
-
-
-        //}
+        public async Task<Guid> InsertAsync(tblPuzzle puzzle, bool rollback = false)
+        {
+            return await base.InsertAsync(puzzle, null, rollback);
+        }
     }
 }
