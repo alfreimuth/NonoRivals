@@ -1,6 +1,7 @@
 ﻿@page "/subscription"
 @inject NavigationManager Nav
 @inject NonoRivals.UI.Services.UIStateService UIStateService
+@inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 @using NonoRivals.UI.Components.Player
 @using NonoRivals.UI.Components.Shared
 @implements IDisposable
@@ -285,7 +286,7 @@
             return;
         }
 
-        CurrentLeagueName = selectedTier.LeagueName;
+        CurrentPlayerService.LeagueName = selectedTier.LeagueName;
         CurrentPlanName = selectedTier.PlanName;
         CurrentWeeklyTopPrize = selectedTier.TopPrizeLabel;
         SubscriptionStatusLabel = "Active";

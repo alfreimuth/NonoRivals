@@ -251,6 +251,7 @@
         if (player != null)
         {
             PlayerName = player.Username;
+            CurrentLeagueName = CurrentPlayerService.LeagueName;
 
             await LoadPlayerRankAsync(player.Id);
         }
