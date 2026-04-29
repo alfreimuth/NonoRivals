@@ -31,7 +31,6 @@
     return;
 }
 
-
 <div style="position:fixed; left:12px; bottom:12px; z-index:1000; display:flex; flex-direction:column; gap:8px; width:190px;">
     <button type="button" class="btn btn--primary" style="font-size:14px;" @onclick="ToggleSuspensionForTesting">
         @(IsSuspended ? "Dev: Unsuspend" : "Dev: Suspend")
@@ -42,7 +41,7 @@
     <section class="card card--main" aria-label="Main screen">
         <div class="main__layout">
             <div class="main__flex-container" style="display: flex; gap: 24px; align-items: stretch; width: 100%;">
-                
+
                 <div class="main__left-col" style="flex: 1; display: flex; flex-direction: column; gap: 20px;">
                     <div class="main__player">
                         <PlayerInfoCard PlayerName="@PlayerName"
@@ -60,8 +59,7 @@
                         <button type="button"
                                 class="size-card"
                                 style="width:100%;"
-                                @onclick="() => StartPuzzle(Difficulty.Practice)"
-                                disabled="@IsSuspended">
+                                @onclick="() => StartPuzzle(Difficulty.Practice)">
                             <div class="size-card__grid size-card__grid--10" aria-hidden="true">@MiniGrid(10)</div>
                             <div class="size-card__title">10 X 10</div>
                             <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Practice)</div>
@@ -72,8 +70,7 @@
                     <button type="button"
                             class="size-card"
                             style="width:100%;"
-                            @onclick="() => StartPuzzle(Difficulty.Easy)"
-                            disabled="@IsSuspended">
+                            @onclick="() => StartPuzzle(Difficulty.Easy)">
                         <div class="size-card__grid size-card__grid--15">@MiniGrid(15)</div>
                         <div class="size-card__title">15 X 15</div>
                         <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Easy)</div>
@@ -116,8 +113,7 @@
                         <button type="button"
                                 class="size-card"
                                 style="flex: 1;"
-                                @onclick="() => StartPuzzle(Difficulty.Normal)"
-                                disabled="@IsSuspended">
+                                @onclick="() => StartPuzzle(Difficulty.Normal)">
                             <div class="size-card__grid size-card__grid--20">@MiniGrid(20)</div>
                             <div class="size-card__title">20 X 20</div>
                             <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Normal)</div>
@@ -127,8 +123,7 @@
                         <button type="button"
                                 class="size-card"
                                 style="flex: 1;"
-                                @onclick="() => StartPuzzle(Difficulty.Hard)"
-                                disabled="@IsSuspended">
+                                @onclick="() => StartPuzzle(Difficulty.Hard)">
                             <div class="size-card__grid size-card__grid--30">@MiniGrid(30)</div>
                             <div class="size-card__title">30 X 30</div>
                             <div class="size-card__subtitle">@GetDifficultyLabel(Difficulty.Hard)</div>
@@ -136,8 +131,9 @@
                         </button>
                     </div>
                 </div>
-                
+
             </div>
+
             <div style="margin-top: 16px;">
                 <button class="btn btn--ghost" style="width:100%;" @onclick="Logout">
                     Logout
@@ -147,40 +143,70 @@
     </section>
 </div>
 
-<Modal Open="@ShowSuspensionModal"
-       OpenChanged="HandleSuspensionModalChanged"
-       Title="Account Suspended"
-       CloseOnBackdrop="false">
-    <ChildContent>
-        <div class="modal__content">
-            <div>
+@if (ShowSuspensionModal)
+{
+    <div style="position:fixed;
+        inset:0;
+        z-index:99999;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:24px;
+        background:rgba(0,0,0,0.60);
+        backdrop-filter:blur(5px);
+        -webkit-backdrop-filter:blur(5px);">
+        <section role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="suspension-title"
+                 style="width:min(440px, 92vw);
+            border-radius:24px;
+            border:2px solid var(--card-border);
+            background:var(--card-bg);
+            color:var(--ui-text);
+            box-shadow:var(--card-shadow);
+            padding:30px 26px;
+            text-align:center;">
+            <h2 id="suspension-title"
+                style="margin:0;
+                font-family:var(--font-ui);
+                font-size:clamp(2.4rem, 6vw, 3.6rem);
+                line-height:1;
+                font-weight:900;">
+                Suspended
+            </h2>
+
+            <div style="margin-top:18px;
+                font-family:var(--font-ui);
+                font-size:clamp(2rem, 7vw, 3.25rem);
+                line-height:1;
+                font-weight:900;
+                letter-spacing:0.04em;">
+                @GetRemainingDisplay()
+            </div>
+
+            <div style="margin-top:16px;
+                font-size:1rem;
+                line-height:1.35;
+                opacity:0.92;">
                 Your account is suspended due to <strong>@SuspensionReason</strong>.
             </div>
 
-            <div class="modal__time">
-                Time Remaining: @GetRemainingDisplay()
+            <div style="margin-top:12px;
+                font-size:1rem;
+                line-height:1.35;
+                opacity:0.92;">
+                You cannot play puzzles or purchase subscription upgrades until the suspension ends. If you think there was a mistake, please call 1-800-DONT DO IT AGAIN.
             </div>
 
-            <div>
-                While suspended, you cannot play a game or purchase a subscription upgrade.
-            </div>
-
-            <div>
-                If you believe there has been a mistake, feel free to reach out to our support team.
-            </div>
-        </div>
-    </ChildContent>
-
-    <FooterContent>
-        <div class="modal__footer">
             <button type="button"
                     class="btn btn--primary"
+                    style="margin-top:24px; width:min(260px, 100%);"
                     @onclick="DismissSuspensionModal">
-                Understood
+                I Understand
             </button>
-        </div>
-    </FooterContent>
-</Modal>
+        </section>
+    </div>
+}
 
 <UnderstoodModal Open="@ShowUnderstoodModal"
                  OpenChanged="HandleUnderstoodModalChanged"
@@ -352,7 +378,9 @@
 
         if (IsSuspended)
         {
-            UpdateSuspensionModalState();
+            UIStateService.ResetSuspensionModal();
+            ShowSuspensionModal = true;
+            StateHasChanged();
             return;
         }
 
@@ -407,7 +435,7 @@
 
     private void RetryLeaderboardLoad()
     {
-        SetNormalLeaderboardState();
+        _ = LoadLeaderboardAsync();
     }
 
     private void Understood()
@@ -424,7 +452,7 @@
         }
         else
         {
-            UIStateService.SuspendForTesting(300, "cheating or other account problems");
+            UIStateService.SuspendForTesting(48 * 60 * 60, "cheating or other account problems");
             UpdateSuspensionModalState();
         }
 
@@ -434,12 +462,6 @@
     private void UpdateSuspensionModalState()
     {
         ShowSuspensionModal = UIStateService.IsSuspended && !UIStateService.SuspensionModalDismissed;
-    }
-
-    private Task HandleSuspensionModalChanged(bool open)
-    {
-        ShowSuspensionModal = open;
-        return Task.CompletedTask;
     }
 
     private void DismissSuspensionModal()
@@ -561,6 +583,7 @@
         CurrentPlayerService.Clear();
         Nav.NavigateTo("/");
     }
+
     private void ShowUnderstoodNotification(string title, string message)
     {
         UnderstoodModalTitle = title;

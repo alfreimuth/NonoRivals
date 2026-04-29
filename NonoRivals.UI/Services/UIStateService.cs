@@ -4,19 +4,41 @@ namespace NonoRivals.UI.Services
 {
     public class UIStateService
     {
+        private static bool _suspensionModalDismissed;
+        private static DateTimeOffset? _suspensionEndsAtUtc;
+        private static string _suspensionReason = "Cheating or other account issues";
+
         public event Action? OnChange;
 
-        public bool SuspensionModalDismissed { get; private set; }
+        public bool SuspensionModalDismissed
+        {
+            get
+            {
+                return _suspensionModalDismissed;
+            }
+        }
 
-        public DateTimeOffset? SuspensionEndsAtUtc { get; private set; }
+        public DateTimeOffset? SuspensionEndsAtUtc
+        {
+            get
+            {
+                return _suspensionEndsAtUtc;
+            }
+        }
 
-        public string SuspensionReason { get; private set; } = "Cheating or other account issues";
+        public string SuspensionReason
+        {
+            get
+            {
+                return _suspensionReason;
+            }
+        }
 
         public bool IsSuspended
         {
             get
             {
-                return SuspensionEndsAtUtc.HasValue && SuspensionEndsAtUtc.Value > DateTimeOffset.UtcNow;
+                return _suspensionEndsAtUtc.HasValue && _suspensionEndsAtUtc.Value > DateTimeOffset.UtcNow;
             }
         }
 
@@ -24,12 +46,12 @@ namespace NonoRivals.UI.Services
         {
             get
             {
-                if (!SuspensionEndsAtUtc.HasValue)
+                if (!_suspensionEndsAtUtc.HasValue)
                 {
                     return TimeSpan.Zero;
                 }
 
-                TimeSpan remaining = SuspensionEndsAtUtc.Value - DateTimeOffset.UtcNow;
+                TimeSpan remaining = _suspensionEndsAtUtc.Value - DateTimeOffset.UtcNow;
 
                 if (remaining < TimeSpan.Zero)
                 {
@@ -47,32 +69,32 @@ namespace NonoRivals.UI.Services
                 durationSeconds = 1;
             }
 
-            SuspensionEndsAtUtc = DateTimeOffset.UtcNow.AddSeconds(durationSeconds);
-            SuspensionReason = string.IsNullOrWhiteSpace(reason)
+            _suspensionEndsAtUtc = DateTimeOffset.UtcNow.AddSeconds(durationSeconds);
+            _suspensionReason = string.IsNullOrWhiteSpace(reason)
                 ? "Cheating or other account issues"
                 : reason;
 
-            SuspensionModalDismissed = false;
+            _suspensionModalDismissed = false;
             NotifyStateChanged();
         }
 
         public void Unsuspend()
         {
-            SuspensionEndsAtUtc = null;
-            SuspensionReason = "Cheating or other account issues";
-            SuspensionModalDismissed = false;
+            _suspensionEndsAtUtc = null;
+            _suspensionReason = "Cheating or other account issues";
+            _suspensionModalDismissed = false;
             NotifyStateChanged();
         }
 
         public void DismissSuspensionModal()
         {
-            SuspensionModalDismissed = true;
+            _suspensionModalDismissed = true;
             NotifyStateChanged();
         }
 
         public void ResetSuspensionModal()
         {
-            SuspensionModalDismissed = false;
+            _suspensionModalDismissed = false;
             NotifyStateChanged();
         }
 

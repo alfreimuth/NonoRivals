@@ -9,6 +9,7 @@
 @using System.Net.Http.Json
 @inject IPuzzleService PuzzleService
 @inject IPuzzleProgressService PuzzleProgressService
+@inject UIStateService UIStateService
 @inject HttpClient Http
 @inject NavigationManager NavigationManager
 
@@ -95,17 +96,17 @@
                     <button @onclick="GoHome"
                             type="button"
                             style="display:flex;
-                            align-items:center;
-                            gap:10px;
-                            padding:10px 16px;
-                            min-height:46px;
-                            border-radius:12px;
-                            border:2px solid var(--btn-border);
-                            background:var(--btn-bg);
-                            color:var(--btn-text);
-                            font-family:var(--font-ui);
-                            font-size:18px;
-                            cursor:pointer;">
+                        align-items:center;
+                        gap:10px;
+                        padding:10px 16px;
+                        min-height:46px;
+                        border-radius:12px;
+                        border:2px solid var(--btn-border);
+                        background:var(--btn-bg);
+                        color:var(--btn-text);
+                        font-family:var(--font-ui);
+                        font-size:18px;
+                        cursor:pointer;">
                         <span>Home</span>
                     </button>
                 </div>
@@ -169,11 +170,25 @@
 
     protected override async Task OnInitializedAsync()
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         await LoadPuzzle();
     }
 
     protected override void OnParametersSet()
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         if (!puzzleFromApi && string.IsNullOrEmpty(PuzzleId) && string.IsNullOrEmpty(QueryDifficulty))
         {
             int requested = NormalizeSize(QuerySize);
@@ -185,6 +200,13 @@
 
     private async Task LoadPuzzle()
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         isLoading = true;
         errorMessage = null;
         puzzleLoaded = false;
@@ -225,6 +247,13 @@
 
     private async Task ApplyApiPuzzleAsync()
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         if (currentPuzzle == null)
             return;
 
@@ -366,6 +395,13 @@
 
     private async Task CreateNewPuzzle(int gridSize)
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         isLoading = true;
         errorMessage = null;
 
@@ -422,11 +458,25 @@
 
     private void HandleModeChanged(PuzzleGrid.InputMode newMode)
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         mode = newMode;
     }
 
     private void HandleKeyDown(KeyboardEventArgs e)
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         if (e.Key == " " || e.Key == "Spacebar" || e.Code == "Space")
         {
             mode = mode == PuzzleGrid.InputMode.Fill
@@ -444,6 +494,13 @@
 
     private async Task HandleMistake()
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         mistakes++;
 
         await SaveProgressAsync();
@@ -453,6 +510,13 @@
 
     private async Task HandleGridInput((int row, int col, PuzzleGrid.InputMode mode) input)
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         int index = input.row * size + input.col;
 
         if (input.mode == PuzzleGrid.InputMode.Fill)
@@ -473,6 +537,13 @@
 
     private async Task SaveProgressAsync()
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         if (currentPuzzle == null)
             return;
 
@@ -489,6 +560,13 @@
 
     private async Task HandlePuzzleCompleted()
     {
+        if (UIStateService.IsSuspended)
+        {
+            UIStateService.ResetSuspensionModal();
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
         if (isCompleting)
             return;
 
