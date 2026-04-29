@@ -3,7 +3,6 @@
 @inject NavigationManager Nav
 @inject NonoRivals.BL.PlayerManager PlayerManager
 @inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
-
 @using NonoRivals.BL.Models.Players
 
 <div class="page page--center">
@@ -69,11 +68,13 @@
             LoginError = "Incorrect password.";
             return;
         }
+        else
+        {
+            // Store BL Player in CurrentPlayerService
+            CurrentPlayerService.SetPlayer(player);
 
-        // Store BL Player in CurrentPlayerService
-        CurrentPlayerService.SetPlayer(player);
-
-        Nav.NavigateTo("/mainscreen");
+            Nav.NavigateTo("/mainscreen/");
+        }
     }
 
     private void ToSignUp()

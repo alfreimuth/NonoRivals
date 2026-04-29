@@ -1,9 +1,18 @@
-﻿namespace NonoRivals.BL
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using NonoRivals.PL.Entities;
+using System.Linq.Expressions;
+
+namespace NonoRivals.BL
 {
     public class LeaderboardManager : GenericManager<tblLeaderboard>
     {
-        public LeaderboardManager(DbContextOptions<NonoRivalsEntities> options, ILogger logger)
-            : base(options, logger) { }
+        public LeaderboardManager(
+            DbContextOptions<NonoRivalsEntities> options,
+            ILogger<LeaderboardManager> logger) // ✅ FIXED
+            : base(options, logger)
+        {
+        }
 
         public async Task<Guid> InsertAsync(Leaderboard leaderboard, bool rollback = false)
         {
@@ -16,7 +25,7 @@
                     e => e.PlayerId == leaderboard.PlayerId && e.TournamentId == leaderboard.TournamentId,
                     rollback);
             }
-            catch (Exception)
+            catch
             {
                 throw;
             }
@@ -42,7 +51,7 @@
 
                 return await base.UpdateAsync(row, expression, rollback);
             }
-            catch (Exception)
+            catch
             {
                 throw;
             }
@@ -52,7 +61,7 @@
         {
             try
             {
-                List<Leaderboard> rows = new List<Leaderboard>();
+                List<Leaderboard> rows = new();
 
                 Expression<Func<tblLeaderboard, bool>>? filter = null;
 
@@ -68,11 +77,12 @@
 
                 return rows;
             }
-            catch (Exception)
+            catch
             {
                 throw;
             }
         }
+
         public async Task<Leaderboard> LoadLeaderboardByIdAsync(Guid id)
         {
             try
@@ -80,21 +90,24 @@
                 tblLeaderboard row = await base.LoadByIdAsync(id);
                 return Map<tblLeaderboard, Leaderboard>(row);
             }
-            catch (Exception)
+            catch
             {
                 throw;
             }
         }
+
         public async Task<Leaderboard> LoadByTournamentIdAndPlayerIdAsync(Guid tournamentId, Guid playerId)
         {
             try
             {
-                tblLeaderboard row = (await base.LoadAsync(l => l.TournamentId == tournamentId && l.PlayerId == playerId))
-                    .FirstOrDefault() ?? throw new Exception("Not found");
+                tblLeaderboard row =
+                    (await base.LoadAsync(l => l.TournamentId == tournamentId && l.PlayerId == playerId))
+                    .FirstOrDefault()
+                    ?? throw new Exception("Not found");
 
                 return Map<tblLeaderboard, Leaderboard>(row);
             }
-            catch (Exception)
+            catch
             {
                 throw;
             }
@@ -109,12 +122,11 @@
                 tblLeaderboard playerRow = rows.FirstOrDefault(r => r.PlayerId == playerId)
                     ?? throw new Exception("Leaderboard entry not found for player in this tournament");
 
-                // rank = 1 + number of players with a higher score
                 int rank = 1 + rows.Count(r => r.Score > playerRow.Score);
 
                 return rank;
             }
-            catch (Exception)
+            catch
             {
                 throw;
             }
