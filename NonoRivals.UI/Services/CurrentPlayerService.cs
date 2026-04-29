@@ -13,4 +13,8 @@ public class CurrentPlayerService
     {
         return Task.FromResult(_currentPlayer);
     }
+    public void Clear()
+    {
+        _currentPlayer = null;
+    }
 }

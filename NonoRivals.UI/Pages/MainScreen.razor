@@ -31,6 +31,7 @@
     return;
 }
 
+
 <div style="position:fixed; left:12px; bottom:12px; z-index:1000; display:flex; flex-direction:column; gap:8px; width:190px;">
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetNormalLeaderboardState">Dev: Board Normal</button>
     <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetEmptyLeaderboardState">Dev: Board Empty</button>
@@ -46,7 +47,7 @@
     <section class="card card--main" aria-label="Main screen">
         <div class="main__layout">
             <div class="main__flex-container" style="display: flex; gap: 24px; align-items: stretch; width: 100%;">
-
+                
                 <div class="main__left-col" style="flex: 1; display: flex; flex-direction: column; gap: 20px;">
                     <div class="main__player">
                         <PlayerInfoCard PlayerName="@PlayerName"
@@ -140,8 +141,13 @@
                         </button>
                     </div>
                 </div>
-
+                
             </div>
+            <div style="margin-top: 16px;">
+    <button class="btn btn--ghost" style="width:100%;" @onclick="Logout">
+        Logout
+    </button>
+</div>
         </div>
     </section>
 </div>
@@ -554,6 +560,11 @@
         }
     }
 
+    private void Logout()
+    {
+        CurrentPlayerService.Clear();
+        Nav.NavigateTo("/");
+}
     private void ShowUnderstoodNotification(string title, string message)
     {
         UnderstoodModalTitle = title;
