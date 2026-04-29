@@ -17,12 +17,6 @@
             </div>
         </header>
 
-        <div style="width:100%; max-width:760px; margin:0 auto 14px auto; display:flex; flex-wrap:wrap; gap:10px;">
-            <button type="button" class="btn btn--ghost" @onclick="SetNormalState">Dev: Normal</button>
-            <button type="button" class="btn btn--ghost" @onclick="SetEmptyState">Dev: Empty</button>
-            <button type="button" class="btn btn--ghost" @onclick="SetErrorState">Dev: Error</button>
-            <button type="button" class="btn btn--ghost" @onclick="SetLoadingState">Dev: Loading</button>
-        </div>
 
         @if (IsLoading)
         {

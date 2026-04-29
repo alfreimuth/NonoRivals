@@ -33,11 +33,6 @@
 
 
 <div style="position:fixed; left:12px; bottom:12px; z-index:1000; display:flex; flex-direction:column; gap:8px; width:190px;">
-    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetNormalLeaderboardState">Dev: Board Normal</button>
-    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetEmptyLeaderboardState">Dev: Board Empty</button>
-    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetErrorLeaderboardState">Dev: Board Error</button>
-    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="SetLoadingLeaderboardState">Dev: Board Loading</button>
-    <button type="button" class="btn btn--ghost" style="font-size:14px;" @onclick="Understood">Dev: Pop-up</button>
     <button type="button" class="btn btn--primary" style="font-size:14px;" @onclick="ToggleSuspensionForTesting">
         @(IsSuspended ? "Dev: Unsuspend" : "Dev: Suspend")
     </button>
@@ -144,10 +139,10 @@
                 
             </div>
             <div style="margin-top: 16px;">
-    <button class="btn btn--ghost" style="width:100%;" @onclick="Logout">
-        Logout
-    </button>
-</div>
+                <button class="btn btn--ghost" style="width:100%;" @onclick="Logout">
+                    Logout
+                </button>
+            </div>
         </div>
     </section>
 </div>
@@ -565,7 +560,7 @@
     {
         CurrentPlayerService.Clear();
         Nav.NavigateTo("/");
-}
+    }
     private void ShowUnderstoodNotification(string title, string message)
     {
         UnderstoodModalTitle = title;
