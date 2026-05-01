@@ -224,8 +224,15 @@
 
             if (player != null)
             {
-                player.ThemeId = NonoRivals.UI.Services.ThemeService.ThemeIdFromKey(SelectedTheme);
-                await PlayerManager.UpdateAsync(player);
+                var dbPlayer = await PlayerManager.LoadPlayerByIdAsync(player.Id);
+                dbPlayer.ThemeId = NonoRivals.UI.Services.ThemeService.ThemeIdFromKey(SelectedTheme);
+
+                await PlayerManager.UpdateAsync(dbPlayer);
+
+                player.ThemeId = dbPlayer.ThemeId;
+                player.CurrentTournamentScore = dbPlayer.CurrentTournamentScore;
+                player.LeaderboardId = dbPlayer.LeaderboardId;
+                player.TournamentId = dbPlayer.TournamentId;
             }
 
             await ThemeService.SetThemeAsync(SelectedTheme);

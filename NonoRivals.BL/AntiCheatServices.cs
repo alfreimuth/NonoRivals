@@ -43,9 +43,9 @@ namespace NonoRivals.BL.Services.AntiCheatServices
             TimeSpan minTime = difficulty switch
             {
                 Difficulty.Practice => TimeSpan.FromSeconds(50),
-                Difficulty.Easy => TimeSpan.FromMinutes(13),
-                Difficulty.Normal => TimeSpan.FromMinutes(35),
-                Difficulty.Hard => TimeSpan.FromMinutes(60),
+                Difficulty.Easy => TimeSpan.FromMinutes(8),
+                Difficulty.Normal => TimeSpan.FromMinutes(20),
+                Difficulty.Hard => TimeSpan.FromMinutes(45),
                 _ => TimeSpan.Zero
             };
 

@@ -335,13 +335,26 @@
                         Score = 0
                     };
 
-                    await LeaderboardManager.InsertAsync(newRow);
+                    var leaderboardId = await LeaderboardManager.InsertAsync(newRow);
 
-                    player.LeaderboardId = newRow.Id;
+                    player.LeaderboardId = leaderboardId;
                     player.CurrentTournamentScore = newRow.Score;
                     await PlayerManager.UpdateAsync(player);
 
                     leaderboardRows.Add(newRow);
+                }
+                else
+                {
+                    bool needsPlayerSync =
+                        player.LeaderboardId != existingRow.Id ||
+                        player.CurrentTournamentScore != existingRow.Score;
+
+                    if (needsPlayerSync)
+                    {
+                        player.LeaderboardId = existingRow.Id;
+                        player.CurrentTournamentScore = existingRow.Score;
+                        await PlayerManager.UpdateAsync(player);
+                    }
                 }
             }
 
