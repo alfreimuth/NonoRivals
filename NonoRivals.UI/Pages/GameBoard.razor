@@ -12,6 +12,7 @@
 @inject UIStateService UIStateService
 @inject HttpClient Http
 @inject NavigationManager NavigationManager
+@inject CurrentPlayerService CurrentPlayerService
 
 <div tabindex="0"
      @onkeydown="HandleKeyDown"
@@ -110,6 +111,13 @@
                         <span>Home</span>
                     </button>
                 </div>
+
+                @if (!string.IsNullOrWhiteSpace(completionError))
+                {
+                    <div style="color:#ffb3b3; font-weight:700; text-align:center;">
+                        @completionError
+                    </div>
+                }
             </div>
         }
     </div>
@@ -149,6 +157,7 @@
     private string? errorMessage;
     private bool puzzleLoaded = false;
     private bool puzzleFromApi = false;
+    private Guid? telemetryPuzzleId;
 
     private int BasePoints => size switch
     {
@@ -292,6 +301,9 @@
             mistakes = savedProgress.Mistakes;
         }
 
+        if (savedProgress != null)
+            await EnsureTelemetryStartedAsync();
+
         await LoadCluesAsync();
 
         puzzleGridKey++;
@@ -313,6 +325,18 @@
         columnClues = generated.columns;
 
         return Task.CompletedTask;
+    }
+
+    private async Task EnsureTelemetryStartedAsync()
+    {
+        if (currentPuzzle == null)
+            return;
+
+        if (telemetryPuzzleId == currentPuzzle.PuzzleId)
+            return;
+
+        await PuzzleProgressService.StartTelemetryAsync(currentPuzzle.PuzzleId);
+        telemetryPuzzleId = currentPuzzle.PuzzleId;
     }
 
     private static HashSet<int> ParseCells(string? value)
@@ -575,18 +599,38 @@
 
         try
         {
-            bool success = true;
+            var result = new CompletePuzzleResultDto
+            {
+                Success = true
+            };
 
             if (currentPuzzle != null)
             {
-                success = await PuzzleProgressService.CompletePuzzleAsync(
+                result = await PuzzleProgressService.CompletePuzzleAsync(
                     currentPuzzle.PuzzleId,
                     CurrentScore);
             }
 
-            if (!success)
+            if (result.DidCheat)
             {
-                completionError = "Failed to save score.";
+                UIStateService.SuspendForTesting(
+                    result.SuspensionSeconds > 0 ? result.SuspensionSeconds : 48 * 60 * 60,
+                    string.IsNullOrWhiteSpace(result.Message) ? "cheating or other account problems" : result.Message);
+
+                var player = await CurrentPlayerService.GetCurrentPlayerAsync();
+
+                if (player != null)
+                    player.CurrentTournamentScore = 0;
+
+                NavigationManager.NavigateTo("/mainscreen");
+                return;
+            }
+
+            if (!result.Success)
+            {
+                completionError = string.IsNullOrWhiteSpace(result.Message)
+                    ? "Failed to save score."
+                    : result.Message;
                 isCompleting = false;
                 return;
             }

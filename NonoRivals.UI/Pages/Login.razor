@@ -3,6 +3,7 @@
 @inject NavigationManager Nav
 @inject NonoRivals.UI.Services.IPlayerService PlayerService
 @inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
+@inject NonoRivals.UI.Services.ThemeService ThemeService
 
 <div class="page page--center">
     <section class="card card--auth" aria-label="Welcome back">
@@ -60,6 +61,7 @@
 
             var player = await PlayerService.GetPlayerAsync(auth.Id);
             CurrentPlayerService.SetPlayer(player);
+            await ThemeService.SetThemeAsync(NonoRivals.UI.Services.ThemeService.ThemeKeyFromId(player.ThemeId));
 
             Nav.NavigateTo("/mainscreen");
         }

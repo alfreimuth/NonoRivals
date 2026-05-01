@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NonoRivals.BL.Managers.PuzzleManagers;
 using NonoRivals.BL.Models.Puzzles;
+using NonoRivals.BL.Services.AntiCheatServices;
 using NonoRivals.PL.Data;
 using NonoRivals.PL.Entities;
 
@@ -12,18 +13,54 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
     public class PuzzleStorageController : GenericController<PuzzleStorage, PuzzleStorageManager, NonoRivalsEntities>
     {
         private readonly DbContextOptions<NonoRivalsEntities> options;
+        private readonly AntiCheatServices antiCheatServices = new();
+        private const int CheatSuspensionSeconds = 48 * 60 * 60;
 
         public PuzzleStorageController(
             ILogger<PuzzleStorageController> logger,
             DbContextOptions<NonoRivalsEntities> options)
             : base(logger, options)
-
         {
             this.options = options;
         }
 
+        [HttpPost("start-telemetry")]
+        public async Task<IActionResult> StartTelemetry(StartTelemetryDto request)
+        {
+            using var dc = new NonoRivalsEntities(options);
+
+            var storage = await dc.tblPuzzleStorages
+                .FirstOrDefaultAsync(s => s.PuzzleId == request.PuzzleId);
+
+            if (storage == null)
+                return NotFound("Puzzle storage not found.");
+
+            var telemetry = await dc.tblTelemeteryEvents
+                .FirstOrDefaultAsync(t => t.PuzzleId == request.PuzzleId);
+
+            if (telemetry == null)
+            {
+                var now = DateTime.UtcNow;
+
+                telemetry = new tblTelemeteryEvent
+                {
+                    Id = Guid.NewGuid(),
+                    PlayerId = storage.PlayerId,
+                    PuzzleId = request.PuzzleId,
+                    StartTime = now,
+                    EndTime = now,
+                    DidCheat = false
+                };
+
+                dc.tblTelemeteryEvents.Add(telemetry);
+                await dc.SaveChangesAsync();
+            }
+
+            return Ok();
+        }
+
         [HttpPost("complete")]
-        public async Task<IActionResult> CompletePuzzle(CompletePuzzleDto request)
+        public async Task<ActionResult<CompletePuzzleResponseDto>> CompletePuzzle(CompletePuzzleDto request)
         {
             using var dc = new NonoRivalsEntities(options);
 
@@ -38,6 +75,40 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
 
             if (player == null || player.TournamentId == null)
                 return BadRequest("Player is not assigned to a tournament.");
+
+            var telemetry = await GetOrCreateTelemetryAsync(dc, storage);
+            telemetry.EndTime = DateTime.UtcNow;
+
+            var difficulty = PuzzleStorageManager.ToEnum(storage.DifficultyId);
+            telemetry.DidCheat = antiCheatServices.IsSolveSuspicious(
+                difficulty,
+                telemetry.StartTime,
+                telemetry.EndTime);
+
+            storage.CurrentScore = request.FinalScore;
+            storage.IsActive = false;
+
+            var puzzle = await dc.tblPuzzles
+                .FirstOrDefaultAsync(p => p.Id == request.PuzzleId);
+
+            if (telemetry.DidCheat)
+            {
+                if (puzzle != null)
+                {
+                    puzzle.IsChecked = true;
+                    puzzle.PuzzleScore = 0;
+                }
+
+                await dc.SaveChangesAsync();
+
+                return Ok(new CompletePuzzleResponseDto
+                {
+                    Success = false,
+                    DidCheat = true,
+                    SuspensionSeconds = CheatSuspensionSeconds,
+                    Message = "puzzle completion that was too fast for the selected difficulty"
+                });
+            }
 
             var leaderboard = await dc.tblLeaderboards
                 .FirstOrDefaultAsync(l =>
@@ -61,8 +132,8 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
                 leaderboard.Score += request.FinalScore;
             }
 
-            var puzzle = await dc.tblPuzzles
-                .FirstOrDefaultAsync(p => p.Id == request.PuzzleId);
+            player.LeaderboardId = leaderboard.Id;
+            player.CurrentTournamentScore = leaderboard.Score;
 
             if (puzzle != null)
             {
@@ -70,18 +141,14 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
                 puzzle.PuzzleScore = request.FinalScore;
             }
 
-            storage.CurrentScore = request.FinalScore;
-            storage.IsActive = false;
-
             await dc.SaveChangesAsync();
 
-            return Ok();
-        }
-
-        public class CompletePuzzleDto
-        {
-            public Guid PuzzleId { get; set; }
-            public int FinalScore { get; set; }
+            return Ok(new CompletePuzzleResponseDto
+            {
+                Success = true,
+                DidCheat = false,
+                SuspensionSeconds = 0
+            });
         }
 
         [HttpPost("save-progress")]
@@ -128,6 +195,51 @@ namespace NonoRivals.API.Controllers.PuzzleControllers
                 Mistakes = storage.Mistakes,
                 CurrentScore = storage.CurrentScore
             });
+        }
+
+        private static async Task<tblTelemeteryEvent> GetOrCreateTelemetryAsync(
+            NonoRivalsEntities dc,
+            tblPuzzleStorage storage)
+        {
+            var telemetry = await dc.tblTelemeteryEvents
+                .FirstOrDefaultAsync(t => t.PuzzleId == storage.PuzzleId);
+
+            if (telemetry != null)
+                return telemetry;
+
+            var now = DateTime.UtcNow;
+
+            telemetry = new tblTelemeteryEvent
+            {
+                Id = Guid.NewGuid(),
+                PlayerId = storage.PlayerId,
+                PuzzleId = storage.PuzzleId,
+                StartTime = now,
+                EndTime = now,
+                DidCheat = false
+            };
+
+            dc.tblTelemeteryEvents.Add(telemetry);
+            return telemetry;
+        }
+
+        public class StartTelemetryDto
+        {
+            public Guid PuzzleId { get; set; }
+        }
+
+        public class CompletePuzzleDto
+        {
+            public Guid PuzzleId { get; set; }
+            public int FinalScore { get; set; }
+        }
+
+        public class CompletePuzzleResponseDto
+        {
+            public bool Success { get; set; }
+            public bool DidCheat { get; set; }
+            public int SuspensionSeconds { get; set; }
+            public string? Message { get; set; }
         }
     }
 

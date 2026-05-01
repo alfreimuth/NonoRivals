@@ -40,6 +40,14 @@ namespace NonoRivals.UI.Services
             return players ?? new List<Player>();
         }
 
+        public async Task<SuspensionStatusDto> GetSuspensionStatusAsync(Guid playerId)
+        {
+            var status = await _httpClient.GetFromJsonAsync<SuspensionStatusDto>(
+                $"{ApiBaseUrl}/{playerId}/suspension-status");
+
+            return status ?? new SuspensionStatusDto();
+        }
+
         public async Task<AuthenticateResponseDto> AuthenticateAsync(string username, string password)
         {
             var request = new AuthenticateRequestDto
@@ -70,5 +78,13 @@ namespace NonoRivals.UI.Services
         {
             _httpClient.DefaultRequestHeaders.Authorization = null;
         }
+    }
+
+    public class SuspensionStatusDto
+    {
+        public bool IsSuspended { get; set; }
+        public DateTime? SuspensionEndsAtUtc { get; set; }
+        public int RemainingSeconds { get; set; }
+        public string Reason { get; set; } = "cheating or other account problems";
     }
 }

@@ -3,6 +3,7 @@ namespace NonoRivals.UI.Services
 {
     public interface IPuzzleProgressService
     {
+        Task StartTelemetryAsync(Guid puzzleId);
         Task SaveProgressAsync(
             Guid puzzleId,
             HashSet<int> filledCells,
@@ -11,7 +12,7 @@ namespace NonoRivals.UI.Services
             int currentScore);
 
         Task<PuzzleStorageDto?> GetByPuzzleIdAsync(Guid puzzleId);
-        Task<bool> CompletePuzzleAsync(Guid puzzleId, int finalScore);
+        Task<CompletePuzzleResultDto> CompletePuzzleAsync(Guid puzzleId, int finalScore);
     }
 
     public class PuzzleProgressService : IPuzzleProgressService
@@ -23,7 +24,19 @@ namespace NonoRivals.UI.Services
             _httpClient = httpClient;
         }
 
-        public async Task<bool> CompletePuzzleAsync(Guid puzzleId, int finalScore)
+        public async Task StartTelemetryAsync(Guid puzzleId)
+        {
+            var response = await _httpClient.PostAsJsonAsync(
+                "api/puzzlestorage/start-telemetry",
+                new
+                {
+                    PuzzleId = puzzleId
+                });
+
+            response.EnsureSuccessStatusCode();
+        }
+
+        public async Task<CompletePuzzleResultDto> CompletePuzzleAsync(Guid puzzleId, int finalScore)
         {
             try
             {
@@ -35,12 +48,29 @@ namespace NonoRivals.UI.Services
                         FinalScore = finalScore
                     });
 
-                return response.IsSuccessStatusCode;
+                if (!response.IsSuccessStatusCode)
+                {
+                    return new CompletePuzzleResultDto
+                    {
+                        Success = false,
+                        Message = $"Complete puzzle failed with status {response.StatusCode}."
+                    };
+                }
+
+                return await response.Content.ReadFromJsonAsync<CompletePuzzleResultDto>()
+                    ?? new CompletePuzzleResultDto
+                    {
+                        Success = false,
+                        Message = "Invalid completion response."
+                    };
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"CompletePuzzleAsync failed: {ex.Message}");
-                return false;
+                return new CompletePuzzleResultDto
+                {
+                    Success = false,
+                    Message = ex.Message
+                };
             }
         }
 
@@ -99,5 +129,13 @@ namespace NonoRivals.UI.Services
         public string MarkedCells { get; set; } = "";
         public int Mistakes { get; set; }
         public int CurrentScore { get; set; }
+    }
+
+    public class CompletePuzzleResultDto
+    {
+        public bool Success { get; set; }
+        public bool DidCheat { get; set; }
+        public int SuspensionSeconds { get; set; }
+        public string? Message { get; set; }
     }
 }

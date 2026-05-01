@@ -1,5 +1,7 @@
 ﻿@page "/wallet"
 @inject NavigationManager Nav
+@inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
+@inject NonoRivals.BL.WalletManager WalletManager
 @using NonoRivals.UI.Components.Player
 @using NonoRivals.UI.Components.Shared
 
@@ -233,56 +235,50 @@
     private bool IsLoading;
     private bool HasError;
 
-    private string AvailableBalance = "$120";
-    private string PendingEarnings = "$45";
+    private string AvailableBalance = "$0";
+    private string PendingEarnings = "$0";
 
-    private List<Payout> Payouts = new()
-    {
-        new Payout { Date = "Mar 20, 2026", Amount = "$95" },
-        new Payout { Date = "Mar 13, 2026", Amount = "$40" },
-        new Payout { Date = "Mar 6, 2026", Amount = "$170" }
-    };
+    private List<Payout> Payouts = new();
 
-    private void SetNormalState()
+    protected override async Task OnInitializedAsync()
     {
-        IsLoading = false;
-        HasError = false;
-        Payouts = new List<Payout>
-        {
-            new Payout { Date = "Mar 20, 2026", Amount = "$95" },
-            new Payout { Date = "Mar 13, 2026", Amount = "$40" },
-            new Payout { Date = "Mar 6, 2026", Amount = "$170" }
-        };
-        AvailableBalance = "$120";
-        PendingEarnings = "$45";
+        await LoadWalletAsync();
     }
 
-    private void SetEmptyState()
-    {
-        IsLoading = false;
-        HasError = false;
-        Payouts = new List<Payout>();
-        AvailableBalance = "$0";
-        PendingEarnings = "$0";
-    }
-
-    private void SetErrorState()
-    {
-        IsLoading = false;
-        HasError = true;
-    }
-
-    private async Task SetLoadingState()
+    private async Task LoadWalletAsync()
     {
         IsLoading = true;
         HasError = false;
-        await Task.Delay(1400);
-        SetNormalState();
+
+        try
+        {
+            var player = await CurrentPlayerService.GetCurrentPlayerAsync();
+
+            if (player == null)
+            {
+                Nav.NavigateTo("/");
+                return;
+            }
+
+            var wallet = await WalletManager.GetOrCreateWalletByPlayerIdAsync(player.Id);
+
+            AvailableBalance = FormatCurrency(wallet.Balance);
+            PendingEarnings = FormatCurrency(wallet.PendingEarnings);
+            Payouts = BuildPayoutHistory(wallet);
+        }
+        catch
+        {
+            HasError = true;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 
-    private void RetryLoad()
+    private async Task RetryLoad()
     {
-        SetNormalState();
+        await LoadWalletAsync();
     }
 
     private void GoProfile()
@@ -299,5 +295,25 @@
     {
         public string Date { get; set; } = "";
         public string Amount { get; set; } = "";
+    }
+
+    private static string FormatCurrency(double amount)
+    {
+        return amount.ToString("C0");
+    }
+
+    private static List<Payout> BuildPayoutHistory(NonoRivals.BL.Models.Players.Wallet wallet)
+    {
+        if (wallet.LifetimeEarnings <= 0)
+            return new List<Payout>();
+
+        return new List<Payout>
+        {
+            new Payout
+            {
+                Date = wallet.LastUpdated.ToString("MMM d, yyyy"),
+                Amount = FormatCurrency(wallet.LifetimeEarnings)
+            }
+        };
     }
 }

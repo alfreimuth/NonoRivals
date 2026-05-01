@@ -22,6 +22,8 @@ builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSet
 
 // Add application services
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ITournamentRolloverService, TournamentRolloverService>();
+builder.Services.AddHostedService<TournamentRolloverHostedService>();
 
 // Add CORS to allow UI to call this API
 builder.Services.AddCors(options =>

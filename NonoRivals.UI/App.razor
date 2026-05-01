@@ -6,8 +6,7 @@
     <script>
             (function () {
                 try {
-                    var theme = localStorage.getItem("nono.theme") || "light";
-                    document.documentElement.setAttribute("data-theme", theme);
+                    document.documentElement.setAttribute("data-theme", "light");
                 } catch {
                     document.documentElement.setAttribute("data-theme", "light");
                 }

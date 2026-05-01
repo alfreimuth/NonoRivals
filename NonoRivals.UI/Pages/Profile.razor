@@ -1,10 +1,9 @@
-﻿@page "/profile"
+@page "/profile"
+@using NonoRivals.UI.Components.Player
 @inject NavigationManager Nav
 @inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
-
-@using NonoRivals.UI.Components.Player
-@inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 @inject NonoRivals.UI.Services.ThemeService ThemeService
+@inject NonoRivals.BL.Managers.PlayerManager PlayerManager
 
 <div class="page page--center">
     <section class="card card--auth card--profile" aria-label="Profile">
@@ -14,7 +13,6 @@
                      alt="Player avatar"
                      style="width:100%; height:100%; border-radius:999px; object-fit:cover; display:block;" />
             </div>
-
 
             <div class="profile__titles">
                 <h1 class="auth__title profile__title">@PlayerName</h1>
@@ -175,11 +173,7 @@
             }
 
             PlayerName = player.Username;
-
-            if (!string.IsNullOrWhiteSpace(ThemeService.CurrentTheme))
-            {
-                SelectedTheme = ThemeService.CurrentTheme;
-            }
+            SelectedTheme = NonoRivals.UI.Services.ThemeService.ThemeKeyFromId(player.ThemeId);
         }
         catch
         {
@@ -226,6 +220,14 @@
     {
         try
         {
+            var player = await CurrentPlayerService.GetCurrentPlayerAsync();
+
+            if (player != null)
+            {
+                player.ThemeId = NonoRivals.UI.Services.ThemeService.ThemeIdFromKey(SelectedTheme);
+                await PlayerManager.UpdateAsync(player);
+            }
+
             await ThemeService.SetThemeAsync(SelectedTheme);
         }
         catch

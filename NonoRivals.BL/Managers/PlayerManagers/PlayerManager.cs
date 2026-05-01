@@ -2,6 +2,7 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using NonoRivals.BL.Models.Tournaments;
 using NonoRivals.PL.Entities;
 using NonoRivals.BL.Models.Players;
 
@@ -30,17 +31,158 @@ namespace NonoRivals.BL.Managers
 
         public async Task<Guid> InsertAsync(Player player, bool rollback = false)
         {
+            using var dc = new NonoRivalsEntities(options);
+
             tblPlayer row = Map<Player, tblPlayer>(player);
+
+            if (row.Id == Guid.Empty)
+                row.Id = Guid.NewGuid();
 
             row.password = GetHash(player.password);
 
-            return await base.InsertAsync(row, null, rollback);
+            var ageBracket = await dc.tblAgeBrackets
+                .FirstOrDefaultAsync(b => player.Age >= b.MinAge && player.Age <= b.MaxAge);
+
+            if (ageBracket == null)
+                throw new Exception($"No age bracket found for age {player.Age}.");
+
+            var zipBracket = await dc.tblZipBrackets
+                .FirstOrDefaultAsync(b => player.Zip >= b.MinZip && player.Zip <= b.MaxZip);
+
+            if (zipBracket == null)
+                throw new Exception($"No ZIP bracket found for ZIP {player.Zip}.");
+
+            var ageZipBracket = await GetOrCreateAgeZipBracketAsync(dc, ageBracket.Id, zipBracket.Id);
+            var tournament = await GetOrCreateAvailableTournamentAsync(dc, ageZipBracket.Id);
+            var leaderboard = new tblLeaderboard
+            {
+                Id = Guid.NewGuid(),
+                PlayerId = row.Id,
+                TournamentId = tournament.Id,
+                Score = row.CurrentTournamentScore
+            };
+            var wallet = new tblWallet
+            {
+                Id = Guid.NewGuid(),
+                PlayerId = row.Id,
+                Balance = 0,
+                PendingEarnings = 0,
+                LifetimeEarnings = 0,
+                LastUpdated = DateTime.UtcNow
+            };
+
+            row.AgeBracketId = ageBracket.Id;
+            row.ZipBracketId = zipBracket.Id;
+            row.AgeZipBracketId = ageZipBracket.Id;
+            row.TournamentId = tournament.Id;
+            row.LeaderboardId = leaderboard.Id;
+
+            player.AgeBracketId = row.AgeBracketId;
+            player.ZipBracketId = row.ZipBracketId;
+            player.AgeZipBracketId = row.AgeZipBracketId;
+            player.TournamentId = row.TournamentId;
+            player.LeaderboardId = row.LeaderboardId;
+
+            dc.tblLeaderboards.Add(leaderboard);
+            dc.tblWallets.Add(wallet);
+            dc.tblPlayers.Add(row);
+            await dc.SaveChangesAsync();
+
+            return row.Id;
         }
 
         public async Task<int> UpdateAsync(Player player, bool rollback = false)
         {
             tblPlayer row = Map<Player, tblPlayer>(player);
             return await base.UpdateAsync(row, null, rollback);
+        }
+
+        private static async Task<tblAgeZipBracket> GetOrCreateAgeZipBracketAsync(
+            NonoRivalsEntities dc,
+            Guid ageBracketId,
+            Guid zipBracketId)
+        {
+            var ageZipBracket = await dc.tblAgeZipBrackets
+                .FirstOrDefaultAsync(b =>
+                    b.AgeBracketId == ageBracketId &&
+                    b.ZipBracketId == zipBracketId);
+
+            if (ageZipBracket != null)
+                return ageZipBracket;
+
+            ageZipBracket = new tblAgeZipBracket
+            {
+                Id = Guid.NewGuid(),
+                AgeBracketId = ageBracketId,
+                ZipBracketId = zipBracketId
+            };
+
+            dc.tblAgeZipBrackets.Add(ageZipBracket);
+            await dc.SaveChangesAsync();
+
+            return ageZipBracket;
+        }
+
+        private static async Task<tblTournament> GetOrCreateAvailableTournamentAsync(
+            NonoRivalsEntities dc,
+            Guid ageZipBracketId)
+        {
+            var tournaments = await dc.tblTournaments
+                .Include(t => t.Players)
+                .Include(t => t.Status)
+                .Where(t => t.AgeZipBracketId == ageZipBracketId)
+                .OrderBy(t => t.TAZBNumber)
+                .ThenBy(t => t.CreatedOn)
+                .ToListAsync();
+
+            var availableTournament = tournaments.FirstOrDefault(t =>
+                IsJoinableTournament(t) &&
+                (t.Players?.Count ?? 0) < t.MaxPlayers);
+
+            if (availableTournament != null)
+                return availableTournament;
+
+            var latestTournament = tournaments
+                .OrderByDescending(t => t.TAZBNumber)
+                .ThenByDescending(t => t.CreatedOn)
+                .FirstOrDefault();
+
+            var activeStatusId = await dc.tblTournamentStatuses
+                .Where(s => s.Description == TournamentStatus.Active.ToString())
+                .Select(s => s.Id)
+                .FirstOrDefaultAsync();
+
+            if (activeStatusId == Guid.Empty)
+                throw new Exception("Tournament status 'Active' not found.");
+
+            var now = DateTime.UtcNow;
+            var endDate = latestTournament?.EndDate ?? now.AddDays(14);
+
+            var newTournament = new tblTournament
+            {
+                Id = Guid.NewGuid(),
+                AgeZipBracketId = ageZipBracketId,
+                TAZBNumber = (latestTournament?.TAZBNumber ?? 0) + 1,
+                MaxPlayers = latestTournament?.MaxPlayers ?? 10,
+                PoolValue = latestTournament?.PoolValue ?? 0,
+                TournamentStatusId = activeStatusId,
+                CreatedOn = now,
+                StartDate = now,
+                EndDate = endDate < now ? now.AddDays(14) : endDate
+            };
+
+            dc.tblTournaments.Add(newTournament);
+            await dc.SaveChangesAsync();
+
+            return newTournament;
+        }
+
+        private static bool IsJoinableTournament(tblTournament tournament)
+        {
+            var status = tournament.Status?.Description;
+
+            return string.Equals(status, TournamentStatus.Open.ToString(), StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(status, TournamentStatus.Active.ToString(), StringComparison.OrdinalIgnoreCase);
         }
 
         public async Task<List<Player>> LoadAsync()

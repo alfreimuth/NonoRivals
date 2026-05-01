@@ -37,6 +37,7 @@ builder.Services.AddDbContext<NonoRivalsEntities>(options =>
 builder.Services.AddScoped<NonoRivals.BL.Managers.PlayerManager>();
 builder.Services.AddScoped<NonoRivals.BL.Managers.LeaderboardManager>();
 builder.Services.AddScoped<NonoRivals.BL.Managers.TournamentManager>();
+builder.Services.AddScoped<NonoRivals.BL.WalletManager>();
 builder.Services.AddScoped<PuzzleStorageManager>();
 builder.Services.AddScoped<PuzzleManager>();
 builder.Services.AddScoped<GridManager>();

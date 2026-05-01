@@ -11,6 +11,9 @@
         public string password { get; set; } = string.Empty;
         public Guid? AgeBracketId { get; set; }
         public Guid? ZipBracketId { get; set; }
+        public Guid? AgeZipBracketId { get; set; }
+        public Guid? TournamentId { get; set; }
+        public Guid? LeaderboardId { get; set; }
         public int? CurrentTournamentScore { get; set; }
         public int ThemeId { get; set; }
 

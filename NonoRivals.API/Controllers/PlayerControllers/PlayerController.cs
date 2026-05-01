@@ -1,26 +1,27 @@
-﻿using NonoRivals.API.Models;
 using Microsoft.AspNetCore.Authorization;
-using NonoRivals.API.Services;
+using Microsoft.EntityFrameworkCore;
 using NonoRivals.API.Helpers;
+using NonoRivals.API.Models;
+using NonoRivals.API.Services;
 using NonoRivals.BL.Models.Players;
 
 namespace NonoRivals.API.Controllers
-{ 
-
+{
     [Route("api/[controller]")]
     [ApiController]
-    //Test thing.
     public class PlayerController : GenericController<Player, PlayerManager, NonoRivalsEntities>
     {
-       private IUserService _userService;
-       private new readonly ILogger<PlayerController> logger;
-       private new readonly DbContextOptions<NonoRivalsEntities> options;
+        private readonly IUserService userService;
+        private new readonly ILogger<PlayerController> logger;
+        private new readonly DbContextOptions<NonoRivalsEntities> options;
 
-        public PlayerController(IUserService userService,
-                          ILogger<PlayerController> logger,
-                          DbContextOptions<NonoRivalsEntities> options) : base(logger, options)
+        public PlayerController(
+            IUserService userService,
+            ILogger<PlayerController> logger,
+            DbContextOptions<NonoRivalsEntities> options)
+            : base(logger, options)
         {
-            this._userService = userService;
+            this.userService = userService;
             this.options = options;
             this.logger = logger;
         }
@@ -44,7 +45,7 @@ namespace NonoRivals.API.Controllers
         [HttpPost("authenticate")]
         public IActionResult Authenticate(AuthenticateRequest model)
         {
-            var response = _userService.Authenticate(model);
+            var response = userService.Authenticate(model);
 
             if (response == null)
             {
@@ -59,8 +60,48 @@ namespace NonoRivals.API.Controllers
         [HttpGet("GetAll")]
         public async Task<IActionResult> GetAll()
         {
-            var users = await _userService.GetAll();
+            var users = await userService.GetAll();
             return Ok(users);
         }
+
+        [HttpGet("{playerId}/suspension-status")]
+        public async Task<IActionResult> GetSuspensionStatus(Guid playerId)
+        {
+            using var context = new NonoRivalsEntities(options);
+
+            var latestCheat = await context.tblTelemeteryEvents
+                .Where(t => t.PlayerId == playerId && t.DidCheat)
+                .OrderByDescending(t => t.EndTime)
+                .FirstOrDefaultAsync();
+
+            if (latestCheat == null)
+            {
+                return Ok(new SuspensionStatusDto
+                {
+                    IsSuspended = false,
+                    RemainingSeconds = 0,
+                    Reason = "cheating or other account problems"
+                });
+            }
+
+            var suspensionEndsAtUtc = latestCheat.EndTime.ToUniversalTime().AddHours(48);
+            var remaining = suspensionEndsAtUtc - DateTime.UtcNow;
+
+            return Ok(new SuspensionStatusDto
+            {
+                IsSuspended = remaining > TimeSpan.Zero,
+                SuspensionEndsAtUtc = suspensionEndsAtUtc,
+                RemainingSeconds = remaining > TimeSpan.Zero ? (int)Math.Ceiling(remaining.TotalSeconds) : 0,
+                Reason = "puzzle completion that was too fast for the selected difficulty"
+            });
+        }
+    }
+
+    public class SuspensionStatusDto
+    {
+        public bool IsSuspended { get; set; }
+        public DateTime? SuspensionEndsAtUtc { get; set; }
+        public int RemainingSeconds { get; set; }
+        public string Reason { get; set; } = "cheating or other account problems";
     }
 }

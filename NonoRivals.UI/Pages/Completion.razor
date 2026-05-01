@@ -1,6 +1,11 @@
 ﻿@page "/completion"
 @using Microsoft.AspNetCore.Components
+@using NonoRivals.BL.Managers.PuzzleManagers
+@using NonoRivals.BL.Models.Puzzles
+@using NonoRivals.UI.Services
 @inject NavigationManager NavigationManager
+@inject CurrentPlayerService CurrentPlayerService
+@inject PuzzleStorageManager PuzzleStorageManager
 
 <div class="completion-page">
     <div class="completion-shell">
@@ -297,9 +302,34 @@
         _ => 10
     };
 
-    private void HandlePlayAgain()
+    private async Task HandlePlayAgain()
     {
-        NavigationManager.NavigateTo("/mainscreen");
+        var player = await CurrentPlayerService.GetCurrentPlayerAsync();
+
+        if (player == null)
+        {
+            NavigationManager.NavigateTo("/login");
+            return;
+        }
+
+        var difficulty = Size switch
+        {
+            10 => Difficulty.Practice,
+            15 => Difficulty.Easy,
+            20 => Difficulty.Normal,
+            30 => Difficulty.Hard,
+            _ => Difficulty.Practice
+        };
+
+        var storage = await PuzzleStorageManager.GetOrCreateAsync(player.Id, difficulty);
+
+        if (storage == null || storage.PuzzleId == Guid.Empty)
+        {
+            NavigationManager.NavigateTo("/mainscreen");
+            return;
+        }
+
+        NavigationManager.NavigateTo($"/gameboard/{storage.PuzzleId}");
     }
 
     private void HandleGoHome()

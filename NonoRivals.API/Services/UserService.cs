@@ -59,6 +59,9 @@ namespace NonoRivals.API.Services
                 password = dbPlayer.password,
                 AgeBracketId = dbPlayer.AgeBracketId,
                 ZipBracketId = dbPlayer.ZipBracketId,
+                AgeZipBracketId = dbPlayer.AgeZipBracketId,
+                TournamentId = dbPlayer.TournamentId,
+                LeaderboardId = dbPlayer.LeaderboardId,
                 CurrentTournamentScore = dbPlayer.CurrentTournamentScore,
                 ThemeId = dbPlayer.ThemeId
             };

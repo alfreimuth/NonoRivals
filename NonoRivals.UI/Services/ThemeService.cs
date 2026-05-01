@@ -19,6 +19,37 @@ public sealed class ThemeService
 
     public event Action? OnChange;
 
+    public static string ThemeKeyFromId(int themeId)
+    {
+        return themeId switch
+        {
+            2 => "dark",
+            3 => "classic",
+            4 => "cozy",
+            5 => "neon",
+            _ => DefaultTheme
+        };
+    }
+
+    public static int ThemeIdFromKey(string? themeKey)
+    {
+        return NormalizeTheme(themeKey) switch
+        {
+            "dark" => 2,
+            "classic" => 3,
+            "cozy" => 4,
+            "neon" => 5,
+            _ => 1
+        };
+    }
+
+    private static string NormalizeTheme(string? theme)
+    {
+        return string.IsNullOrWhiteSpace(theme)
+            ? DefaultTheme
+            : theme.Trim().ToLowerInvariant();
+    }
+
     private async Task EnsureInteropLoadedAsync()
     {
         if (_interopModule is not null)
@@ -65,8 +96,7 @@ public sealed class ThemeService
     {
         await EnsureInteropLoadedAsync();
 
-        if (string.IsNullOrWhiteSpace(theme))
-            theme = DefaultTheme;
+        theme = NormalizeTheme(theme);
 
         var applied = await _js.InvokeAsync<string>("nonoTheme.set", theme);
         CurrentTheme = string.IsNullOrWhiteSpace(applied) ? DefaultTheme : applied;

@@ -8,6 +8,7 @@
 @inject NavigationManager Nav
 @inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
 @inject NonoRivals.UI.Services.UIStateService UIStateService
+@inject NonoRivals.UI.Services.IPlayerService PlayerService
 @inject NonoRivals.BL.Managers.LeaderboardManager LeaderboardManager
 @inject NonoRivals.BL.Managers.PlayerManager PlayerManager
 @inject NonoRivals.BL.Managers.TournamentManager TournamentManager
@@ -274,6 +275,7 @@
             PlayerName = player.Username;
             CurrentLeagueName = CurrentPlayerService.LeagueName;
 
+            await ApplySuspensionStateAsync(player.Id);
             await LoadPlayerRankAsync(player.Id);
         }
 
@@ -291,15 +293,13 @@
             return;
         }
 
-        var tournaments = await TournamentManager.LoadAsync();
-
-        if (tournaments.Count == 0)
+        if (player.TournamentId == null || player.TournamentId == Guid.Empty)
         {
             CurrentTournamentId = Guid.Empty;
             return;
         }
 
-        CurrentTournamentId = tournaments.First().Id;
+        CurrentTournamentId = player.TournamentId.Value;
     }
 
     private async Task LoadLeaderboardAsync()
@@ -317,7 +317,7 @@
                 return;
             }
 
-            var players = await PlayerManager.LoadAsync();
+            var players = await PlayerManager.LoadAsync(p => p.TournamentId == CurrentTournamentId);
             var leaderboardRows = await LeaderboardManager.LoadAsync(tournamentId: CurrentTournamentId);
 
             foreach (var player in players)
@@ -336,6 +336,10 @@
                     };
 
                     await LeaderboardManager.InsertAsync(newRow);
+
+                    player.LeaderboardId = newRow.Id;
+                    player.CurrentTournamentScore = newRow.Score;
+                    await PlayerManager.UpdateAsync(player);
 
                     leaderboardRows.Add(newRow);
                 }
@@ -390,6 +394,24 @@
             return;
 
         Nav.NavigateTo($"/gameboard/{storage.PuzzleId}");
+    }
+
+    private async Task ApplySuspensionStateAsync(Guid playerId)
+    {
+        var suspension = await PlayerService.GetSuspensionStatusAsync(playerId);
+
+        if (suspension.IsSuspended && suspension.RemainingSeconds > 0)
+        {
+            UIStateService.SuspendForTesting(
+                suspension.RemainingSeconds,
+                string.IsNullOrWhiteSpace(suspension.Reason)
+                    ? "cheating or other account problems"
+                    : suspension.Reason);
+        }
+        else if (IsSuspended)
+        {
+            UIStateService.Unsuspend();
+        }
     }
 
     private void GoToLogin()
