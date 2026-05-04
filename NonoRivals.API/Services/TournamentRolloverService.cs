@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NonoRivals.BL.Models.Players;
 using NonoRivals.BL.Models.Tournaments;
 using NonoRivals.PL.Data;
 using NonoRivals.PL.Entities;
@@ -53,6 +54,25 @@ namespace NonoRivals.API.Services
                 .Where(l => expiredTournamentIds.Contains(l.TournamentId))
                 .ToListAsync(cancellationToken);
 
+            var subscriptionStatusLookup = await dc.tblSubscriptionStatuses
+                .ToDictionaryAsync(s => s.Description, s => s.Id, cancellationToken);
+
+            if (!subscriptionStatusLookup.TryGetValue(SubscriptionStatus.HoldingForTournament.ToString(), out var holdingStatusId))
+                throw new Exception("Subscription status 'HoldingForTournament' not found.");
+
+            if (!subscriptionStatusLookup.TryGetValue(SubscriptionStatus.Active.ToString(), out var activeStatusId))
+                throw new Exception("Subscription status 'Active' not found.");
+
+            var expiredPlayerIds = expiredTournaments
+                .SelectMany(t => t.Players)
+                .Select(p => p.Id)
+                .Distinct()
+                .ToList();
+
+            var subscriptionsByPlayerId = await dc.tblSubscriptions
+                .Where(s => expiredPlayerIds.Contains(s.PlayerId))
+                .ToDictionaryAsync(s => s.PlayerId, cancellationToken);
+
             await using var transaction = await dc.Database.BeginTransactionAsync(cancellationToken);
 
             try
@@ -97,6 +117,8 @@ namespace NonoRivals.API.Services
 
                 int tournamentsCreated = 0;
                 int playersReassigned = 0;
+                var cycleStartUtc = TournamentSchedule.GetCurrentCycleStartUtc(now);
+                var nextCycleStartUtc = cycleStartUtc.AddDays(14);
 
                 foreach (var bracketGroup in expiredTournaments.GroupBy(t => t.AgeZipBracketId))
                 {
@@ -111,7 +133,8 @@ namespace NonoRivals.API.Services
                         continue;
 
                     var templateTournament = bracketGroup
-                        .OrderByDescending(t => t.TAZBNumber)
+                        .OrderByDescending(t => TournamentSchedule.IsFullCycleTournament(t.StartDate, t.EndDate))
+                        .ThenByDescending(t => t.TAZBNumber)
                         .ThenByDescending(t => t.CreatedOn)
                         .First();
 
@@ -140,8 +163,8 @@ namespace NonoRivals.API.Services
                             PoolValue = templateTournament.PoolValue,
                             TournamentStatusId = templateTournament.TournamentStatusId,
                             CreatedOn = now,
-                            StartDate = now,
-                            EndDate = now.AddDays(14)
+                            StartDate = cycleStartUtc,
+                            EndDate = nextCycleStartUtc
                         };
 
                         dc.tblTournaments.Add(newTournament);
@@ -175,6 +198,14 @@ namespace NonoRivals.API.Services
                         player.TournamentId = assignedTournament.Id;
                         player.LeaderboardId = newLeaderboard.Id;
                         player.CurrentTournamentScore = 0;
+
+                        if (subscriptionsByPlayerId.TryGetValue(player.Id, out var subscription) &&
+                            subscription.SubscriptionStatusId == holdingStatusId)
+                        {
+                            subscription.SubscriptionStatusId = activeStatusId;
+                            subscription.StartDate = cycleStartUtc;
+                            subscription.HoldUntil = null;
+                        }
 
                         dc.tblLeaderboards.Add(newLeaderboard);
                         playersReassigned++;

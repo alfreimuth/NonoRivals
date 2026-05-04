@@ -1,10 +1,10 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using NonoRivals.BL.Models.Players;
 using NonoRivals.BL.Models.Tournaments;
 using NonoRivals.PL.Entities;
-using NonoRivals.BL.Models.Players;
 
 namespace NonoRivals.BL.Managers
 {
@@ -53,14 +53,17 @@ namespace NonoRivals.BL.Managers
                 throw new Exception($"No ZIP bracket found for ZIP {player.Zip}.");
 
             var ageZipBracket = await GetOrCreateAgeZipBracketAsync(dc, ageBracket.Id, zipBracket.Id);
-            var tournament = await GetOrCreateAvailableTournamentAsync(dc, ageZipBracket.Id);
+            var nowUtc = DateTime.UtcNow;
+            var holdingTournament = await GetOrCreateHoldingTournamentAsync(dc, ageZipBracket.Id, nowUtc);
+
             var leaderboard = new tblLeaderboard
             {
                 Id = Guid.NewGuid(),
                 PlayerId = row.Id,
-                TournamentId = tournament.Id,
+                TournamentId = holdingTournament.Id,
                 Score = row.CurrentTournamentScore
             };
+
             var wallet = new tblWallet
             {
                 Id = Guid.NewGuid(),
@@ -68,13 +71,15 @@ namespace NonoRivals.BL.Managers
                 Balance = 0,
                 PendingEarnings = 0,
                 LifetimeEarnings = 0,
-                LastUpdated = DateTime.UtcNow
+                LastUpdated = nowUtc
             };
+
+            var subscription = await CreateHoldingSubscriptionAsync(dc, row.Id, nowUtc);
 
             row.AgeBracketId = ageBracket.Id;
             row.ZipBracketId = zipBracket.Id;
             row.AgeZipBracketId = ageZipBracket.Id;
-            row.TournamentId = tournament.Id;
+            row.TournamentId = holdingTournament.Id;
             row.LeaderboardId = leaderboard.Id;
 
             player.AgeBracketId = row.AgeBracketId;
@@ -85,6 +90,7 @@ namespace NonoRivals.BL.Managers
 
             dc.tblLeaderboards.Add(leaderboard);
             dc.tblWallets.Add(wallet);
+            dc.tblSubscriptions.Add(subscription);
             dc.tblPlayers.Add(row);
             await dc.SaveChangesAsync();
 
@@ -123,14 +129,21 @@ namespace NonoRivals.BL.Managers
             return ageZipBracket;
         }
 
-        private static async Task<tblTournament> GetOrCreateAvailableTournamentAsync(
+        private static async Task<tblTournament> GetOrCreateHoldingTournamentAsync(
             NonoRivalsEntities dc,
-            Guid ageZipBracketId)
+            Guid ageZipBracketId,
+            DateTime nowUtc)
         {
+            var cycleStartUtc = TournamentSchedule.GetCurrentCycleStartUtc(nowUtc);
+            var holdUntilUtc = TournamentSchedule.GetNextCycleStartUtc(nowUtc);
+
             var tournaments = await dc.tblTournaments
                 .Include(t => t.Players)
                 .Include(t => t.Status)
-                .Where(t => t.AgeZipBracketId == ageZipBracketId)
+                .Where(t =>
+                    t.AgeZipBracketId == ageZipBracketId &&
+                    t.PoolValue == 0 &&
+                    t.EndDate == holdUntilUtc)
                 .OrderBy(t => t.TAZBNumber)
                 .ThenBy(t => t.CreatedOn)
                 .ToListAsync();
@@ -142,39 +155,69 @@ namespace NonoRivals.BL.Managers
             if (availableTournament != null)
                 return availableTournament;
 
-            var latestTournament = tournaments
+            var allBracketTournaments = await dc.tblTournaments
+                .Where(t => t.AgeZipBracketId == ageZipBracketId)
                 .OrderByDescending(t => t.TAZBNumber)
                 .ThenByDescending(t => t.CreatedOn)
-                .FirstOrDefault();
+                .ToListAsync();
 
-            var activeStatusId = await dc.tblTournamentStatuses
-                .Where(s => s.Description == TournamentStatus.Active.ToString())
+            var latestTournament = allBracketTournaments.FirstOrDefault();
+            var templateTournament = allBracketTournaments
+                .FirstOrDefault(t => TournamentSchedule.IsFullCycleTournament(t.StartDate, t.EndDate));
+
+            var openStatusId = await dc.tblTournamentStatuses
+                .Where(s => s.Description == TournamentStatus.Open.ToString())
                 .Select(s => s.Id)
                 .FirstOrDefaultAsync();
 
-            if (activeStatusId == Guid.Empty)
-                throw new Exception("Tournament status 'Active' not found.");
-
-            var now = DateTime.UtcNow;
-            var endDate = latestTournament?.EndDate ?? now.AddDays(14);
+            if (openStatusId == Guid.Empty)
+                throw new Exception("Tournament status 'Open' not found.");
 
             var newTournament = new tblTournament
             {
                 Id = Guid.NewGuid(),
                 AgeZipBracketId = ageZipBracketId,
                 TAZBNumber = (latestTournament?.TAZBNumber ?? 0) + 1,
-                MaxPlayers = latestTournament?.MaxPlayers ?? 10,
-                PoolValue = latestTournament?.PoolValue ?? 0,
-                TournamentStatusId = activeStatusId,
-                CreatedOn = now,
-                StartDate = now,
-                EndDate = endDate < now ? now.AddDays(14) : endDate
+                MaxPlayers = templateTournament?.MaxPlayers ?? latestTournament?.MaxPlayers ?? 10,
+                PoolValue = 0,
+                TournamentStatusId = openStatusId,
+                CreatedOn = nowUtc,
+                StartDate = cycleStartUtc,
+                EndDate = holdUntilUtc
             };
 
             dc.tblTournaments.Add(newTournament);
             await dc.SaveChangesAsync();
 
             return newTournament;
+        }
+
+        private static async Task<tblSubscription> CreateHoldingSubscriptionAsync(
+            NonoRivalsEntities dc,
+            Guid playerId,
+            DateTime nowUtc)
+        {
+            var holdingStatusId = await dc.tblSubscriptionStatuses
+                .Where(s => s.Description == SubscriptionStatus.HoldingForTournament.ToString())
+                .Select(s => s.Id)
+                .FirstOrDefaultAsync();
+
+            if (holdingStatusId == Guid.Empty)
+                throw new Exception("Subscription status 'HoldingForTournament' not found.");
+
+            var holdUntilUtc = TournamentSchedule.GetNextCycleStartUtc(nowUtc);
+
+            return new tblSubscription
+            {
+                Id = Guid.NewGuid(),
+                PlayerId = playerId,
+                SubscriptionStatusId = holdingStatusId,
+                StartDate = holdUntilUtc,
+                EndDate = null,
+                AutoRenew = true,
+                HoldUntil = holdUntilUtc,
+                CreatedOn = nowUtc
+            };
         }
 
         private static bool IsJoinableTournament(tblTournament tournament)
@@ -190,6 +233,7 @@ namespace NonoRivals.BL.Managers
             var rows = await base.LoadAsync();
             return rows.Select(e => Map<tblPlayer, Player>(e)).ToList();
         }
+
         public async Task<List<Player>> LoadAsync(Expression<Func<tblPlayer, bool>> predicate)
         {
             var rows = await base.LoadAsync(predicate);
@@ -212,7 +256,6 @@ namespace NonoRivals.BL.Managers
 
             using var dc = new NonoRivalsEntities(options);
 
-            // Find by username, not ID
             tblPlayer row = dc.tblPlayers.FirstOrDefault(u => u.Username == user.Username);
 
             if (row == null)
@@ -221,7 +264,6 @@ namespace NonoRivals.BL.Managers
             if (row.password != GetHash(user.password))
                 throw new LoginFailureException("Incorrect password.");
 
-            // Map PL → BL
             user.Id = row.Id;
             user.Username = row.Username;
 
