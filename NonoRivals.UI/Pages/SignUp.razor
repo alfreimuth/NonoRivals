@@ -1,4 +1,4 @@
-﻿@page "/signup"
+@page "/signup"
 @inject NavigationManager Nav
 @inject NonoRivals.UI.Services.IPlayerService PlayerService
 
@@ -68,6 +68,69 @@
     </section>
 </div>
 
+@if (showTemporaryTournamentNotice)
+{
+    <div style="position:fixed;
+        inset:0;
+        z-index:99999;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:24px;
+        background:rgba(0,0,0,0.60);
+        backdrop-filter:blur(5px);
+        -webkit-backdrop-filter:blur(5px);">
+        <section role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="temporary-tournament-title"
+                 style="width:min(520px, 92vw);
+            border-radius:24px;
+            border:2px solid var(--card-border);
+            background:var(--card-bg);
+            color:var(--ui-text);
+            box-shadow:var(--card-shadow);
+            padding:30px 26px;
+            text-align:center;">
+            <h2 id="temporary-tournament-title"
+                style="margin:0;
+                font-family:var(--font-ui);
+                font-size:clamp(2rem, 5vw, 2.8rem);
+                line-height:1.05;
+                font-weight:900;">
+                Temporary Tournament
+            </h2>
+
+            <div style="margin-top:18px;
+                font-size:1rem;
+                line-height:1.45;
+                opacity:0.95;">
+                You have been placed into a temporary tournament while we wait for the next full tournament round to begin.
+            </div>
+
+            <div style="margin-top:12px;
+                font-size:1rem;
+                line-height:1.45;
+                opacity:0.95;">
+                You will not be charged until the next round starts at midnight, and your first paid tournament will last the full two weeks.
+            </div>
+
+            <div style="margin-top:12px;
+                font-size:1rem;
+                line-height:1.45;
+                opacity:0.95;">
+                Until then, you are free to play as much as you like and get comfortable with the game.
+            </div>
+
+            <button type="button"
+                    class="btn btn--primary"
+                    style="margin-top:24px; width:min(260px, 100%);"
+                    @onclick="HandleTemporaryTournamentNoticeUnderstood">
+                I Understand
+            </button>
+        </section>
+    </div>
+}
+
 @code {
     private string username = "";
     private string password = "";
@@ -75,6 +138,7 @@
     private string zip = "";
     private string creditCard = "";
     private string errorMessage = "";
+    private bool showTemporaryTournamentNotice;
 
     private async Task Submit()
     {
@@ -104,8 +168,7 @@
             };
 
             await PlayerService.CreatePlayerAsync(player);
-
-            Nav.NavigateTo("/");
+            showTemporaryTournamentNotice = true;
         }
         catch (Exception ex)
         {
@@ -115,6 +178,12 @@
 
     private void BackToLogin()
     {
+        Nav.NavigateTo("/");
+    }
+
+    private void HandleTemporaryTournamentNoticeUnderstood()
+    {
+        showTemporaryTournamentNotice = false;
         Nav.NavigateTo("/");
     }
 }
