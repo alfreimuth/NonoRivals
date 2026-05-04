@@ -16,7 +16,7 @@ namespace NonoRivals.PL.Entities
         public Guid TournamentStatusId { get; set; }
         public DateTime CreatedOn { get; set; } = DateTime.UtcNow;
         public DateTime StartDate { get; set; }
-        public DateTime? EndDate { get; set; }
+        public DateTime EndDate { get; set; }
         public virtual tblAgeZipBracket AgeZipBracket { get; set; }
         public virtual ICollection<tblPlayer> Players { get; set; }
         public virtual ICollection<tblPrizeSplit> PrizeSplits { get; set; }
