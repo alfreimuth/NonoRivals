@@ -32,6 +32,9 @@ namespace NonoRivals.PL.Entities
         }
         public int CurrentTournamentScore { get; set; }
         public int ThemeId { get; set; }
+        public int League { get; set; }
+        public int? PendingLeague { get; set; }
+        public DateTime? PendingLeagueEffectiveDateUtc { get; set; }
         public Guid? TournamentId { get; set; }
         public Guid? LeaderboardId { get; set; }
         public Guid? AgeBracketId { get; set; }
@@ -41,6 +44,7 @@ namespace NonoRivals.PL.Entities
         public virtual tblZipBracket ZipBracket { get; set; }
         public virtual tblAgeZipBracket? AgeZipBracket { get; set; }
         public virtual tblWallet Wallet { get; set; }
+        public virtual tblFakePaymentProfile? FakePaymentProfile { get; set; }
         public virtual ICollection<tblPuzzleStorage> PuzzleStorages { get; set; } = new List<tblPuzzleStorage>();
         public virtual tblTournament Tournament { get; set; }
         public virtual tblLeaderboard Leaderboard { get; set; }

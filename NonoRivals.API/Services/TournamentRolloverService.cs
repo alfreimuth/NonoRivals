@@ -73,6 +73,11 @@ namespace NonoRivals.API.Services
                 .Where(s => expiredPlayerIds.Contains(s.PlayerId))
                 .ToDictionaryAsync(s => s.PlayerId, cancellationToken);
 
+            var playerTournamentLookup = expiredTournaments
+                .SelectMany(t => t.Players.Select(p => new { p.Id, Tournament = t }))
+                .GroupBy(x => x.Id)
+                .ToDictionary(g => g.Key, g => g.First().Tournament);
+
             await using var transaction = await dc.Database.BeginTransactionAsync(cancellationToken);
 
             try
@@ -120,30 +125,87 @@ namespace NonoRivals.API.Services
                 var cycleStartUtc = TournamentSchedule.GetCurrentCycleStartUtc(now);
                 var nextCycleStartUtc = cycleStartUtc.AddDays(14);
 
-                foreach (var bracketGroup in expiredTournaments.GroupBy(t => t.AgeZipBracketId))
+                var playersByBracket = new Dictionary<Guid, List<tblPlayer>>();
+
+                foreach (var player in expiredTournaments
+                             .SelectMany(t => t.Players)
+                             .GroupBy(p => p.Id)
+                             .Select(g => g.First()))
                 {
-                    var bracketPlayers = bracketGroup
-                        .SelectMany(t => t.Players)
-                        .GroupBy(p => p.Id)
-                        .Select(g => g.First())
+                    if (player.PendingLeague.HasValue &&
+                        player.PendingLeagueEffectiveDateUtc.HasValue &&
+                        player.PendingLeagueEffectiveDateUtc.Value <= now &&
+                        LeagueCatalog.IsValid(player.PendingLeague.Value))
+                    {
+                        player.League = player.PendingLeague.Value;
+                        player.PendingLeague = null;
+                        player.PendingLeagueEffectiveDateUtc = null;
+                    }
+
+                    if (player.AgeBracketId == null || player.ZipBracketId == null)
+                        continue;
+
+                    var targetBracket = await GetOrCreateAgeZipBracketAsync(
+                        dc,
+                        player.AgeBracketId.Value,
+                        player.ZipBracketId.Value,
+                        player.League,
+                        cancellationToken);
+
+                    player.AgeZipBracketId = targetBracket.Id;
+
+                    if (!playersByBracket.TryGetValue(targetBracket.Id, out var bracketPlayers))
+                    {
+                        bracketPlayers = [];
+                        playersByBracket[targetBracket.Id] = bracketPlayers;
+                    }
+
+                    bracketPlayers.Add(player);
+                }
+
+                foreach (var bracketGroup in playersByBracket)
+                {
+                    var bracketPlayers = bracketGroup.Value
                         .OrderBy(_ => Guid.NewGuid())
                         .ToList();
 
                     if (bracketPlayers.Count == 0)
                         continue;
 
-                    var templateTournament = bracketGroup
+                    var bracketId = bracketGroup.Key;
+
+                    var targetBracketHistory = await dc.tblTournaments
+                        .Include(t => t.PrizeSplits)
+                        .Where(t => t.AgeZipBracketId == bracketId)
                         .OrderByDescending(t => TournamentSchedule.IsFullCycleTournament(t.StartDate, t.EndDate))
                         .ThenByDescending(t => t.TAZBNumber)
                         .ThenByDescending(t => t.CreatedOn)
-                        .First();
+                        .ToListAsync(cancellationToken);
+
+                    var templateTournament = targetBracketHistory.FirstOrDefault()
+                        ?? bracketPlayers
+                            .Select(p => playerTournamentLookup[p.Id])
+                            .OrderByDescending(t => TournamentSchedule.IsFullCycleTournament(t.StartDate, t.EndDate))
+                            .ThenByDescending(t => t.TAZBNumber)
+                            .ThenByDescending(t => t.CreatedOn)
+                            .First();
 
                     var templateSplits = templateTournament.PrizeSplits
                         .OrderBy(p => p.Place)
                         .ToList();
 
+                    if (templateSplits.Count == 0)
+                    {
+                        templateSplits =
+                        [
+                            new tblPrizeSplit { Place = 1, Percent = 45 },
+                            new tblPrizeSplit { Place = 2, Percent = 10 },
+                            new tblPrizeSplit { Place = 3, Percent = 5 }
+                        ];
+                    }
+
                     int nextTazbNumber = await dc.tblTournaments
-                        .Where(t => t.AgeZipBracketId == bracketGroup.Key)
+                        .Where(t => t.AgeZipBracketId == bracketId)
                         .Select(t => t.TAZBNumber)
                         .DefaultIfEmpty(0)
                         .MaxAsync(cancellationToken);
@@ -157,7 +219,7 @@ namespace NonoRivals.API.Services
                         var newTournament = new tblTournament
                         {
                             Id = Guid.NewGuid(),
-                            AgeZipBracketId = bracketGroup.Key,
+                            AgeZipBracketId = bracketId,
                             TAZBNumber = nextTazbNumber + i + 1,
                             MaxPlayers = maxPlayers,
                             PoolValue = templateTournament.PoolValue,
@@ -244,6 +306,37 @@ namespace NonoRivals.API.Services
                 _logger.LogError(ex, "Tournament rollover failed.");
                 throw;
             }
+        }
+
+        private static async Task<tblAgeZipBracket> GetOrCreateAgeZipBracketAsync(
+            NonoRivalsEntities dc,
+            Guid ageBracketId,
+            Guid zipBracketId,
+            int league,
+            CancellationToken cancellationToken)
+        {
+            var ageZipBracket = await dc.tblAgeZipBrackets
+                .FirstOrDefaultAsync(
+                    b => b.AgeBracketId == ageBracketId &&
+                         b.ZipBracketId == zipBracketId &&
+                         b.League == league,
+                    cancellationToken);
+
+            if (ageZipBracket != null)
+                return ageZipBracket;
+
+            ageZipBracket = new tblAgeZipBracket
+            {
+                Id = Guid.NewGuid(),
+                AgeBracketId = ageBracketId,
+                ZipBracketId = zipBracketId,
+                League = league
+            };
+
+            dc.tblAgeZipBrackets.Add(ageZipBracket);
+            await dc.SaveChangesAsync(cancellationToken);
+
+            return ageZipBracket;
         }
 
         private static async Task<tblWallet> GetOrCreateWalletAsync(

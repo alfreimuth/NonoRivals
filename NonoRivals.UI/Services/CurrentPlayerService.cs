@@ -8,8 +8,6 @@ public class CurrentPlayerService
     {
         _currentPlayer = player;
     }
-
-    public string LeagueName { get; set; } = "Bronze League";
     public Task<Player?> GetCurrentPlayerAsync()
     {
         return Task.FromResult(_currentPlayer);

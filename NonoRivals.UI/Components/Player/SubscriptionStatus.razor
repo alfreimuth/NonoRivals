@@ -34,6 +34,13 @@
                 <span style="font-weight:800;">@WeeklyTopPrize</span>
             </div>
 
+            @if (!string.IsNullOrWhiteSpace(PendingLeagueReminder))
+            {
+                <div style="margin-top:2px; padding:10px 12px; border:2px solid currentColor; border-radius:14px; font-weight:700;">
+                    @PendingLeagueReminder
+                </div>
+            }
+
             <div style="margin-top:6px; opacity:0.9;">
                 @StatusMessage
             </div>
@@ -47,5 +54,6 @@
     [Parameter] public string StatusLabel { get; set; } = "Active";
     [Parameter] public string NextBillingDate { get; set; } = "March 26, 2026";
     [Parameter] public string WeeklyTopPrize { get; set; } = "$40";
+    [Parameter] public string PendingLeagueReminder { get; set; } = "";
     [Parameter] public string StatusMessage { get; set; } = "Your subscription is active and your account is eligible for weekly league rewards.";
 }

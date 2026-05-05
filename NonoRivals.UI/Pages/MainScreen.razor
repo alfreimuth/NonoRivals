@@ -273,7 +273,7 @@
         if (player != null)
         {
             PlayerName = player.Username;
-            CurrentLeagueName = CurrentPlayerService.LeagueName;
+            CurrentLeagueName = NonoRivals.BL.Models.Players.LeagueCatalog.Get(player.League).LeagueName;
 
             await ApplySuspensionStateAsync(player.Id);
             await LoadPlayerRankAsync(player.Id);

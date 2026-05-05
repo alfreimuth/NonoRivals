@@ -39,6 +39,7 @@ namespace NonoRivals.BL.Managers
                 row.Id = Guid.NewGuid();
 
             row.password = GetHash(player.password);
+            row.League = LeagueCatalog.IsValid(player.League) ? player.League : LeagueCatalog.Bronze;
 
             var ageBracket = await dc.tblAgeBrackets
                 .FirstOrDefaultAsync(b => player.Age >= b.MinAge && player.Age <= b.MaxAge);
@@ -52,7 +53,7 @@ namespace NonoRivals.BL.Managers
             if (zipBracket == null)
                 throw new Exception($"No ZIP bracket found for ZIP {player.Zip}.");
 
-            var ageZipBracket = await GetOrCreateAgeZipBracketAsync(dc, ageBracket.Id, zipBracket.Id);
+            var ageZipBracket = await GetOrCreateAgeZipBracketAsync(dc, ageBracket.Id, zipBracket.Id, row.League);
             var nowUtc = DateTime.UtcNow;
             var holdingTournament = await GetOrCreateHoldingTournamentAsync(dc, ageZipBracket.Id, nowUtc);
 
@@ -81,12 +82,17 @@ namespace NonoRivals.BL.Managers
             row.AgeZipBracketId = ageZipBracket.Id;
             row.TournamentId = holdingTournament.Id;
             row.LeaderboardId = leaderboard.Id;
+            row.PendingLeague = null;
+            row.PendingLeagueEffectiveDateUtc = null;
 
             player.AgeBracketId = row.AgeBracketId;
             player.ZipBracketId = row.ZipBracketId;
             player.AgeZipBracketId = row.AgeZipBracketId;
             player.TournamentId = row.TournamentId;
             player.LeaderboardId = row.LeaderboardId;
+            player.League = row.League;
+            player.PendingLeague = row.PendingLeague;
+            player.PendingLeagueEffectiveDateUtc = row.PendingLeagueEffectiveDateUtc;
 
             dc.tblLeaderboards.Add(leaderboard);
             dc.tblWallets.Add(wallet);
@@ -106,12 +112,14 @@ namespace NonoRivals.BL.Managers
         private static async Task<tblAgeZipBracket> GetOrCreateAgeZipBracketAsync(
             NonoRivalsEntities dc,
             Guid ageBracketId,
-            Guid zipBracketId)
+            Guid zipBracketId,
+            int league)
         {
             var ageZipBracket = await dc.tblAgeZipBrackets
                 .FirstOrDefaultAsync(b =>
                     b.AgeBracketId == ageBracketId &&
-                    b.ZipBracketId == zipBracketId);
+                    b.ZipBracketId == zipBracketId &&
+                    b.League == league);
 
             if (ageZipBracket != null)
                 return ageZipBracket;
@@ -120,7 +128,8 @@ namespace NonoRivals.BL.Managers
             {
                 Id = Guid.NewGuid(),
                 AgeBracketId = ageBracketId,
-                ZipBracketId = zipBracketId
+                ZipBracketId = zipBracketId,
+                League = league
             };
 
             dc.tblAgeZipBrackets.Add(ageZipBracket);

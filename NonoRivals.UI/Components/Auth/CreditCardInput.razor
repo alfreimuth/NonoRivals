@@ -1,5 +1,52 @@
-﻿<h3>CreditCardInput</h3>
-
+@using NonoRivals.UI.Services
+<section style="width:100%; border:2px solid currentColor; border-radius:18px; padding:16px; color:inherit; background:transparent;">
+    <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; opacity:0.75;">
+        @Heading
+    </div>
+    <div style="font-size:22px; font-weight:900; margin-top:4px;">
+        Fake Payment Details
+    </div>
+    <div style="margin-top:8px; opacity:0.9;">
+        Use any pretend card details you want. We only store this for in-game subscription flow.
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.MaskedCardNumber))
+    {
+        <div style="margin-top:10px; font-weight:700;">
+            Card on file: @Model.MaskedCardNumber
+        </div>
+    }
+    <div class="cc-form">
+        <!-- Full width -->
+        <label class="field full" style="display:grid; grid-template-columns:1fr; gap:6px;">
+            <span class="field__label">Credit Card Number</span>
+            <input class="input" autocomplete="cc-number" inputmode="numeric" @bind="Model.CardNumber" />
+        </label>
+        <label class="field full" style="display:grid; grid-template-columns:1fr; gap:6px;">
+            <span class="field__label">Cardholder Name</span>
+            <input class="input" autocomplete="cc-name" @bind="Model.CardholderName" />
+        </label>          <!-- Small fields -->         <div class="row small">
+        <label class="field">
+            <span class="field__label">Exp. Month</span>
+            <input class="input" @bind="Model.ExpirationMonth" />
+        </label>
+        <label class="field">
+            <span class="field__label">Exp. Year</span>
+            <input class="input" @bind="Model.ExpirationYear" />
+        </label>
+    </div>
+    <div class="row small">
+        <label class="field">
+            <span class="field__label">CVV</span>
+            <input class="input" @bind="Model.Cvv" />
+        </label>
+        <label class="field">
+            <span class="field__label">Billing ZIP</span>
+            <input class="input" @bind="Model.BillingZip" />
+        </label>
+    </div>
+</div>
+</section>
 @code {
-
+    [Parameter] public FakePaymentProfileDto Model { get; set; } = new();
+    [Parameter] public string Heading { get; set; } = "Payment";
 }

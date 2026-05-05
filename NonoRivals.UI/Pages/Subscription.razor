@@ -1,9 +1,12 @@
-﻿@page "/subscription"
+@page "/subscription"
+@using NonoRivals.BL.Models.Players
+@using NonoRivals.UI.Components.Auth
+@using NonoRivals.UI.Components.Player
+@using NonoRivals.UI.Components.Shared
 @inject NavigationManager Nav
 @inject NonoRivals.UI.Services.UIStateService UIStateService
 @inject NonoRivals.UI.Services.CurrentPlayerService CurrentPlayerService
-@using NonoRivals.UI.Components.Player
-@using NonoRivals.UI.Components.Shared
+@inject NonoRivals.UI.Services.IPlayerService PlayerService
 @implements IDisposable
 
 <div class="page page--center">
@@ -12,11 +15,10 @@
             <div class="profile__avatar" aria-label="Subscription icon"></div>
 
             <div class="profile__titles">
-                <h1 class="auth__title profile__title">Subscription</h1>
-                <p class="auth__subtitle profile__subtitle">View your current plan and manage league tiers</p>
+                <h1 class="auth__title profile__title">Pay Screen</h1>
+                <p class="auth__subtitle profile__subtitle">Manage your fake card and choose which league you want to enter next</p>
             </div>
         </header>
-
 
         @if (IsLoading)
         {
@@ -31,10 +33,10 @@
         else if (HasError)
         {
             <ErrorState Title="Unable to load subscription data"
-                        Message="Something went wrong while loading your subscription and league details. Please try again."
+                        Message="@ErrorMessage"
                         OnRetry="RetryLoad" />
         }
-        else
+        else if (Summary is not null)
         {
             @if (IsSuspended)
             {
@@ -55,30 +57,31 @@
                     <div style="margin-top:8px; font-weight:800;">
                         Time Remaining: @GetRemainingDisplay()
                     </div>
-
-                    <div style="margin-top:10px;">
-                        While suspended, you cannot purchase or switch to another league. You may only cancel your current subscription.
-                    </div>
                 </section>
             }
 
-            @if (!HasActiveSubscription)
-            {
-                <EmptyState Title="No active subscription"
-                            Message="You do not currently have an active league subscription. Choose a league below when subscription access is available." />
-            }
-            else
-            {
-                <SubscriptionStatus PlanName="@CurrentPlanName"
-                                    LeagueName="@CurrentLeagueName"
-                                    StatusLabel="@SubscriptionStatusLabel"
-                                    NextBillingDate="@NextBillingDate"
-                                    WeeklyTopPrize="@CurrentWeeklyTopPrize"
-                                    StatusMessage="@SubscriptionStatusMessage" />
-            }
+            <SubscriptionStatus PlanName="@Summary.CurrentPlanName"
+                                LeagueName="@Summary.CurrentLeagueName"
+                                StatusLabel="@Summary.StatusLabel"
+                                NextBillingDate="@FormatDate(Summary.NextBillingDateUtc)"
+                                WeeklyTopPrize="@Summary.CurrentWeeklyTopPrize"
+                                PendingLeagueReminder="@PendingLeagueReminder"
+                                StatusMessage="@Summary.StatusMessage" />
+
+            <CreditCardInput Model="@PaymentProfile" Heading="Payment On File" />
+
+            <div style="width:100%; max-width:760px; margin:12px auto 0 auto;">
+                <button type="button"
+                        class="btn btn--ghost"
+                        style="width:100%;"
+                        @onclick="SavePaymentOnly"
+                        disabled="@IsSuspended">
+                    Save Fake Payment Info
+                </button>
+            </div>
 
             <section aria-label="Subscription options"
-                     style="width:100%; max-width:760px; margin:8px auto 16px auto; border:2px solid currentColor; border-radius:18px; padding:16px; color:inherit; background:transparent;">
+                     style="width:100%; max-width:760px; margin:16px auto 16px auto; border:2px solid currentColor; border-radius:18px; padding:16px; color:inherit; background:transparent;">
                 <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; opacity:0.75;">
                     Manage Subscription
                 </div>
@@ -88,13 +91,20 @@
                 </div>
 
                 <div style="margin-top:8px; opacity:0.9;">
-                    Upgrade or downgrade your current league subscription. Higher leagues have higher weekly reward potential.
+                    Changes take effect at the next tournament period so you stay in your current tournament until rollover.
                 </div>
 
+                @if (!string.IsNullOrWhiteSpace(NoticeMessage))
+                {
+                    <div style="margin-top:12px; padding:10px 12px; border:2px solid currentColor; border-radius:14px; font-weight:700;">
+                        @NoticeMessage
+                    </div>
+                }
+
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-top:16px;">
-                    @foreach (var tier in SubscriptionTiers)
+                    @foreach (var tier in LeagueCatalog.All)
                     {
-                        <div style="@GetTierCardStyle(tier.IsCurrent)">
+                        <div style="@GetTierCardStyle(Summary.CurrentLeague == tier.Id)">
                             <div>
                                 <div style="font-size:18px; font-weight:900;">@tier.LeagueName</div>
                                 <div style="margin-top:6px; font-weight:700; opacity:0.85;">@tier.PlanName</div>
@@ -102,25 +112,13 @@
                                 <div style="margin-top:4px;">Top Prize: @tier.TopPrizeLabel</div>
                             </div>
 
-                            @if (tier.IsCurrent && IsSuspended)
-                            {
-                                <button type="button"
-                                        class="btn btn--ghost"
-                                        style="margin-top:16px; width:100%;"
-                                        @onclick="CancelCurrentSubscription">
-                                    Cancel Subscription
-                                </button>
-                            }
-                            else
-                            {
-                                <button type="button"
-                                        class="btn @(tier.IsCurrent ? "btn--ghost" : "btn--primary")"
-                                        style="margin-top:16px; width:100%;"
-                                        @onclick="() => SelectSubscriptionTier(tier.LeagueName)"
-                                        disabled="@(tier.IsCurrent || IsSuspended || !HasActiveSubscription)">
-                                    @(tier.IsCurrent ? "Current" : "Switch")
-                                </button>
-                            }
+                            <button type="button"
+                                    class="btn @(Summary.CurrentLeague == tier.Id ? "btn--ghost" : "btn--primary")"
+                                    style="margin-top:16px; width:100%;"
+                                    @onclick="() => SelectSubscriptionTier(tier.Id)"
+                                    disabled="@(IsSuspended || IsQueuedTier(tier.Id))">
+                                @GetTierButtonLabel(tier.Id)
+                            </button>
                         </div>
                     }
                 </div>
@@ -140,65 +138,142 @@
 </div>
 
 @code {
-    private string CurrentPlanName = "Bronze League Subscription";
-    private string CurrentLeagueName = "Bronze League";
-    private string SubscriptionStatusLabel = "Active";
-    private string NextBillingDate = "March 26, 2026";
-    private string CurrentWeeklyTopPrize = "$40";
-    private string SubscriptionStatusMessage = "Your subscription is active and your account is eligible for weekly league rewards.";
-
-    private bool HasActiveSubscription = true;
+    private NonoRivals.UI.Services.SubscriptionSummaryDto? Summary;
+    private NonoRivals.UI.Services.FakePaymentProfileDto PaymentProfile = new();
+    private string PendingLeagueReminder = "";
+    private string NoticeMessage = "";
+    private string ErrorMessage = "Something went wrong while loading your subscription and league details. Please try again.";
     private bool IsLoading;
     private bool HasError;
 
     private PeriodicTimer? SuspensionTimer;
     private CancellationTokenSource? TimerCancellationSource;
 
-    private List<SubscriptionTier> SubscriptionTiers = new()
-    {
-        new SubscriptionTier
-        {
-            LeagueName = "Bronze League",
-            PlanName = "Bronze League Subscription",
-            PriceLabel = "$4.99 / week",
-            TopPrizeLabel = "$40"
-        },
-        new SubscriptionTier
-        {
-            LeagueName = "Silver League",
-            PlanName = "Silver League Subscription",
-            PriceLabel = "$8.99 / week",
-            TopPrizeLabel = "$95"
-        },
-        new SubscriptionTier
-        {
-            LeagueName = "Gold League",
-            PlanName = "Gold League Subscription",
-            PriceLabel = "$12.99 / week",
-            TopPrizeLabel = "$170"
-        },
-        new SubscriptionTier
-        {
-            LeagueName = "Diamond League",
-            PlanName = "Diamond League Subscription",
-            PriceLabel = "$17.99 / week",
-            TopPrizeLabel = "$275"
-        }
-    };
+    private bool IsSuspended => UIStateService.IsSuspended;
 
-    private bool IsSuspended
+    protected override async Task OnInitializedAsync()
     {
-        get
+        UIStateService.OnChange += HandleStateChanged;
+        StartSuspensionTimer();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
         {
-            return UIStateService.IsSuspended;
+            IsLoading = true;
+            HasError = false;
+            NoticeMessage = "";
+
+            var player = await CurrentPlayerService.GetCurrentPlayerAsync();
+            if (player == null)
+            {
+                Nav.NavigateTo("/");
+                return;
+            }
+
+            Summary = await PlayerService.GetSubscriptionSummaryAsync(player.Id);
+            PaymentProfile = Summary.PaymentProfile ?? new NonoRivals.UI.Services.FakePaymentProfileDto();
+            PendingLeagueReminder = BuildPendingReminder(Summary);
+            SyncPlayerState(player, Summary);
+        }
+        catch (Exception ex)
+        {
+            HasError = true;
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsLoading = false;
         }
     }
 
-    protected override void OnInitialized()
+    private async Task SelectSubscriptionTier(int league)
     {
-        UIStateService.OnChange += HandleStateChanged;
-        SyncCurrentTierFlags();
-        StartSuspensionTimer();
+        if (Summary is null || IsSuspended)
+            return;
+
+        try
+        {
+            Summary = await PlayerService.ChangeSubscriptionTierAsync(
+                Summary.PlayerId,
+                new NonoRivals.UI.Services.ChangeSubscriptionTierRequestDto
+                {
+                    League = league,
+                    PaymentProfile = PaymentProfile
+                });
+
+            PaymentProfile = Summary.PaymentProfile ?? PaymentProfile;
+            PendingLeagueReminder = BuildPendingReminder(Summary);
+            NoticeMessage = PendingLeagueReminder;
+
+            var player = await CurrentPlayerService.GetCurrentPlayerAsync();
+            if (player != null)
+                SyncPlayerState(player, Summary);
+        }
+        catch (Exception ex)
+        {
+            HasError = true;
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    private async Task SavePaymentOnly()
+    {
+        if (Summary is null)
+            return;
+
+        var targetLeague = Summary.PendingLeague ?? Summary.CurrentLeague;
+        await SelectSubscriptionTier(targetLeague);
+        if (!HasError)
+            NoticeMessage = "Fake payment information saved.";
+    }
+
+    private bool IsQueuedTier(int league)
+    {
+        return Summary?.PendingLeague == league;
+    }
+
+    private string GetTierButtonLabel(int league)
+    {
+        if (Summary is null)
+            return "Switch";
+
+        if (Summary.CurrentLeague == league)
+            return Summary.PendingLeague.HasValue && Summary.PendingLeague != Summary.CurrentLeague
+                ? "Keep Current"
+                : "Current";
+
+        if (Summary.PendingLeague == league)
+            return "Queued";
+
+        return "Switch";
+    }
+
+    private static string BuildPendingReminder(NonoRivals.UI.Services.SubscriptionSummaryDto summary)
+    {
+        if (summary.PendingLeagueName is null || summary.PendingLeague == summary.CurrentLeague)
+            return "";
+
+        return "You will switch to " + summary.PendingLeagueName
+            + " on "
+            + FormatDate(summary.PendingLeagueEffectiveDateUtc)
+            + ".";
+    }
+
+    private static void SyncPlayerState(
+        NonoRivals.BL.Models.Players.Player player,
+        NonoRivals.UI.Services.SubscriptionSummaryDto summary)
+    {
+        player.League = summary.CurrentLeague;
+        player.PendingLeague = summary.PendingLeague;
+        player.PendingLeagueEffectiveDateUtc = summary.PendingLeagueEffectiveDateUtc;
+    }
+
+    private void RetryLoad()
+    {
+        _ = LoadAsync();
     }
 
     private void HandleStateChanged()
@@ -206,141 +281,27 @@
         InvokeAsync(StateHasChanged);
     }
 
-    private sealed class SubscriptionTier
-    {
-        public string LeagueName { get; set; } = "";
-        public string PlanName { get; set; } = "";
-        public string PriceLabel { get; set; } = "";
-        public string TopPrizeLabel { get; set; } = "";
-        public bool IsCurrent { get; set; }
-    }
-
-    private void SetNormalState()
-    {
-        IsLoading = false;
-        HasError = false;
-
-        if (!HasActiveSubscription)
-        {
-            CurrentLeagueName = "None";
-            CurrentPlanName = "No Active Subscription";
-            CurrentWeeklyTopPrize = "$0";
-            NextBillingDate = "-";
-            SubscriptionStatusLabel = "Canceled";
-            SubscriptionStatusMessage = "Your subscription has been canceled.";
-        }
-    }
-
-    private void SetEmptyState()
-    {
-        IsLoading = false;
-        HasError = false;
-        HasActiveSubscription = false;
-        CurrentLeagueName = "None";
-        CurrentPlanName = "No Active Subscription";
-        CurrentWeeklyTopPrize = "$0";
-        NextBillingDate = "-";
-        SubscriptionStatusLabel = "Canceled";
-        SubscriptionStatusMessage = "You do not currently have an active subscription.";
-        SyncCurrentTierFlags();
-    }
-
-    private void SetErrorState()
-    {
-        IsLoading = false;
-        HasError = true;
-    }
-
-    private async Task SetLoadingState()
-    {
-        IsLoading = true;
-        HasError = false;
-        await Task.Delay(1400);
-        IsLoading = false;
-    }
-
-    private void RetryLoad()
-    {
-        HasError = false;
-        IsLoading = false;
-    }
-
-    private void SelectSubscriptionTier(string leagueName)
-    {
-        if (IsSuspended || !HasActiveSubscription)
-        {
-            return;
-        }
-
-        SubscriptionTier? selectedTier = SubscriptionTiers.FirstOrDefault(t =>
-            string.Equals(t.LeagueName, leagueName, StringComparison.OrdinalIgnoreCase));
-
-        if (selectedTier is null)
-        {
-            return;
-        }
-
-        CurrentPlayerService.LeagueName = selectedTier.LeagueName;
-        CurrentPlanName = selectedTier.PlanName;
-        CurrentWeeklyTopPrize = selectedTier.TopPrizeLabel;
-        SubscriptionStatusLabel = "Active";
-        SubscriptionStatusMessage = "Your subscription is active and your account is eligible for weekly league rewards.";
-        HasActiveSubscription = true;
-
-        SyncCurrentTierFlags();
-    }
-
-    private void CancelCurrentSubscription()
-    {
-        HasActiveSubscription = false;
-        CurrentLeagueName = "None";
-        CurrentPlanName = "No Active Subscription";
-        CurrentWeeklyTopPrize = "$0";
-        NextBillingDate = "-";
-        SubscriptionStatusLabel = "Canceled";
-        SubscriptionStatusMessage = "Your subscription has been canceled. Subscription upgrades remain unavailable while the suspension is active.";
-
-        SyncCurrentTierFlags();
-    }
-
-    private void SyncCurrentTierFlags()
-    {
-        foreach (var tier in SubscriptionTiers)
-        {
-            tier.IsCurrent = HasActiveSubscription
-                && string.Equals(tier.LeagueName, CurrentLeagueName, StringComparison.OrdinalIgnoreCase);
-        }
-    }
-
     private string GetRemainingDisplay()
     {
         TimeSpan remaining = UIStateService.RemainingSuspension;
-
-        int totalHours = (int)remaining.TotalHours;
-        int minutes = remaining.Minutes;
-        int seconds = remaining.Seconds;
-
-        return totalHours.ToString("00")
+        return ((int)remaining.TotalHours).ToString("00")
             + ":"
-            + minutes.ToString("00")
+            + remaining.Minutes.ToString("00")
             + ":"
-            + seconds.ToString("00");
+            + remaining.Seconds.ToString("00");
     }
 
     private void StartSuspensionTimer()
     {
         TimerCancellationSource = new CancellationTokenSource();
         SuspensionTimer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-
         _ = RunSuspensionTimerAsync(TimerCancellationSource.Token);
     }
 
     private async Task RunSuspensionTimerAsync(CancellationToken cancellationToken)
     {
         if (SuspensionTimer is null)
-        {
             return;
-        }
 
         try
         {
@@ -371,6 +332,11 @@
             + " min-height:270px;";
     }
 
+    private static string FormatDate(DateTime? dateUtc)
+    {
+        return dateUtc?.ToLocalTime().ToString("MMMM d, yyyy h:mm tt") ?? "-";
+    }
+
     private void GoToProfile()
     {
         Nav.NavigateTo("/profile");
@@ -385,17 +351,8 @@
     {
         UIStateService.OnChange -= HandleStateChanged;
 
-        if (TimerCancellationSource is not null)
-        {
-            TimerCancellationSource.Cancel();
-            TimerCancellationSource.Dispose();
-            TimerCancellationSource = null;
-        }
-
-        if (SuspensionTimer is not null)
-        {
-            SuspensionTimer.Dispose();
-            SuspensionTimer = null;
-        }
+        TimerCancellationSource?.Cancel();
+        TimerCancellationSource?.Dispose();
+        SuspensionTimer?.Dispose();
     }
 }

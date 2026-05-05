@@ -37,6 +37,7 @@ namespace NonoRivals.PL.Data
         public virtual DbSet<tblAgeZipBracket> tblAgeZipBrackets { get; set; }
         public virtual DbSet<tblClue> tblClues { get; set; }
         public virtual DbSet<tblDifficulty> tblDifficulties { get; set; }
+        public virtual DbSet<tblFakePaymentProfile> tblFakePaymentProfiles { get; set; }
         public virtual DbSet<tblGrid> tblGrids { get; set; }
         public virtual DbSet<tblLeaderboard> tblLeaderboards { get; set; }
         public virtual DbSet<tblPlayer> tblPlayers { get; set; }
@@ -76,6 +77,7 @@ namespace NonoRivals.PL.Data
             CreateSubscriptionStatus(modelBuilder);
             CreateLeaderboard(modelBuilder);
             CreatePlayer(modelBuilder);
+            CreateFakePaymentProfile(modelBuilder);
             CreateGrid(modelBuilder);
             CreatePuzzle(modelBuilder);
             CreatePuzzleStorage(modelBuilder);
@@ -139,6 +141,8 @@ namespace NonoRivals.PL.Data
             modelBuilder.Entity<tblAgeZipBracket>(entity =>
             {
                 entity.HasKey(e => e.Id);
+                entity.Property(e => e.League).IsRequired();
+                entity.HasIndex(e => new { e.AgeBracketId, e.ZipBracketId, e.League }).IsUnique();
                 entity.HasOne(e => e.AgeBracket)
                 .WithMany(ab => ab.AgeZipBrackets)
                 .HasForeignKey(e => e.AgeBracketId).OnDelete(DeleteBehavior.Restrict).IsRequired();
@@ -151,9 +155,9 @@ namespace NonoRivals.PL.Data
             });
             List<tblAgeZipBracket> ageZipBrackets = new()
             {
-                new tblAgeZipBracket { Id = ageZipBracketId[0], AgeBracketId = ageBracketId[2], ZipBracketId = zipBracketId[2] },
-                new tblAgeZipBracket { Id = ageZipBracketId[1], AgeBracketId = ageBracketId[1], ZipBracketId = zipBracketId[0] },
-                new tblAgeZipBracket { Id = ageZipBracketId[2], AgeBracketId = ageBracketId[3], ZipBracketId = zipBracketId[1] }
+                new tblAgeZipBracket { Id = ageZipBracketId[0], AgeBracketId = ageBracketId[2], ZipBracketId = zipBracketId[2], League = 0 },
+                new tblAgeZipBracket { Id = ageZipBracketId[1], AgeBracketId = ageBracketId[1], ZipBracketId = zipBracketId[0], League = 0 },
+                new tblAgeZipBracket { Id = ageZipBracketId[2], AgeBracketId = ageBracketId[3], ZipBracketId = zipBracketId[1], League = 0 }
             };
             modelBuilder.Entity<tblAgeZipBracket>().HasData(ageZipBrackets);
         }
@@ -323,6 +327,7 @@ namespace NonoRivals.PL.Data
                 entity.Property(e => e.Zip).IsRequired();
                 entity.Property(e => e.CurrentTournamentScore).IsRequired();
                 entity.Property(e => e.ThemeId).IsRequired();
+                entity.Property(e => e.League).IsRequired();
             });
             List<tblPlayer> players = new()
             {
@@ -337,6 +342,7 @@ namespace NonoRivals.PL.Data
                     Zip = 90210,
                     CurrentTournamentScore = 0,
                     ThemeId = 4,
+                    League = 0,
                     AgeBracketId = ageBracketId[6],
                     ZipBracketId = zipBracketId[2],
                     AgeZipBracketId = ageZipBracketId[0],
@@ -353,6 +359,7 @@ namespace NonoRivals.PL.Data
                     Zip = 15000,
                     CurrentTournamentScore = 0,
                     ThemeId = 1,
+                    League = 0,
                     AgeBracketId = ageBracketId[3],
                     ZipBracketId = zipBracketId[0],
                     AgeZipBracketId = ageZipBracketId[0],
@@ -369,6 +376,7 @@ namespace NonoRivals.PL.Data
                     Zip = 10001,
                     CurrentTournamentScore = 0,
                     ThemeId = 2,
+                    League = 0,
                     AgeBracketId = ageBracketId[5],
                     ZipBracketId = zipBracketId[1],
                     AgeZipBracketId = ageZipBracketId[0],
@@ -376,6 +384,24 @@ namespace NonoRivals.PL.Data
                 }
             };
             modelBuilder.Entity<tblPlayer>().HasData(players);
+        }
+        private void CreateFakePaymentProfile(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<tblFakePaymentProfile>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.CardholderName).IsRequired();
+                entity.Property(e => e.CardNumber).IsRequired();
+                entity.Property(e => e.ExpirationMonth).IsRequired();
+                entity.Property(e => e.ExpirationYear).IsRequired();
+                entity.Property(e => e.Cvv).IsRequired();
+                entity.Property(e => e.BillingZip).IsRequired();
+                entity.Property(e => e.UpdatedOn).IsRequired();
+                entity.HasIndex(e => e.PlayerId).IsUnique();
+                entity.HasOne(e => e.Player)
+                    .WithOne(p => p.FakePaymentProfile)
+                    .HasForeignKey<tblFakePaymentProfile>(e => e.PlayerId);
+            });
         }
         private void CreatePrizeSplit(ModelBuilder modelBuilder)
         {

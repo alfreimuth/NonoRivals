@@ -28,6 +28,20 @@ namespace NonoRivals.UI.Services
             return id;
         }
 
+        public async Task<Guid> RegisterPlayerAsync(RegisterPlayerRequestDto request)
+        {
+            var response = await _httpClient.PostAsJsonAsync($"{ApiBaseUrl}/register", request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var text = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException($"Failed to register player: {text}");
+            }
+
+            var id = await response.Content.ReadFromJsonAsync<Guid>();
+            return id;
+        }
+
         public async Task<Player> GetPlayerAsync(Guid id)
         {
             var player = await _httpClient.GetFromJsonAsync<Player>($"{ApiBaseUrl}/{id}");
@@ -66,6 +80,26 @@ namespace NonoRivals.UI.Services
 
             var auth = await response.Content.ReadFromJsonAsync<AuthenticateResponseDto>();
             return auth ?? throw new InvalidOperationException("Invalid auth response.");
+        }
+
+        public async Task<SubscriptionSummaryDto> GetSubscriptionSummaryAsync(Guid playerId)
+        {
+            var summary = await _httpClient.GetFromJsonAsync<SubscriptionSummaryDto>($"api/subscription/player/{playerId}");
+            return summary ?? throw new InvalidOperationException("Subscription summary not found.");
+        }
+
+        public async Task<SubscriptionSummaryDto> ChangeSubscriptionTierAsync(Guid playerId, ChangeSubscriptionTierRequestDto request)
+        {
+            var response = await _httpClient.PostAsJsonAsync($"api/subscription/player/{playerId}/change-tier", request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var text = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException($"Failed to update subscription: {text}");
+            }
+
+            var summary = await response.Content.ReadFromJsonAsync<SubscriptionSummaryDto>();
+            return summary ?? throw new InvalidOperationException("Invalid subscription update response.");
         }
 
         public void SetBearerToken(string token)

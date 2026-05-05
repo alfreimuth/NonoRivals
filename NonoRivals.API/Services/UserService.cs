@@ -63,7 +63,10 @@ namespace NonoRivals.API.Services
                 TournamentId = dbPlayer.TournamentId,
                 LeaderboardId = dbPlayer.LeaderboardId,
                 CurrentTournamentScore = dbPlayer.CurrentTournamentScore,
-                ThemeId = dbPlayer.ThemeId
+                ThemeId = dbPlayer.ThemeId,
+                League = dbPlayer.League,
+                PendingLeague = dbPlayer.PendingLeague,
+                PendingLeagueEffectiveDateUtc = dbPlayer.PendingLeagueEffectiveDateUtc
             };
 
             var token = generateJwtToken(player);

@@ -16,6 +16,9 @@
         public Guid? LeaderboardId { get; set; }
         public int? CurrentTournamentScore { get; set; }
         public int ThemeId { get; set; }
+        public int League { get; set; }
+        public int? PendingLeague { get; set; }
+        public DateTime? PendingLeagueEffectiveDateUtc { get; set; }
 
         public int Age
         {
