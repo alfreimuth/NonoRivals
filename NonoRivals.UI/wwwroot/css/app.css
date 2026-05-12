@@ -162,7 +162,7 @@ img {
     background: var(--btn-bg);
     color: var(--btn-text);
     font-family: var(--font-ui);
-    font-size: 26px;
+    font-size: 20px;
     cursor: pointer;
 }
 

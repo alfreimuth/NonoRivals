@@ -9,10 +9,10 @@ namespace NonoRivals.BL.Models.Players
 
         public static readonly IReadOnlyList<LeagueDefinition> All =
         [
-            new(Bronze, "Bronze League", "Bronze League Subscription", "$4.99 / week", "$40", 4.99m, 40m),
-            new(Silver, "Silver League", "Silver League Subscription", "$8.99 / week", "$95", 8.99m, 95m),
-            new(Gold, "Gold League", "Gold League Subscription", "$12.99 / week", "$170", 12.99m, 170m),
-            new(Diamond, "Diamond League", "Diamond League Subscription", "$17.99 / week", "$275", 17.99m, 275m)
+            new(Bronze, "Bronze League", "Bronze League Subscription", "$4.99 / biweekly", "$40", 4.99m, 40m),
+            new(Silver, "Silver League", "Silver League Subscription", "$8.99 / biweekly", "$95", 8.99m, 95m),
+            new(Gold, "Gold League", "Gold League Subscription", "$12.99 / biweekly", "$170", 12.99m, 170m),
+            new(Diamond, "Diamond League", "Diamond League Subscription", "$17.99 / biweekly", "$275", 17.99m, 275m)
         ];
 
         public static bool IsValid(int league)

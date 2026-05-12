@@ -172,8 +172,8 @@
     {
         get
         {
-            int score = BasePoints - mistakes;
-            return Math.Max(0, score);
+            double score = BasePoints - (Math.Pow(mistakes, 3) * (0.0166));
+            return Math.Max(0, (int)score);
         }
     }
 
