@@ -24,7 +24,7 @@ builder.Services.AddScoped<PuzzleStorageManager>();
 // HttpClient
 builder.Services.AddScoped(sp => new HttpClient
 {
-    BaseAddress = new Uri("https://localhost:7065/")
+    BaseAddress = new Uri("https://dvdcentralapi-500202722.azurewebsites.net/")
 });
 
 // Database
